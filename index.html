@@ -887,6 +887,331 @@ body[data-screen="app"][data-tab="garage"] .panel{bottom:160px}
 @container (max-height:540px){
   body[data-screen="app"][data-tab="garage"] .panel{bottom:116px}
 }
+
+/* ============================================================
+   質感整理 + 馬力機全螢幕無框
+   拿掉廉價平塗道具框；曲線鋪滿整個畫面，油圖收進底部抽屜
+   ============================================================ */
+/* 場景：移除平塗道具（半圓燈排/紅櫃/獎盃架/輪胎堆/工具 emoji） */
+.sc-hex,.sc-cabinet,.sc-shelf,.sc-tires{display:none!important}
+.sc-garagewall:after,.sc-partswall:before,.sc-partswall:after,
+.sc-dynowall:after,.sc-neon:before,.sc-platform:after{display:none!important}
+/* 牆面鋪滿、不留矩形接縫；地面格線壓淡 */
+.sc-wood{top:0;left:0;right:0;width:auto;height:76%}
+.sc-partswall{inset:0 0 24% 0}
+.sc-garagewall:before{border:0;opacity:.45}
+.sc-dynowall{background:linear-gradient(180deg,#23262f,#14161c);
+  box-shadow:inset 0 -70px 90px #000c}
+#scene .floor:after{background:
+  repeating-linear-gradient(90deg,transparent 0 118px,#ffffff0a 118px 120px),
+  repeating-linear-gradient(0deg,transparent 0 54px,#ffffff08 54px 56px)}
+#scene:after{opacity:.16;background-size:5px 5px}
+/* 霓虹字無框、展示台壓低調 */
+.sc-neon{background:none;border:0;box-shadow:none;
+  text-shadow:0 2px 18px #000,0 0 26px #ff2a3c55}
+.sc-platform{border-color:rgba(255,70,85,.55);
+  box-shadow:0 26px 46px #000c,0 0 34px #ff2a3c33,
+  inset 0 0 0 14px #141519,inset 0 0 0 17px #ffffff30,
+  inset 0 22px 38px #ffffff14,inset 0 -18px 30px #000a}
+/* 第一賽季移到標題下方，不再浮在牆中間 */
+#mainMenu .season{left:4.5%;top:19.5%;font-size:14px;letter-spacing:.3em;color:#ff8a96}
+/* 按鈕/卡片/面板：統一圓角、細邊、層次陰影 */
+.btn{border:1px solid rgba(255,138,150,.7);border-radius:13px;
+  background:linear-gradient(180deg,#f02338,#a30d1e);
+  box-shadow:0 12px 26px rgba(0,0,0,.5),0 0 20px #ff2a3c33,inset 0 1px 0 #ffffff66}
+.btn.shift{border:1px solid rgba(255,255,255,.22);
+  background:linear-gradient(180deg,#262b36,#12151d);
+  box-shadow:0 12px 26px rgba(0,0,0,.5),inset 0 1px 0 #ffffff2e}
+.buy{border:1px solid rgba(255,255,255,.16);border-radius:12px;
+  background:linear-gradient(180deg,#262d3d,#161b28);
+  box-shadow:0 8px 20px rgba(0,0,0,.42),inset 0 1px 0 #ffffff22}
+.buy:hover{border-color:rgba(255,138,150,.65);filter:brightness(1.12)}
+.buy:disabled{opacity:.38;filter:saturate(.4)}
+.card,.opp,.carcard,.kit{border:1px solid rgba(255,255,255,.09);border-radius:15px}
+.panel{border:1px solid rgba(255,90,106,.32);border-radius:20px}
+.tabs{border:1px solid rgba(255,255,255,.12)}
+.moneybox{border:1px solid rgba(255,90,106,.5)}
+#mainMenu .menu-list button{border:1px solid rgba(255,255,255,.10)}
+select{border:1px solid rgba(255,255,255,.16);border-radius:11px}
+.sc-dynoscreen{border:1px solid rgba(255,255,255,.14);border-radius:16px;
+  background:rgba(8,10,15,.82);backdrop-filter:blur(10px)}
+#mapGrid th{color:var(--mut2);letter-spacing:.08em;font-size:13px}
+#mapGrid td{border-bottom:1px solid rgba(255,255,255,.06)}
+#mapGrid input{border-radius:8px}
+#mapGrid input:focus{outline:2px solid #ffd75e;outline-offset:-2px;background:#ffffff14}
+
+/* ---- 馬力機：全螢幕無框，曲線就是整個畫面 ---- */
+body[data-tab="dyno"][data-screen="app"] .tune-bar{display:none!important}
+body[data-tab="dyno"][data-screen="app"] #tab-dyno{
+  --dyno-safe:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  left:0;right:0;top:0;bottom:0;width:100cqw;height:100cqh;
+  transform:none;margin:0;padding:0;border:0;border-radius:0;
+  background:#070a11;box-shadow:none;backdrop-filter:none;
+  overflow:hidden;z-index:8;animation:none}
+body[data-tab="dyno"][data-screen="app"] #dynoCv{
+  position:absolute;inset:0;width:100%;height:100%;margin:0;
+  border:0;border-radius:0;background:#070a11}
+.dyno-head{position:absolute;left:20px;top:64px;z-index:3;pointer-events:none;
+  text-shadow:0 2px 14px #000}
+.dyno-head h2{margin:0}
+.dyno-head .page-sub{margin:5px 0 0}
+.dyno-info{position:absolute;left:50%;z-index:4;transform:translateX(-50%);
+  bottom:calc(80px + var(--dyno-safe,0px));width:max-content;max-width:calc(100cqw - 32px);
+  margin:0;padding:9px 18px;border-radius:999px;text-align:center;
+  background:rgba(10,12,18,.88);border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 14px 34px #000b;backdrop-filter:blur(10px);
+  font-size:14px;line-height:1.5;color:#e8edf6}
+.dyno-info:empty{display:none}
+/* 底部抽屜：收起只露操作列，展開是油圖/建議調校 */
+.dyno-drawer{position:absolute;left:0;right:0;bottom:0;z-index:5;
+  height:min(70cqh,640px);display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(20,24,34,.93),rgba(8,9,13,.96));
+  border-top:1px solid rgba(255,90,106,.45);border-radius:20px 20px 0 0;
+  box-shadow:0 -24px 60px rgba(0,0,0,.65);backdrop-filter:blur(14px);
+  transform:translateY(calc(100% - 68px - var(--dyno-safe,0px)));
+  transition:transform .34s cubic-bezier(.32,.72,.24,1)}
+.dyno-drawer.open{transform:translateY(0)}
+.dyno-drawer:before{content:"";position:absolute;left:50%;top:7px;z-index:2;
+  width:52px;height:5px;border-radius:99px;transform:translateX(-50%);
+  background:rgba(255,255,255,.32)}
+.dyno-drawer-bar{flex:0 0 auto;display:grid;gap:10px;align-items:center;
+  grid-template-columns:1.15fr 1.15fr .85fr;
+  height:calc(68px + var(--dyno-safe,0px));
+  padding:16px clamp(14px,3cqw,36px) calc(10px + var(--dyno-safe,0px))}
+.dyno-drawer-bar .btn{min-height:0;height:42px;padding:6px 12px;font-size:16.5px}
+.dyno-drawer-bar .dyno-toggle{width:auto;height:42px;padding:6px 12px;font-size:15.5px;
+  border-color:rgba(255,215,94,.55);color:#ffe9a8}
+.dyno-drawer.open .dyno-toggle{background:linear-gradient(180deg,#ffd75e,#ffb300);color:#14100a}
+.dyno-drawer-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:6px clamp(16px,4cqw,56px) 26px;scrollbar-width:thin;scrollbar-color:#ff4655 #14161c;
+  visibility:hidden;transition:visibility 0s .34s}
+.dyno-drawer.open .dyno-drawer-body{visibility:visible;transition:none}
+.dyno-drawer-inner{max-width:1180px;margin:0 auto}
+.dyno-desc{margin:4px 0 12px}
+/* 紅色燈帶不穿過標題；右側重複招牌拿掉，牆面接縫壓淡 */
+.sc-wood:after{display:none!important}
+.sc-neon{display:none!important}
+.sc-wood{background:
+  linear-gradient(180deg,#ffffff10,transparent 34%),
+  repeating-linear-gradient(90deg,#20232c 0 178px,#191c24 178px 180px),
+  linear-gradient(180deg,#242833,#13151c)}
+@container (max-height:540px){
+  #mainMenu .season{display:none}
+  .dyno-head{top:58px;left:16px}
+  .dyno-head h2{font-size:23px!important}
+  .dyno-head .page-sub{display:none}
+  .dyno-drawer{height:min(76cqh,640px)}
+  .dyno-drawer-bar .btn{font-size:15px}
+  .dyno-info{font-size:13px;padding:7px 14px}
+}
+
+/* ============================================================
+   無白框 + 車庫版面修正（手機橫式不重疊、不裁切）
+   ============================================================ */
+:root{color-scheme:dark}
+html,body,#gameRoot{background:#05070c}
+/* 全站邊框改深色/暗紅，不用白色邊、白底 */
+.tabs,.chip,.howto,#menuCarInfo,#mainMenu .menu-list button,
+.card,.opp,.carcard,.kit,.buy,.btn.shift,select,.stage,
+.gh-count,#partGroups button.ext{border-color:rgba(122,138,165,.20)}
+.buy{box-shadow:0 8px 20px rgba(0,0,0,.42),inset 0 1px 0 rgba(160,175,200,.14)}
+.btn{box-shadow:0 12px 26px rgba(0,0,0,.5),0 0 20px #ff2a3c33,inset 0 1px 0 rgba(255,205,210,.35)}
+.howto,.gh-count{background:rgba(20,26,38,.72)}
+.sc-partswall{background:
+  radial-gradient(700px 320px at 30% 0%,rgba(140,165,210,.08),transparent 60%),
+  repeating-linear-gradient(90deg,#1d2027 0 148px,#14161c 148px 152px),
+  linear-gradient(180deg,#22262f,#12141a)}
+.sc-platform{box-shadow:0 26px 46px #000c,0 0 34px #ff2a3c2e,
+  inset 0 0 0 14px #141519,inset 0 22px 38px rgba(140,165,210,.07),
+  inset 0 -18px 30px #000a}
+#mapGrid input:focus{background:#1a2233}
+.carcard.sel,.opp.sel,.kit.sel{border-color:rgba(255,70,85,.75);
+  box-shadow:0 0 0 1px rgba(255,70,85,.45),0 10px 24px rgba(0,0,0,.45)}
+/* 導覽列：不換行、不擠壓、不壓內容 */
+.tabs{flex-wrap:nowrap;max-width:calc(100cqw - 16px)}
+.tabs button{white-space:nowrap;flex:0 0 auto}
+/* 車庫：底部三卡只佔展示區，不鑽到右側面板底下 */
+.garage-cards{left:14px;right:calc(var(--panelw) + 26px);bottom:14px;gap:10px}
+.garage-cards button{padding:14px 16px;font-size:clamp(15px,1.7cqw,20px);line-height:1.3}
+body[data-screen="app"][data-tab="garage"] .panel{bottom:118px}
+body[data-screen="app"][data-tab="garage"] #sceneCarWrap{
+  width:min(42cqw,calc(100cqw - var(--panelw) - 72px),560px);top:45%}
+body[data-screen="app"][data-tab="garage"] .sc-platform{
+  width:min(48cqw,calc(100cqw - var(--panelw) - 40px));top:57%}
+@container (max-height:540px){
+  :root{--panelw:min(400px,40cqw)}
+  .tabs{top:6px;padding:3px;gap:2px}
+  .tabs button{padding:8px 10px;font-size:13.5px;letter-spacing:.04em;min-height:38px}
+  .moneybox{font-size:16px;padding:5px 14px 5px 6px}
+  .panel{top:52px;padding:14px 16px 20px}
+  .panel h2{font-size:21px}
+  .panel p{font-size:13px;line-height:1.55}
+  body[data-screen="app"][data-tab="garage"] .panel{bottom:96px}
+  .garage-cards{bottom:10px;gap:8px}
+  .garage-cards button{min-height:58px;padding:10px 12px;font-size:15px}
+  .garage-cards button small{margin-top:3px;font-size:11px;letter-spacing:.1em}
+  body[data-screen="app"][data-tab="garage"] #sceneCarWrap{
+    width:min(38cqw,calc(100cqw - var(--panelw) - 64px),500px);top:42%}
+  body[data-screen="app"][data-tab="garage"] .sc-platform{
+    width:min(44cqw,calc(100cqw - var(--panelw) - 36px));top:54%}
+  .cargrid{grid-template-columns:repeat(2,1fr);gap:9px}
+  .carcard{padding:9px}
+  .carcard img{height:46px}
+  .dyno-head{top:54px}
+}
+
+/* ============================================================
+   逐頁檢查修正：字體縮小、車適中、底部條不壓車、比賽預覽不重疊
+   ============================================================ */
+/* 說明/面板字縮小，大標保留 */
+.panel p{font-size:12.5px;line-height:1.55}
+.page-sub{font-size:11.5px;letter-spacing:.14em}
+.card .d,.opp small,.carcard small{font-size:12px}
+.card h3,.opp b{font-size:15px}
+.panel h2.section-title{font-size:19px}
+.group-desc{font-size:12px!important}
+.garage-cards button{white-space:nowrap}
+.garage-cards button small{white-space:nowrap;letter-spacing:.08em}
+/* 零件/外觀/調校：車與車庫同尺寸置中，不裁切 */
+body[data-screen="app"][data-tab="parts"] #sceneCarWrap,
+body[data-screen="app"][data-tab="look"] #sceneCarWrap,
+body[data-screen="app"][data-tab="tune"] #sceneCarWrap{
+  left:calc((100cqw - var(--panelw) - 24px)/2);top:44%;bottom:auto;
+  width:min(42cqw,calc(100cqw - var(--panelw) - 72px),560px);
+  transform:translate(-50%,-50%)}
+.sc-turbo-neon{left:calc((100cqw - var(--panelw) - 24px)/2);
+  font-size:clamp(18px,2.6cqw,30px);letter-spacing:.3em}
+/* 底部數據條/調校列：緊湊、數字不換行 */
+.parts-bar{left:14px;bottom:14px;gap:10px}
+.parts-bar .stats{padding:8px 4px;border-radius:13px}
+.parts-bar .stats div{padding:0 13px}
+.parts-bar .stats b{font-size:clamp(15px,1.9cqw,22px);white-space:nowrap}
+.parts-bar .stats span{font-size:10.5px;white-space:nowrap}
+.parts-bar .testdrive{padding:0 24px;font-size:17px;border-radius:13px;white-space:nowrap}
+.tune-bar{left:14px;right:calc(var(--panelw) + 26px);bottom:14px;gap:8px}
+.tune-bar button{white-space:nowrap;min-height:48px;padding:10px 4px;
+  font-size:clamp(12.5px,1.5cqw,16px);letter-spacing:.05em}
+#partStats .card>div:last-child{font-size:15px!important}
+@container (max-height:540px){
+  /* 主選單：五顆按鈕完整顯示，車輛資訊列收起不擠 */
+  #mainMenu .menu-list{top:22%;gap:6px;width:min(320px,36cqw)}
+  #mainMenu .menu-list button{min-height:42px;padding:7px 13px;
+    font-size:clamp(18px,2.4cqw,24px);gap:11px;border-radius:14px}
+  #mainMenu .mi{width:34px;height:34px;border-radius:10px;font-size:18px}
+  #mainMenu .mt small{display:none}
+  body[data-screen="menu"] #menuCarInfo{display:none}
+  body[data-screen="menu"] #sceneCarWrap{left:66%;top:52%;bottom:auto;
+    width:min(44cqw,560px);transform:translate(-50%,-50%)}
+  body[data-screen="menu"] .sc-platform{left:66%;top:63%;bottom:auto;
+    width:min(50cqw,640px);transform:translate(-50%,-50%)}
+  /* 各頁車縮小置中 */
+  body[data-screen="app"][data-tab="parts"] #sceneCarWrap,
+  body[data-screen="app"][data-tab="look"] #sceneCarWrap,
+  body[data-screen="app"][data-tab="tune"] #sceneCarWrap{
+    width:min(38cqw,calc(100cqw - var(--panelw) - 64px),500px);top:42%}
+  .sc-turbo-neon{top:60px;font-size:19px}
+  /* 調校小螢幕：數據屏縮小不壓車 */
+  .sc-dynoscreen{left:14px;top:56px;width:min(32cqw,300px);padding:10px 14px}
+  .sc-dynoscreen .hp,.sc-dynoscreen .nm{font-size:20px}
+  .sc-dynoscreen svg{height:42px}
+  .sc-dynoscreen .sub{font-size:11px;white-space:nowrap;overflow:hidden}
+  .sc-rollers{display:none!important}
+  /* 面板內列：標籤/控制/數值不擠 */
+  .row{grid-template-columns:102px 1fr 56px;gap:8px;padding:7px 0}
+  .row label{font-size:12.5px}
+  .row output{font-size:13px;white-space:nowrap}
+  select{min-height:42px;font-size:13px;padding:8px}
+  .ecu-chip{min-width:64px;min-height:62px;font-size:11.5px}
+  .ecu-chip svg{width:36px;height:36px}
+  #partStats{gap:7px;margin-bottom:10px}
+  #partStats .card{padding:8px 1px!important}
+  #partStats .card>div:last-child{font-size:13.5px!important}
+  #partGroups button{min-height:54px}
+  #partGroups .pg-ico{font-size:17px}
+  #partGroups .pg-name{font-size:14px}
+  .cat-grid{gap:7px}
+  #partCats .cat-btn{min-height:56px}
+  /* 底部條更緊湊 */
+  .parts-bar{bottom:10px}
+  .parts-bar .stats div{padding:0 10px}
+  .parts-bar .stats b{font-size:15px}
+  .parts-bar .testdrive{padding:0 18px;font-size:15.5px}
+  .tune-bar{bottom:10px}
+  .tune-bar button{min-height:44px;font-size:13px}
+  .garage-cards button{font-size:14.5px}
+  .garage-cards button small{font-size:10.5px}
+  /* 比賽預覽：賽道/儀表/踏板分區，不互相蓋 */
+  body[data-tab="race"][data-screen="app"] .stage{left:14px;top:52px;
+    width:min(calc(100cqw - var(--panelw) - 40px),calc((100cqh - 196px)*16/9));
+    max-height:calc(100cqh - 196px)}
+  body[data-tab="race"] .controls{left:14px;bottom:10px;
+    width:calc(100cqw - var(--panelw) - 40px)}
+  body[data-tab="race"] .controls .pedal{width:82px;height:122px}
+  body[data-tab="race"] .gearbox{height:122px;width:92px}
+  body[data-tab="race"] .gauge.tach{width:96px}
+  body[data-tab="race"] .gauge.speedgauge{width:88px}
+  body[data-tab="race"] .gauge.boostgauge{width:64px;margin-left:-12px}
+  .pedal-label{font-size:20px}
+  .pedal-ribs{inset:18px 10px 50px}
+  #modeTabs button{min-height:44px;font-size:14px}
+  .opp{padding:11px 13px;margin-bottom:9px;min-height:54px}
+}
+
+/* ============================================================
+   成熟拖車遊戲版式（原創）：全螢幕場景、車置中、底部導覽、
+   卡片整齊、字小精緻、分類清楚
+   ============================================================ */
+.sc-dynoscreen{display:none!important}
+.sc-dynoscreen .sub{font-size:11px;letter-spacing:.04em;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+/* 底部導覽列 */
+.tabs{top:auto;bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  z-index:30;padding:4px;gap:2px;
+  background:rgba(9,11,16,.92);border:1px solid rgba(122,138,165,.22);
+  box-shadow:0 -10px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(160,175,200,.12)}
+.tabs button{min-height:40px;padding:9px 15px;font-size:14px;letter-spacing:.08em}
+body.race-mode .tabs{display:none!important}
+/* 內容避開底部導覽 */
+.panel{bottom:62px}
+body[data-screen="app"][data-tab="garage"] .panel{bottom:150px}
+.garage-cards,.parts-bar,.tune-bar{bottom:62px}
+body[data-tab="race"] .controls{bottom:62px}
+/* 馬力機抽屜浮在導覽上方，曲線仍全螢幕 */
+.dyno-drawer{left:12px;right:12px;bottom:60px;border-radius:20px;
+  border:1px solid rgba(255,90,106,.4);height:min(66cqh,620px)}
+.dyno-info{bottom:calc(140px + var(--dyno-safe,0px))}
+.dyno-head{top:16px}
+@container (max-height:540px){
+  .tabs{bottom:calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .tabs button{min-height:38px;padding:8px 11px;font-size:13px}
+  .panel{top:52px;bottom:56px}
+  body[data-screen="app"][data-tab="garage"] .panel{bottom:126px}
+  .garage-cards,.parts-bar,.tune-bar{bottom:56px}
+  .dyno-drawer{bottom:54px;height:min(70cqh,620px)}
+  .dyno-info{bottom:calc(132px + var(--dyno-safe,0px))}
+  .dyno-head{top:12px}
+  body[data-screen="app"][data-tab="garage"] #sceneCarWrap,
+  body[data-screen="app"][data-tab="parts"] #sceneCarWrap,
+  body[data-screen="app"][data-tab="look"] #sceneCarWrap,
+  body[data-screen="app"][data-tab="tune"] #sceneCarWrap{top:40%}
+  .sc-turbo-neon{top:54px}
+  /* 比賽預覽：賽道上、踏板下、儀表縮小 */
+  body[data-tab="race"][data-screen="app"] .stage{top:12px;
+    width:min(calc(100cqw - var(--panelw) - 40px),calc((100cqh - 212px)*16/9));
+    max-height:calc(100cqh - 212px)}
+  body[data-tab="race"] .controls{bottom:56px}
+  body[data-tab="race"] .controls .pedal{height:116px}
+  body[data-tab="race"] .gearbox{height:116px}
+  body[data-tab="race"] .gauge.tach{width:80px}
+  body[data-tab="race"] .gauge.speedgauge{width:74px}
+  body[data-tab="race"] .gauge.boostgauge{width:54px;margin-left:-10px}
+}
+
+@container (max-height:540px){
+  body[data-tab="race"] .gearbox .btn{font-size:14px;padding:4px 2px;min-height:0;line-height:1.15}
+  body[data-tab="race"] .gearbox .btn small{display:none}
+  body[data-tab="race"] .gearbox{gap:8px}
+}
 </style>
 </head>
 <body data-screen="menu" data-tab="garage">
@@ -932,7 +1257,7 @@ body[data-screen="app"][data-tab="garage"] .panel{bottom:160px}
   <div id="menuCarInfo"></div>
 </div>
 <div class="garage-cards">
-  <button data-go="tune">調校與<br>設定<small>⚙ 電腦 · 齒比 · 胎壓</small></button>
+  <button data-go="tune">調校與設定<small>⚙ 電腦 · 齒比 · 胎壓</small></button>
   <button data-go="dyno">車輛數據<small>📈 馬力機 · 油圖</small></button>
   <button data-go="look">外觀改裝<small>🎨 外觀 · 輪框 · 套件</small></button>
 </div>
@@ -972,7 +1297,7 @@ body[data-screen="app"][data-tab="garage"] .panel{bottom:160px}
             <stop offset="0%" stop-color="#232f47"/><stop offset="58%" stop-color="#111827"/><stop offset="100%" stop-color="#05080f"/>
           </radialGradient>
           <linearGradient id="tachRing" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#e8eef8"/><stop offset="45%" stop-color="#5a6a84"/><stop offset="100%" stop-color="#c7d3e6"/>
+            <stop offset="0%" stop-color="#7d8aa0"/><stop offset="45%" stop-color="#39465c"/><stop offset="100%" stop-color="#5d6c84"/>
           </linearGradient>
           <linearGradient id="needleGrad" x1="0" y1="1" x2="0" y2="0">
             <stop offset="0%" stop-color="#ff5722"/><stop offset="100%" stop-color="#ffb300"/>
@@ -1091,32 +1416,37 @@ body[data-screen="app"][data-tab="garage"] .panel{bottom:160px}
 </section>
 
 <section class="panel" id="tab-look">
-  <h2>外觀改裝</h2><div class="page-sub">輪框 / 輪胎與煞車 / 寬體與尾翼 / 塗裝與姿態</div><p>逐件慢慢買、逐件裝上或卸下，累積成你自己的風格。買過的零件永久擁有，可自由換裝；所有改裝即時反映在車上。</p>
+  <h2>外觀改裝</h2><div class="page-sub">輪框 · 寬體尾翼 · 塗裝姿態</div><p>逐件慢慢買、逐件裝上或卸下，累積成你自己的風格。買過的零件永久擁有，可自由換裝；所有改裝即時反映在車上。</p>
   <div class="lookgrid" id="lookGrid"></div>
 </section>
 
 <section class="panel" id="tab-dyno">
-  <h2>馬力機</h2><div class="page-sub">自己寫油圖 · 燃料 / 點火 / 增壓</div>
-  <p>即時馬力／扭力／增壓曲線，灰虛線是上一趟對照線。新手先按「建議調校」一鍵套用，高手自己逐格寫燃料圖／點火圖／增壓圖。太稀會爆震、太濃掉馬力冒黑煙，調過頭引擎會受損。</p>
-  <canvas id="dynoCv" width="920" height="460" style="width:100%;border:1px solid var(--line);border-radius:14px;background:#0a0f18"></canvas>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
-    <button class="btn" id="dynoBtn">拉一趟馬力機</button>
-    <button class="btn shift" id="suggestBtn">建議調校一鍵套用</button>
+  <canvas id="dynoCv" aria-label="馬力扭力增壓曲線圖"></canvas>
+  <div class="dyno-head"><h2>馬力機</h2><div class="page-sub">自己寫油圖 · 燃料 / 點火 / 增壓</div></div>
+  <p id="dynoInfo" class="dyno-info"></p>
+  <div class="dyno-drawer" id="dynoDrawer">
+    <div class="dyno-drawer-bar">
+      <button class="btn" id="dynoBtn" type="button">拉一趟馬力機</button>
+      <button class="btn shift" id="suggestBtn" type="button">建議調校一鍵套用</button>
+      <button class="buy dyno-toggle" id="dynoDrawerToggle" type="button" aria-expanded="false" aria-controls="dynoDrawer">油圖編輯器 ▲</button>
+    </div>
+    <div class="dyno-drawer-body"><div class="dyno-drawer-inner">
+      <p class="dyno-desc">即時馬力／扭力／增壓曲線，灰虛線是上一趟對照線。新手先按「建議調校」一鍵套用，高手自己逐格寫燃料圖／點火圖／增壓圖。太稀會爆震、太濃掉馬力冒黑煙，調過頭引擎會受損。</p>
+      <div id="suggestBox"></div>
+      <h2 class="section-title">油圖編輯器</h2>
+      <p>格子 = 轉速（橫）× 負載（直，越下負載越高）。直接點數字改，或用整體加減。</p>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px" id="mapTabs"></div>
+      <div id="mapGrid" style="overflow-x:auto"></div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">
+        <button class="buy" style="width:auto;padding:9px 14px" data-mapact="plus" type="button">整體 +2%</button>
+        <button class="buy" style="width:auto;padding:9px 14px" data-mapact="minus" type="button">整體 −2%</button>
+        <button class="buy" style="width:auto;padding:9px 14px" data-mapact="smooth" type="button">平滑化</button>
+        <button class="buy" style="width:auto;padding:9px 14px" data-mapact="reset" type="button">回復原廠</button>
+      </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px" id="slotRow"></div>
+      <p id="mapInfo" style="margin-top:10px"></p>
+    </div></div>
   </div>
-  <p id="dynoInfo" style="margin-top:10px"></p>
-  <div id="suggestBox"></div>
-  <h2 style="margin-top:18px">油圖編輯器</h2>
-  <p>格子 = 轉速（橫）× 負載（直，越下負載越高）。直接點數字改，或用整體加減。</p>
-  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px" id="mapTabs"></div>
-  <div id="mapGrid" style="overflow-x:auto"></div>
-  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">
-    <button class="buy" style="width:auto;padding:9px 14px" data-mapact="plus">整體 +2%</button>
-    <button class="buy" style="width:auto;padding:9px 14px" data-mapact="minus">整體 −2%</button>
-    <button class="buy" style="width:auto;padding:9px 14px" data-mapact="smooth">平滑化</button>
-    <button class="buy" style="width:auto;padding:9px 14px" data-mapact="reset">回復原廠</button>
-  </div>
-  <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px" id="slotRow"></div>
-  <p id="mapInfo" style="margin-top:10px"></p>
 </section>
 
 <section class="panel" id="tab-race">
@@ -2535,6 +2865,7 @@ function switchTab(name){
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="tab-"+name));
   drawSceneOverlay();
+  if(name==="dyno") requestAnimationFrame(()=>drawDyno(1));
 }
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
 /* 主選單 / 車庫三卡 / 試駕：模式與買車入口 */
@@ -2916,62 +3247,93 @@ function curvePoints(){
   return raw.map(p=>({rpm:p.rpm,hp:st.hp*p.hpShape/maxHp,nm:st.nm*p.nmShape/maxNm,bar:p.bar}));
 }
 function drawDyno(progress){
-  /* 馬力機只留馬力圖：滿版馬力／扭力／增壓曲線 + 數據，不要車、不要場景 */
-  const c=$("dynoCv"), g=c.getContext("2d"), W=920,H=460;
+  /* 馬力機全螢幕無框：曲線鋪滿整個畫面，依實際尺寸重繪（高解析） */
+  const c=$("dynoCv"); if(!c) return {peakHp:0,peakNm:0,pts:[]};
+  const W=c.clientWidth||920, H=c.clientHeight||460;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  if(c.width!==Math.round(W*dpr)||c.height!==Math.round(H*dpr)){
+    c.width=Math.round(W*dpr); c.height=Math.round(H*dpr); }
+  const g=c.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0);
   const st=stats(), pts=curvePoints();
   const peakHp=Math.max(...pts.map(p=>p.hp)), peakNm=Math.max(...pts.map(p=>p.nm));
-  let bg=g.createLinearGradient(0,0,0,H); bg.addColorStop(0,"#111827"); bg.addColorStop(1,"#070a11");
+  const s=Math.max(.72,Math.min(1.3,Math.min(W/980,H/520)));
+  /* 全幅背景：深色漸層 + 頂部微光，無外框、無內框 */
+  let bg=g.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#141a28"); bg.addColorStop(.55,"#0a0e17"); bg.addColorStop(1,"#05070c");
   g.fillStyle=bg; g.fillRect(0,0,W,H);
-  g.fillStyle="#ffb300"; g.font="900 22px sans-serif"; g.fillText("馬力圖",26,38);
-  g.fillStyle="#93a4bc"; g.font="700 13px sans-serif";
-  g.fillText(curCar().name+" · 電腦 "+ECU_MAPS[S.tune.ecu].name+" · 空燃比 "+st.afr.toFixed(1)+" · 爆震風險 "+st.knock+"% · 引擎健康 "+S.engineHealth+"%",92,38);
-  if(progress&&progress<1&&st.knock>55&&Math.random()<.5){
-    g.fillStyle="#ff3b57"; g.font="1000 26px sans-serif"; g.fillText("⚠ 爆震！",400,76); }
-  /* 圖表區 */
-  const cx0=78,cx1=884,cy0=104,cy1=404;
-  g.fillStyle="#05080fd9"; g.beginPath(); g.roundRect(20,54,880,384,14); g.fill();
-  g.strokeStyle="#3a4a66"; g.lineWidth=1; g.stroke();
+  let glow=g.createRadialGradient(W*.5,-H*.25,0,W*.5,-H*.25,W*.75);
+  glow.addColorStop(0,"rgba(255,42,60,.14)"); glow.addColorStop(1,"rgba(255,42,60,0)");
+  g.fillStyle=glow; g.fillRect(0,0,W,H);
+  /* 圖表區：左右貼近邊緣，上留標題/圖例，下留軸標籤與抽屜操作列 */
+  const cx0=Math.max(58,Math.min(92,W*.065)), cx1=W-Math.max(22,Math.min(44,W*.03));
+  const cy1=H-Math.max(146,Math.min(164,H*.24));
+  const legendY=H<540?74:104;
   const maxV=Math.max(peakHp,peakNm)*1.12;
   const X=rpm=>cx0+(rpm-2500)/(S.tune.rev-2500)*(cx1-cx0);
-  const Y=v=>cy1-(v/maxV)*(cy1-cy0);
   const upto=progress==null?1:progress;
-  /* 格線 + 軸標籤 */
-  g.font="700 12px sans-serif"; g.textAlign="right";
+  /* 圖例（峰值數據）：寬度不夠自動換行 */
+  const legend=[
+    ["#ffb300","━ 馬力 峰值 "+Math.round(peakHp)+" 匹"],
+    ["#37c8ff","━ 扭力 "+Math.round(peakNm)+" 牛頓米"],
+    ["#37e08b","━ 增壓 "+st.boostBar.toFixed(2)+" 巴"],
+    ["#93a4bc","灰虛線=上一趟 · 預估 "+estimateET().toFixed(2)+" 秒"],
+    ["#93a4bc",curCar().name+" · 電腦 "+ECU_MAPS[S.tune.ecu].name+" · 空燃比 "+st.afr.toFixed(1)+" · 爆震 "+st.knock+"% · 健康 "+S.engineHealth+"%"]];
+  g.font="900 "+Math.round(16*s)+"px sans-serif"; g.textAlign="left";
+  let lx=cx0, ly=legendY;
+  for(const [color,text] of legend){
+    const w=g.measureText(text).width+26*s;
+    if(lx+w>cx1&&lx>cx0){ lx=cx0; ly+=24*s; }
+    g.fillStyle=color; g.fillText(text,lx,ly); lx+=w; }
+  const cy0=ly+18*s;
+  const Y=v=>cy1-(v/maxV)*(cy1-cy0);
+  if(progress&&progress<1&&st.knock>55&&Math.random()<.5){
+    g.fillStyle="#ff3b57"; g.font="1000 "+Math.round(26*s)+"px sans-serif";
+    g.textAlign="center"; g.fillText("⚠ 爆震！",W/2,cy0+34*s); g.textAlign="left"; }
+  /* 格線 + 軸標籤（無框） */
+  g.font="700 "+Math.round(12*s)+"px sans-serif"; g.textAlign="right";
   for(let i=0;i<=4;i++){ const v=maxV*i/4, y=Y(v);
-    g.strokeStyle="#ffffff14"; g.beginPath(); g.moveTo(cx0,y); g.lineTo(cx1,y); g.stroke();
+    g.strokeStyle=i===0?"#ffffff2e":"#ffffff12"; g.lineWidth=1;
+    g.beginPath(); g.moveTo(cx0,y); g.lineTo(cx1,y); g.stroke();
     g.fillStyle="#8fa0b8"; g.fillText(Math.round(v),cx0-8,y+4); }
   g.textAlign="center";
   for(let rpm=3000;rpm<=S.tune.rev;rpm+=1000){ const x=X(rpm);
-    g.strokeStyle="#ffffff0d"; g.beginPath(); g.moveTo(x,cy0); g.lineTo(x,cy1); g.stroke();
-    g.fillStyle="#8fa0b8"; g.fillText((rpm/1000)+"k",x,cy1+22); }
-  g.fillStyle="#8fa0b8"; g.fillText("轉速 rpm",cx1-34,cy1+22);
-  g.textAlign="left";
-  const drawLine=(arr,key,color,width,dash)=>{
-    g.save(); g.strokeStyle=color; g.lineWidth=width; g.lineJoin="round"; if(dash)g.setLineDash(dash);
+    g.strokeStyle="#ffffff0a"; g.beginPath(); g.moveTo(x,cy0); g.lineTo(x,cy1); g.stroke();
+    g.fillStyle="#8fa0b8"; g.fillText((rpm/1000)+"k",x,cy1+22*s); }
+  g.fillStyle="#8fa0b8"; g.textAlign="right";
+  g.fillText("轉速 rpm",cx1,cy1+22*s); g.textAlign="left";
+  const drawLine=(arr,key,color,width,dash,glowColor)=>{
+    g.save(); g.strokeStyle=color; g.lineWidth=width; g.lineJoin="round"; g.lineCap="round";
+    if(dash)g.setLineDash(dash);
+    if(glowColor){ g.shadowColor=glowColor; g.shadowBlur=12*s; }
     g.beginPath(); let started=false;
     for(const p of arr){ if(p.rpm>2500+(S.tune.rev-2500)*upto) break;
       const x=X(p.rpm),y=Y(p[key]); started?g.lineTo(x,y):g.moveTo(x,y); started=true; }
     g.stroke(); g.restore(); };
-  if(S.lastDyno){ drawLine(S.lastDyno,"hp","#8fa0b8",2,[6,5]); drawLine(S.lastDyno,"nm","#5a6a82",2,[6,5]); }
+  if(S.lastDyno){ drawLine(S.lastDyno,"hp","#8fa0b8",2*s,[6,5]); drawLine(S.lastDyno,"nm","#5a6a82",2*s,[6,5]); }
   /* 馬力面積填色 */
   g.save(); g.beginPath(); let started=false;
   for(const p of pts){ if(p.rpm>2500+(S.tune.rev-2500)*upto) break;
     const x=X(p.rpm),y=Y(p.hp); started?g.lineTo(x,y):g.moveTo(x,y); started=true; }
-  if(started){ g.lineTo(X(2500+(S.tune.rev-2500)*upto),cy1); g.lineTo(cx0,cy1); g.closePath();
-    g.fillStyle="#ffb30022"; g.fill(); }
+  if(started){ const ex=X(2500+(S.tune.rev-2500)*upto);
+    g.lineTo(ex,cy1); g.lineTo(cx0,cy1); g.closePath();
+    let fill=g.createLinearGradient(0,cy0,0,cy1);
+    fill.addColorStop(0,"rgba(255,179,0,.20)"); fill.addColorStop(1,"rgba(255,179,0,.015)");
+    g.fillStyle=fill; g.fill(); }
   g.restore();
-  drawLine(pts,"hp","#ffb300",4); drawLine(pts,"nm","#37c8ff",3.5);
-  g.save(); g.strokeStyle="#37e08b"; g.lineWidth=2.5; g.lineJoin="round"; g.beginPath();
+  drawLine(pts,"hp","#ffb300",4*s,null,"rgba(255,179,0,.55)");
+  drawLine(pts,"nm","#37c8ff",3.5*s,null,"rgba(55,200,255,.45)");
+  g.save(); g.strokeStyle="#37e08b"; g.lineWidth=2.5*s; g.lineJoin="round"; g.lineCap="round";
+  g.shadowColor="rgba(55,224,139,.45)"; g.shadowBlur=8*s; g.beginPath();
   pts.forEach((p,i)=>{ if(p.rpm>2500+(S.tune.rev-2500)*upto)return;
     const x=X(p.rpm),y=cy1-(p.bar/4.2)*(cy1-cy0); i?g.lineTo(x,y):g.moveTo(x,y); });
   g.stroke(); g.restore();
-  /* 圖例（峰值數據） */
-  g.font="900 17px sans-serif";
-  g.fillStyle="#ffb300"; g.fillText("━ 馬力 峰值 "+Math.round(peakHp)+" 匹",cx0,84);
-  g.fillStyle="#37c8ff"; g.fillText("━ 扭力 "+Math.round(peakNm)+" 牛頓米",cx0+250,84);
-  g.fillStyle="#37e08b"; g.fillText("━ 增壓 "+st.boostBar.toFixed(2)+" 巴",cx0+500,84);
-  g.fillStyle="#93a4bc"; g.font="700 12px sans-serif";
-  g.fillText("灰虛線=上一趟·預估"+estimateET().toFixed(2)+"秒",cx0+648,84);
+  /* 峰值點 */
+  if(upto>=1){
+    const pk=pts.reduce((a,p)=>p.hp>a.hp?p:a,pts[0]);
+    g.save(); g.fillStyle="#ffb300"; g.shadowColor="rgba(255,179,0,.8)"; g.shadowBlur=14*s;
+    g.beginPath(); g.arc(X(pk.rpm),Y(pk.hp),5*s,0,7); g.fill();
+    g.shadowBlur=0; g.fillStyle="#fff"; g.beginPath();
+    g.arc(X(pk.rpm),Y(pk.hp),2.2*s,0,7); g.fill(); g.restore(); }
   return {peakHp,peakNm,pts};
 }
 
@@ -3099,6 +3461,7 @@ function showSuggest(){
     item("launch","起步控制轉速",s.launch.toLocaleString())+
     item("ecu","行車電腦程式",ECU_MAPS[s.ecu].name);
   document.querySelectorAll("[data-suggest]").forEach(b=>b.onclick=()=>{
+    if(typeof setDynoDrawer==="function") setDynoDrawer(false);
     applySuggest(b.dataset.suggest); dynoPullRun(); });
 }
 function syncTuneSliders(){
@@ -3160,8 +3523,18 @@ document.querySelectorAll("[data-mapact]").forEach(b=>b.onclick=()=>{
   if(b.dataset.mapact==="reset") S.maps=defaultMaps();
   renderMaps(); refreshUI(); drawDyno(1);
 });
-$("dynoBtn").onclick=dynoPullRun;
-$("suggestBtn").onclick=()=>{ showSuggest(); applySuggest(null); dynoPullRun(); };
+/* 馬力機底部抽屜：拉馬力/套用建議時自動收起，曲線全螢幕看清楚 */
+function setDynoDrawer(open){
+  const d=$("dynoDrawer"); if(!d)return;
+  d.classList.toggle("open",!!open);
+  const t=$("dynoDrawerToggle");
+  t.setAttribute("aria-expanded",open?"true":"false");
+  t.textContent=open?"收起油圖 ▼":"油圖編輯器 ▲";
+}
+$("dynoDrawerToggle").onclick=()=>setDynoDrawer(!$("dynoDrawer").classList.contains("open"));
+$("dynoBtn").onclick=()=>{ setDynoDrawer(false); dynoPullRun(); };
+$("suggestBtn").onclick=()=>{ setDynoDrawer(false); showSuggest(); applySuggest(null); dynoPullRun(); };
+addEventListener("resize",()=>{ if(document.body.dataset.tab==="dyno") drawDyno(1); });
 
 refreshUI(); renderMaps(); showSuggest(); drawDyno(1);
 requestAnimationFrame(loop);
