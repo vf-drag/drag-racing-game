@@ -1212,6 +1212,32 @@ body[data-tab="race"] .controls{bottom:62px}
   body[data-tab="race"] .gearbox .btn small{display:none}
   body[data-tab="race"] .gearbox{gap:8px}
 }
+
+/* ===== 金錢無上限 + 已知小瑕疵修正 ===== */
+/* 返回主選單：車與展示台一定要顯示，不被比賽頁隱藏規則壓住 */
+body[data-screen="menu"] #scene{display:block}
+body[data-screen="menu"] #sceneCarWrap{opacity:1!important;visibility:visible}
+body[data-screen="menu"] #sceneCar{opacity:1!important;visibility:visible}
+/* 零件/外觀/調校：補展示台在車輪下，車不再懸空 */
+body[data-screen="app"][data-tab="parts"] .sc-platform,
+body[data-screen="app"][data-tab="look"] .sc-platform,
+body[data-screen="app"][data-tab="tune"] .sc-platform{
+  opacity:1;left:calc((100cqw - var(--panelw) - 24px)/2);top:56%;bottom:auto;
+  width:min(40cqw,calc(100cqw - var(--panelw) - 64px),540px);height:15%;
+  transform:translate(-50%,-50%)}
+@container (max-height:540px){
+  body[data-screen="app"][data-tab="parts"] .sc-platform,
+  body[data-screen="app"][data-tab="look"] .sc-platform,
+  body[data-screen="app"][data-tab="tune"] .sc-platform{top:53%}
+}
+/* 電腦程式下拉：標籤/選單/數值不截斷 */
+#ecuRow .row{grid-template-columns:92px minmax(0,1fr) 64px}
+#ecuRow .row label{white-space:nowrap}
+#ecuRow select{min-width:0;width:100%;text-overflow:ellipsis;padding-right:28px}
+.tune-bar button{min-width:0;overflow:visible;text-overflow:clip}
+/* 馬力機油圖：標題不被上方按鈕列遮住 */
+.dyno-drawer-body{padding-top:20px;scroll-padding-top:20px}
+.dyno-drawer-inner>.section-title{margin-top:18px;scroll-margin-top:20px}
 </style>
 </head>
 <body data-screen="menu" data-tab="garage">
@@ -1240,7 +1266,7 @@ body[data-tab="race"] .controls{bottom:62px}
 </div>
 <div class="topbar">
   <div class="spacer"></div>
-  <div class="moneybox"><span class="coin">$</span><span id="moneyTop">$0</span></div>
+  <div class="moneybox"><span class="coin">$</span><span id="moneyTop" title="金錢無上限">$∞</span></div>
 </div>
 <div id="toast" role="status"></div>
 <div id="mainMenu">
@@ -1252,7 +1278,7 @@ body[data-tab="race"] .controls{bottom:62px}
     <button data-go="race" data-mode="champ"><span class="mi">🏆</span><span class="mt">錦標賽<small>連勝晉級，獎金越來越高</small></span></button>
     <button data-go="race" data-mode="practice"><span class="mi">⏱</span><span class="mt">自由練習<small>無對手計時，練起步換檔</small></span></button>
     <button data-go="garage"><span class="mi">🏠</span><span class="mt">我的車庫<small>換車、專屬套件、車輛數據</small></span></button>
-    <button data-go="garage" data-buycar="1" class="hot"><span class="mi">🚗</span><span class="mt">買車<small>10 台車，存錢買更強的</small></span></button>
+    <button data-go="garage" data-buycar="1" class="hot"><span class="mi">🚗</span><span class="mt">買車<small>10 台車，金錢無上限直接買</small></span></button>
   </div>
   <div id="menuCarInfo"></div>
 </div>
@@ -1281,7 +1307,7 @@ body[data-tab="race"] .controls{bottom:62px}
 <div class="wrap">
 <header>
   <div class="logo">直線<b>加速</b><small>四分之一英里模板</small></div>
-  <div class="money" id="money">$0</div>
+  <div class="money" id="money" title="金錢無上限">$∞</div>
 </header>
 
 <div class="stage">
@@ -1392,10 +1418,10 @@ body[data-tab="race"] .controls{bottom:62px}
 </div>
 
 <section class="panel on" id="tab-garage">
-  <h2>車庫</h2><div class="page-sub">買車 · 專屬套件 · 車輛數據</div><p>Civic 是你的第一台車，其他車存錢購買、買了永久擁有。每台車的零件、調校、外觀與最佳成績都分開保存，換車不會互相影響。GT-R R35 改裝上限 3000 匹。</p><div class="cargrid" id="carGrid"></div><p id="garageInfo"></p>
+  <h2>車庫</h2><div class="page-sub">買車 · 專屬套件 · 車輛數據</div><p>Civic 是你的第一台車，金錢無上限，其他車直接購買、買了永久擁有。每台車的零件、調校、外觀與最佳成績都分開保存，換車不會互相影響。GT-R R35 改裝上限 3000 匹。</p><div class="cargrid" id="carGrid"></div><p id="garageInfo"></p>
   <div class="grid" id="statGrid"></div>
   <h2 class="section-title" id="carKitTitle">專屬套件</h2><div class="page-sub">動力套件 / 外觀與底盤套件</div><p>動力與外觀一次到位，買了直接裝上生效。</p><div id="carKits"></div>
-  <p style="margin-top:14px">玩法：到「比賽」選對手 → 按住油門拉轉 → 綠燈亮起放開起步（太早放開會紅燈犯規）→ 轉速進紅區按換檔。402m 衝線後看成績單，贏錢升級零件。</p>
+  <p style="margin-top:14px">玩法：到「比賽」選對手 → 按住油門拉轉 → 綠燈亮起放開起步（太早放開會紅燈犯規）→ 轉速進紅區按換檔。402m 衝線後看成績單，金錢無上限，零件直接買來升級。</p>
 </section>
 
 <section class="panel" id="tab-parts">
@@ -1477,12 +1503,17 @@ body[data-tab="race"] .controls{bottom:62px}
 const CONFIG = {
   carName: "Civic EG Turbo",        // 車名
   carColor: "#0e7d86",              // 車色（對手車與 UI 強調色參考）
-  startMoney: 6000,                 // 起始金錢
+  startMoney: 999999999,            // 起始金錢（無上限）
+  unlimitedMoney: true,             // true=金錢無上限：顯示 ∞，買車/零件/外觀不扣錢、不擋
   priceMultiplier: 1.0,             // 零件價格倍率（0.5=半價，2=兩倍）
   rewardMultiplier: 1.0,            // 比賽獎金倍率
   trackLength: 402,
   unlockAllCars: false,              // true=展示全解鎖；false=需花錢買車                 // 賽道長度（公尺，402=1/4英里）
 };
+
+const UNLIMITED_MONEY=999999999;
+function ensureUnlimitedMoney(){ if(CONFIG.unlimitedMoney) S.money=UNLIMITED_MONEY; }
+const fmtMoney=()=>CONFIG.unlimitedMoney?"$∞":"$"+Math.round(S.money).toLocaleString();
 
 /* 十台照片像素車圖（真車側面照去背後像素化 192px 格、48 色硬邊量化，保留真實輪廓與漆面反光；車頭朝右，買家可換自己的圖） */
 const CAR_IMGS = {
@@ -1842,6 +1873,7 @@ const SAVE_KEY="dragdyno-save-v1";
 let saveTimer=null, saveOff=false;
 function saveGame(){
   if(saveOff) return;
+  ensureUnlimitedMoney(); /* 存檔保留無上限金錢 */
   try{ const st=Object.assign({},S);
       for(const k of ['lv','ownedParts','look','ownedLook','tune','maps','savedMaps','lastDyno','best','engineHealth','mapSlot']) delete st[k];
       localStorage.setItem(SAVE_KEY,JSON.stringify({v:2,savedAt:Date.now(),state:st})); }catch(e){}
@@ -1910,7 +1942,7 @@ function loadSave(){
       c.best=(typeof src.best==="number"&&Number.isFinite(src.best)&&src.best>0)?src.best:null;
       return c;
     };
-    S.money=Math.max(0,num(d.money,S.money));
+    S.money=CONFIG.unlimitedMoney?UNLIMITED_MONEY:Math.max(0,num(d.money,S.money)); /* 舊存檔金錢直接升無上限，其他進度保留 */
     if(CARS.some(c=>c.id===d.car)) S.car=d.car;
     S.owned=Object.assign({civic:true},boolMap(d.owned));
     S.owned[S.car]=true; /* 目前開的車視為已擁有（舊存檔相容） */
@@ -1933,12 +1965,12 @@ function loadSave(){
     bindCar(S.car);
   }catch(e){ /* 存檔壞掉或儲存被擋：用預設值重新開始 */ }
 }
-loadSave();
+loadSave(); ensureUnlimitedMoney();
 let resetArmed=false, resetArmTimer=null;
 function resetProgress(){
   const btn=document.getElementById("resetSaveBtn");
   if(!resetArmed){ resetArmed=true;
-    if(btn) btn.textContent="確定刪除存檔？再點一次（金錢／車／零件全清）";
+    if(btn) btn.textContent="確定刪除存檔？再點一次（車／零件全清，金錢仍無上限）";
     clearTimeout(resetArmTimer);
     resetArmTimer=setTimeout(()=>{ resetArmed=false;
       if(btn) btn.textContent="重置進度（刪除存檔）"; },3500);
@@ -2708,7 +2740,7 @@ function finish(){
       title=win?"勝利！":"惜敗";
     }
   }
-  S.money+=reward;
+  if(CONFIG.unlimitedMoney) S.money=UNLIMITED_MONEY; else S.money+=reward;
   const newBest=!S.best||et<S.best;
   if(newBest) S.best=et;
   setMsg(title,win===false?"#ff8a5c":"#37e08b");
@@ -2855,8 +2887,13 @@ function loop(ts){
 /* ---------------- UI ---------------- */
 function switchTab(name){
   if(name==="menu"){ document.body.dataset.screen="menu";
+    document.body.dataset.tab="garage"; /* 清掉比賽頁殘留狀態，展示車才會回來 */
+    if(typeof setRaceMode==="function") setRaceMode(false);
+    const rc=$("resultCard"); if(rc) rc.hidden=true;
     document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("on"));
-    refreshUI(); return; }
+    refreshUI();
+    requestAnimationFrame(()=>drawSceneOverlay());
+    return; }
   document.body.dataset.tab=name;
   document.body.dataset.screen="app";
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));
@@ -2896,8 +2933,9 @@ addEventListener("resize",()=>drawSceneOverlay());
 function refreshAll(){ refreshUI(); renderMaps(); showSuggest(); drawDyno(1); syncTuneSliders(); }
 function refreshUI(){
   const st=stats(), et=estimateET();
-  $("money").textContent=fmt$(S.money);
-  $("moneyTop").textContent=fmt$(S.money);
+  ensureUnlimitedMoney();
+  $("money").textContent=fmtMoney();
+  $("moneyTop").textContent=fmtMoney();
   const sc=$("sceneCar");
   if(sc.dataset.car!==S.car){ sc.dataset.car=S.car; sc.src=CAR_IMGS[S.car];
     sc.onload=()=>drawSceneOverlay(); }
@@ -2923,7 +2961,7 @@ function refreshUI(){
     const cur=c.id===S.car;
     const foot=cur?'<span class="good">✓ 使用中</span>'
       :owned?"點選換車（零件調校分開保存）"
-      :`<span class="price">🔒 ${fmt$(c.price)}</span><br>${S.money>=c.price?"點選購買":"還差 "+fmt$(c.price-S.money)}`;
+      :`<span class="price">${fmt$(c.price)}</span><br>點選購買（金錢無上限）`;
     return `<div class="carcard ${cur?"sel":""} ${owned?"":"locked"}" data-car="${c.id}">
       <img src="${CAR_IMGS[c.id]}" alt="${c.name}"><b>${c.name}</b>
       <small>${c.desc}<br>原廠 ${c.baseHp} 匹 → 上限 <b style="color:#ffd75e">${c.capHp} 匹</b> · ${c.kg} 公斤<br>${foot}</small></div>`;
@@ -2933,9 +2971,8 @@ function refreshUI(){
     if(c.id===S.car) return;
     if(CONFIG.unlockAllCars||S.owned[c.id]){ bindCar(c.id); refreshAll();
       showToast("已換到 "+c.name+"（"+stats().hp+" 匹）"); }
-    else if(S.money>=c.price){ S.money-=c.price; S.owned[c.id]=true; bindCar(c.id);
+    else { S.owned[c.id]=true; bindCar(c.id); /* 金錢無上限：不扣錢、直接買 */
       refreshAll(); showToast("🎉 買下 "+c.name+"！去零件商店改裝它"); }
-    else showToast("金錢不足買 "+c.name+"，還差 "+fmt$(c.price-S.money)+"，先去比賽贏獎金");
   });
   /* 車款專屬套件：動力 / 外觀底盤 分組 */
   const kits=CAR_KITS[S.car]||[];
@@ -2947,7 +2984,7 @@ function refreshUI(){
       k.grip?"抓地 +"+Math.round(k.grip*100)+"%":"",k.look?"含外觀改裝":""].filter(Boolean).join(" · ");
     const btn=superseded?'<b class="good">已被更高階取代</b>'
       :owned?(k.look?`<button class="buy" data-kitreapply="${i}">已擁有 · 套用外觀</button>`:'<b class="good">✓ 已裝上</b>')
-      :`<button class="buy" data-kitbuy="${i}" ${S.money<k.price?"disabled":""}>${fmt$(k.price)} 購買裝上</button>`;
+      :`<button class="buy" data-kitbuy="${i}">${fmt$(k.price)} 購買裝上</button>`;
     return `<div class="opp ${owned?"sel":""}"><div class="kit-ico">${partIcon(k.icon,i+1)}</div><div class="grow"><b>${k.name}</b><small>${k.desc}</small><small class="good">${eff}</small></div><div>${btn}</div></div>`;
   };
   const powerKits=kits.map((k,i)=>[k,i]).filter(([k])=>k.hp>0||k.nm>0);
@@ -2958,8 +2995,8 @@ function refreshUI(){
   const applyKitLook=k=>{ if(!k.look)return; for(const key in k.look){ S.look[key]=k.look[key];
     if(k.look[key]>0)(S.ownedLook[key]=S.ownedLook[key]||{})[k.look[key]]=true; } };
   document.querySelectorAll("[data-kitbuy]").forEach(b=>b.onclick=()=>{
-    const k=kits[+b.dataset.kitbuy]; if(S.money<k.price)return;
-    S.money-=k.price; S.ownedKits[S.car+":"+b.dataset.kitbuy]=true; applyKitLook(k);
+    const k=kits[+b.dataset.kitbuy]; /* 金錢無上限：不扣錢 */
+    S.ownedKits[S.car+":"+b.dataset.kitbuy]=true; applyKitLook(k);
     refreshAll(); showToast("已裝上 "+k.name+"，現在 "+stats().hp+" 匹"); });
   document.querySelectorAll("[data-kitreapply]").forEach(b=>b.onclick=()=>{
     applyKitLook(kits[+b.dataset.kitreapply]); refreshUI(); });
@@ -2969,7 +3006,7 @@ function refreshUI(){
         const owned=lookOwned(d.key,i), eq=S.look[d.key]===i, price=lookPrice(d.key,i);
         const label=eq?("✓ "+o+(i>0?" · 點按卸下":"")):(owned?o+" · 裝上":(o+" · "+fmt$(price)));
         return `<button class="buy look-btn" style="padding:8px 10px;${eq?"background:linear-gradient(180deg,#ffd75e,#ffb300);color:#14100a":""}"
-          data-lookbuy="${d.key}:${i}" ${!owned&&S.money<price?"disabled":""}>${lookIcon(d.key,i)}<span>${label}</span></button>`;
+          data-lookbuy="${d.key}:${i}">${lookIcon(d.key,i)}<span>${label}</span></button>`;
       }).join("")}
     </div><div class="d" style="margin-top:8px">${S.look[d.key]===0
       ?"目前："+d.opts[0]+"（原廠）"
@@ -2986,9 +3023,8 @@ function refreshUI(){
       showToast("已卸下"+def.opts[idx]+"，換回"+def.opts[0]); return;
     }
     if(!lookOwned(key,idx)){
-      const price=lookPrice(key,idx);
-      if(S.money<price){ showToast("金錢不足，還差 "+fmt$(price-S.money)); return; }
-      S.money-=price; (S.ownedLook[key]=S.ownedLook[key]||{})[idx]=true;
+      /* 金錢無上限：不扣錢、直接裝 */
+      (S.ownedLook[key]=S.ownedLook[key]||{})[idx]=true;
     }
     S.look[key]=idx; refreshUI();
   });
@@ -3050,13 +3086,12 @@ function refreshUI(){
       <small class="${fitted?"good":""}">${delta}</small></div>
       <div>
       ${fitted?'<b class="good">✓ 已裝上</b>':owned?`<button class="buy" data-fit="${cat.id}:${i}">已擁有 · 裝上</button>`
-        :`<button class="buy" data-buy="${cat.id}:${i}" ${S.money<price?"disabled":""}>${fmt$(price)} 購買裝上</button>`}
+        :`<button class="buy" data-buy="${cat.id}:${i}">${fmt$(price)} 購買裝上</button>`}
       </div></div>`;
   }).join("");
   document.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{
     const [id,idxS]=b.dataset.buy.split(":"); const idx=+idxS;
-    const pp=PARTS.find(x=>x.id===id), price=Math.round(pp.tiers[idx].price*CONFIG.priceMultiplier);
-    if(S.money<price) return; S.money-=price;
+    const pp=PARTS.find(x=>x.id===id); /* 金錢無上限：不扣錢 */
     (S.ownedParts[id]=S.ownedParts[id]||{})[idx]=true; S.lv[id]=idx;
     if(id==="wheels") S.look.wheel=Math.min(5,idx+(idx>=4?1:0));
     if(id==="tyres") S.look.tyre=Math.min(3,idx);
@@ -3100,8 +3135,8 @@ function refreshUI(){
     document.querySelectorAll("[data-opp]").forEach(el=>el.onclick=()=>{ S.opp=+el.dataset.opp; refreshUI(); });
   }
   /* 調校：ECU */
-  $("ecuRow").innerHTML=`<div class="row"><label>行車電腦程式</label>
-    <select id="ecuSel">${ECU_MAPS.map((m,i)=>`<option value="${i}" ${S.tune.ecu===i?"selected":""}>${m.name}（增壓上限 ${m.bar} 巴）</option>`).join("")}</select>
+  $("ecuRow").innerHTML=`<div class="row"><label>電腦程式</label>
+    <select id="ecuSel">${ECU_MAPS.map((m,i)=>`<option value="${i}" ${S.tune.ecu===i?"selected":""}>${m.name} · ${m.bar} 巴</option>`).join("")}</select>
     <output>${st.boostBar.toFixed(2)} 巴</output></div>
     <div class="ecu-chips">${ECU_MAPS.map((m,i)=>`<button type="button" class="ecu-chip ${S.tune.ecu===i?"on":""}" data-ecu="${i}">${partIcon("ecu",i)}<span>${m.name}</span></button>`).join("")}</div>`;
   const setEcu=i=>{ S.tune.ecu=i; refreshAll();
@@ -3401,11 +3436,10 @@ function dynoPullRun(){
       $("dynoInfo").innerHTML=`拉完：<b class="good">${Math.round(res.peakHp)} 匹 / ${Math.round(res.peakNm)} 牛頓米</b>${diff}
         · 空燃比 ${st.afr.toFixed(1)} · 爆震風險 ${st.knock}% · 預估成績 ${estimateET().toFixed(2)} 秒`+
         (dmg?` <span class="warn">⚠ 爆震傷引擎！健康度 −${dmg}%（剩 ${S.engineHealth}%），到零件商店修復或調濃油圖。</span>`:"")+
-        (S.engineHealth<100?` <button class="buy" style="width:auto;padding:7px 12px" id="repairBtn">修復引擎 ${fmt$((100-S.engineHealth)*90)}</button>`:"");
+        (S.engineHealth<100?` <button class="buy" style="width:auto;padding:7px 12px" id="repairBtn">免費修復引擎</button>`:"");
       const rb=$("repairBtn");
-      if(rb) rb.onclick=()=>{ const cost=(100-S.engineHealth)*90;
-        if(S.money>=cost){ S.money-=cost; S.engineHealth=100; refreshUI(); drawDyno(1);
-          $("dynoInfo").innerHTML='<span class="good">引擎修復完成，健康度 100%。</span>'; } };
+      if(rb) rb.onclick=()=>{ S.engineHealth=100; refreshUI(); drawDyno(1); /* 金錢無上限：免費修 */
+          $("dynoInfo").innerHTML='<span class="good">引擎修復完成，健康度 100%。</span>'; };
       S.lastDyno=res.pts;
       refreshUI();
     }
@@ -3527,6 +3561,7 @@ function setDynoDrawer(open){
   const t=$("dynoDrawerToggle");
   t.setAttribute("aria-expanded",open?"true":"false");
   t.textContent=open?"收起油圖 ▼":"油圖編輯器 ▲";
+  if(open){ const body=d.querySelector(".dyno-drawer-body"); if(body) body.scrollTop=0; }
 }
 $("dynoDrawerToggle").onclick=()=>setDynoDrawer(!$("dynoDrawer").classList.contains("open"));
 $("dynoBtn").onclick=()=>{ setDynoDrawer(false); dynoPullRun(); };
