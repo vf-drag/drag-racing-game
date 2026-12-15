@@ -1337,6 +1337,232 @@ body[data-tab="race"]:not(.race-mode) .gearbox{width:92px;height:100px}
 .tabs button{height:40px;padding-top:0;padding-bottom:0;display:flex;align-items:center;justify-content:center}
 .tabs button{min-height:40px}
 .pedal-ribs,body.race-mode .pedal-ribs{inset:20px 12px 56%}
+
+/* ============================================================
+   比賽對戰頁（原創重做，參考使用者截圖版面感覺）
+   黃昏看台 / LED 看板 / 聖誕樹 / 雙車對決 / 數據條 / 骰子換對手
+   ============================================================ */
+#matchup{display:none;position:absolute;inset:0;z-index:30;flex-direction:column;overflow:hidden;
+  background:#191423;color:#fff}
+body[data-screen="app"][data-tab="race"]:not(.race-mode) #matchup{display:flex}
+body[data-screen="app"][data-tab="race"]:not(.race-mode) .wrap,
+body[data-screen="app"][data-tab="race"]:not(.race-mode) .tabs,
+body[data-screen="app"][data-tab="race"]:not(.race-mode) .topbar,
+body[data-screen="app"][data-tab="race"]:not(.race-mode) #scene{display:none!important}
+.mu-stage{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;
+  background:linear-gradient(180deg,#3b2c4e 0,#6b4a63 26%,#9a6a6d 42%,#4a4148 58%,#2c2c30 100%)}
+.mu-stands{position:absolute;left:0;right:15%;top:15%;height:36%;z-index:2;overflow:hidden;
+  background:repeating-linear-gradient(180deg,#574b57 0 13px,#463c48 13px 15px,#665664 15px 28px,#463c48 28px 30px);
+  box-shadow:inset 0 -18px 24px #0007,inset 0 10px 18px #0006}
+.mu-crowd{position:absolute;inset:0}
+.mu-crowd i{position:absolute;display:block;border-radius:3px 3px 1px 1px;opacity:.95}
+.mu-building{position:absolute;right:0;top:0;width:16.5%;height:52%;z-index:1;
+  background:linear-gradient(90deg,#8d7f78,#c9b8a8 30%,#a08b7c);
+  box-shadow:inset 0 0 0 2px #0003}
+.mu-building:before{content:"";position:absolute;inset:8% 10%;
+  background:repeating-linear-gradient(0deg,#4c423e 0 7px,transparent 7px 24px),
+             repeating-linear-gradient(90deg,transparent 0 16px,#0002 16px 18px)}
+.mu-tree{position:absolute;z-index:3;border-radius:50%;filter:blur(.4px);
+  background:radial-gradient(circle at 38% 32%,#2e4a33,#16281c 62%,#0d1a12)}
+.mu-tree.t1{left:-4%;top:8%;width:11cqw;height:27%}
+.mu-tree.t2{left:7%;top:11%;width:8cqw;height:20%}
+.mu-tree.t3{right:13.5%;top:9%;width:8.5cqw;height:22%}
+.mu-fence{position:absolute;left:0;right:0;top:47%;height:13%;z-index:3;opacity:.75;
+  background:repeating-linear-gradient(90deg,#cfd4d8 0 2px,transparent 2px 26px),
+             linear-gradient(180deg,#e8ecee 0 3px,transparent 3px calc(100% - 3px),#e8ecee calc(100% - 3px));
+  border-top:2px solid #dfe4e8;border-bottom:2px solid #b9c0c6}
+.mu-wall{position:absolute;left:0;right:0;top:59%;height:11%;z-index:3;
+  background:linear-gradient(180deg,#d8d5cf,#a9a49c 70%,#8d8880);
+  box-shadow:inset 0 3px 0 #fff8,0 4px 8px #0006}
+.mu-wall:before{content:"";position:absolute;left:0;right:0;top:38%;height:16%;background:#c22a30}
+.mu-track{position:absolute;left:0;right:0;bottom:0;height:31%;z-index:2;
+  background:linear-gradient(180deg,#4b4b4f,#333338 34%,#26262b)}
+.mu-track:before,.mu-track:after{content:"";position:absolute;left:0;right:0;height:3px;background:#e8e8e8aa}
+.mu-track:before{top:16%}.mu-track:after{bottom:12%}
+.mu-startline{position:absolute;left:56.5%;bottom:0;width:7px;height:30%;z-index:4;
+  background:repeating-linear-gradient(180deg,#f2f2f2 0 12px,#191919 12px 24px);
+  transform:skewX(-14deg);opacity:.9;box-shadow:0 0 8px #0008}
+.mu-top{position:absolute;z-index:12;left:0;right:0;top:0;display:flex;align-items:center;gap:12px;
+  padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 8px max(14px,env(safe-area-inset-left))}
+.mu-back{flex:0 0 auto;border:2px solid #ff8a96;border-radius:6px;cursor:pointer;color:#fff;
+  background:linear-gradient(180deg,#e51d30,#a30d1e);font-weight:1000;letter-spacing:.08em;
+  font-size:clamp(15px,2cqw,21px);padding:9px 18px;box-shadow:0 6px 16px #0008,inset 0 1px 0 #fff6}
+.mu-title{margin:0;flex:0 0 auto;font-size:clamp(24px,3.4cqw,42px);font-weight:1000;letter-spacing:.14em;color:#ff2a3c;
+  text-shadow:2px 2px 0 #5c0712,4px 4px 0 #0009}
+.mu-starttype{display:flex;gap:0;margin-left:auto;border:2px solid #0c0c0e;border-radius:6px;overflow:hidden;
+  box-shadow:0 6px 16px #0008}
+.mu-starttype button{border:0;cursor:pointer;color:#d8dde6;background:linear-gradient(180deg,#2a2d33,#14161a);
+  font-weight:1000;letter-spacing:.1em;font-size:clamp(14px,1.9cqw,20px);padding:10px 20px}
+.mu-starttype button.on{color:#fff;background:linear-gradient(180deg,#e51d30,#a30d1e);
+  box-shadow:inset 0 1px 0 #fff6}
+.mu-modes{display:flex;gap:6px;flex:0 0 auto}
+.mu-modes button{border:2px solid #ffffff38;border-radius:999px;cursor:pointer;color:#e8ecf2;
+  background:rgba(10,10,14,.78);font-weight:900;letter-spacing:.06em;
+  font-size:clamp(12px,1.5cqw,15px);padding:8px 13px}
+.mu-modes button.on{background:linear-gradient(180deg,#e51d30,#a30d1e);border-color:#ff8a96;color:#fff}
+.mu-board{position:absolute;z-index:9;top:15%;width:min(23.5cqw,310px);padding:8px 10px 9px;text-align:center;
+  background:#0a0a0c;border:3px solid #26262b;outline:2px solid #7d838c;border-radius:4px;
+  box-shadow:0 10px 22px #000a,inset 0 0 24px #000;
+  background-image:radial-gradient(#ffffff12 1px,transparent 1.5px);background-size:5px 5px}
+.mu-board.mu-pb{left:10.5%}.mu-board.mu-win{right:10.5%}
+.mu-board span{display:block;font-size:clamp(12px,1.5cqw,16px);font-weight:900;letter-spacing:.34em;color:#f2f2f2}
+.mu-board b{display:block;font-family:"Courier New",ui-monospace,monospace;font-weight:1000;line-height:1.08;
+  font-size:clamp(24px,3.6cqw,44px);color:#ffb300;letter-spacing:.04em;
+  text-shadow:0 0 6px #ffb300cc,0 0 18px #ff8a0055}
+.mu-board small{display:block;font-size:clamp(11px,1.3cqw,13px);font-weight:800;color:#9fb4c8;letter-spacing:.06em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mu-plate{position:absolute;z-index:9;top:45%;display:flex;align-items:stretch;gap:6px;max-width:34cqw}
+.mu-plate.me{left:5%}.mu-plate.rival{right:5%}
+.mu-plate .mu-plate-name{display:flex;align-items:center;padding:6px 14px;background:#0c0c0ee8;
+  border:2px solid #3a3d42;border-radius:4px;color:#ff4655;font-weight:1000;letter-spacing:.1em;
+  font-size:clamp(14px,2cqw,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 0 8px #ff2a3c88;box-shadow:0 6px 14px #0008}
+.mu-plate.me .mu-plate-name{color:#ffd75e;text-shadow:0 0 8px #ffb30077}
+.mu-plate button{flex:0 0 auto;display:grid;place-items:center;width:42px;cursor:pointer;color:#ffd75e;
+  background:#0c0c0ee8;border:2px solid #3a3d42;border-radius:4px;box-shadow:0 6px 14px #0008}
+.mu-plate button svg{width:22px;height:22px}
+.mu-tree-lights{position:absolute;z-index:8;left:50%;top:13%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 9px 0;
+  background:#101013;border:2px solid #33363d;border-radius:8px;box-shadow:0 10px 20px #000a}
+.mu-tree-lights i{display:block;width:clamp(13px,1.7cqw,20px);height:clamp(13px,1.7cqw,20px);border-radius:50%;
+  background:#2c2417;border:2px solid #000;box-shadow:inset 0 2px 3px #fff3}
+.mu-tree-lights i.amber{background:#ffb300;box-shadow:0 0 12px #ffb300,inset 0 2px 3px #fff8}
+.mu-tree-lights i.green{background:#17301f}
+.mu-tree-lights i.red{background:#33151a}
+.mu-tree-lights:after{content:"";width:6px;height:9cqh;background:#26262b;margin-top:2px}
+.mu-car{position:absolute;z-index:6;bottom:2.5%;width:min(36.5cqw,470px);pointer-events:none}
+.mu-car.me{left:3.5%}.mu-car.rival{right:3.5%}
+.mu-car img{display:block;width:100%;height:auto;filter:drop-shadow(0 16px 14px #000c)}
+.mu-car canvas{position:absolute;top:-16%;left:-6%;width:112%;height:132%;pointer-events:none}
+.mu-car .mu-carname{position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);white-space:nowrap;
+  padding:3px 12px;border-radius:999px;background:rgba(8,8,11,.82);border:1px solid #ffffff30;
+  font-size:clamp(11px,1.4cqw,14px);font-weight:900;letter-spacing:.05em;color:#eef2f8}
+#matchup.practice .mu-car.rival img{opacity:.42;filter:grayscale(.8) drop-shadow(0 16px 14px #000c)}
+.mu-vs{position:absolute;z-index:7;left:50%;bottom:13%;transform:translateX(-50%) rotate(-4deg);
+  font-size:clamp(30px,4.6cqw,58px);font-weight:1000;letter-spacing:.08em;color:#fff;
+  text-shadow:3px 3px 0 #c40f22,6px 6px 0 #000a,0 0 22px #ff2a3c66}
+.mu-bottom{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  grid-template-areas:"mystats dice oppstats" "garage dice2 track" "race race race";
+  gap:9px 14px;align-items:stretch;padding:12px max(16px,env(safe-area-inset-right))
+    calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)
+    max(16px,env(safe-area-inset-left));
+  background:linear-gradient(180deg,#333338,#1d1d21 40%,#141417);
+  box-shadow:inset 0 2px 0 #ffffff22,inset 0 14px 24px #0007}
+.mu-stats{grid-area:mystats;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  background:#0a0a0c;border:3px solid #26262b;outline:2px solid #565b63;border-radius:4px;
+  background-image:radial-gradient(#ffffff10 1px,transparent 1.5px);background-size:5px 5px;
+  box-shadow:0 8px 18px #0009}
+.mu-stats.rival{grid-area:oppstats}
+.mu-stats>div{padding:7px 6px 6px;text-align:center;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.mu-stats>div+div{border-left:2px dotted #3d434d}
+.mu-stats b{font-family:"Courier New",ui-monospace,monospace;font-weight:1000;color:#ffb300;
+  font-size:clamp(21px,3.3cqw,38px);line-height:1;text-shadow:0 0 8px #ffb30099;white-space:nowrap}
+.mu-stats b small{font-size:.42em;color:#ff7a3c;margin-left:2px;letter-spacing:.02em}
+.mu-stats span{display:block;margin-top:3px;font-size:clamp(12px,1.5cqw,16px);font-weight:900;
+  letter-spacing:.3em;color:#3fd6c0}
+.mu-dice-wrap{grid-area:dice;display:flex;flex-direction:column;align-items:center;gap:3px}
+.mu-dice{width:clamp(52px,7.5cqh,68px);height:clamp(52px,7.5cqh,68px);border:0;border-radius:14px;cursor:pointer;
+  background:linear-gradient(145deg,#ffffff,#cfd3da);box-shadow:0 8px 18px #000a,inset 0 -4px 8px #0002,inset 0 2px 3px #fff;
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:11px}
+.mu-dice i{display:block;border-radius:50%;background:transparent;align-self:center;justify-self:center;
+  width:78%;height:78%}
+.mu-dice i.on{background:radial-gradient(circle at 38% 34%,#ff6b7a,#c40f22 70%);box-shadow:inset 0 2px 3px #0006}
+.mu-dice.spin{animation:muDiceSpin .45s ease}
+@keyframes muDiceSpin{0%{transform:rotate(0) scale(1)}45%{transform:rotate(160deg) scale(1.14)}100%{transform:rotate(360deg) scale(1)}}
+.mu-dice-wrap small{font-size:12px;font-weight:900;letter-spacing:.18em;color:#c9d2e0}
+.mu-dice-wrap.off{opacity:.45}
+.mu-garage{grid-area:garage;cursor:pointer;text-align:center;color:#fff;background:#101013;
+  border:2px solid #565b63;border-radius:5px;padding:7px 10px;box-shadow:0 8px 18px #0008}
+.mu-garage b{display:block;font-size:clamp(17px,2.4cqw,26px);font-weight:1000;letter-spacing:.16em}
+.mu-garage b em{font-style:normal;color:#ff4655}
+.mu-garage small{display:block;margin-top:2px;font-size:clamp(11px,1.4cqw,14px);font-weight:800;
+  letter-spacing:.14em;color:#a7b2c4}
+.mu-trackinfo{grid-area:track;background:#101013;border:2px solid #3a3d42;border-radius:5px;
+  padding:7px 14px;box-shadow:0 8px 18px #0008;min-width:0}
+.mu-trackinfo b{font-size:clamp(16px,2.2cqw,24px);font-weight:1000;letter-spacing:.14em}
+.mu-trackinfo span{margin-left:10px;color:#ff7a3c;font-weight:900;font-size:clamp(12px,1.6cqw,16px);letter-spacing:.06em}
+.mu-minitrack{margin-top:6px;height:12px;border:1px solid #565b63;border-radius:3px;overflow:hidden;
+  background:repeating-linear-gradient(90deg,#3a3d42 0 26px,#26282e 26px 52px);position:relative}
+.mu-minitrack:before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;
+  background:repeating-conic-gradient(#f2f2f2 0 25%,#141414 0 50%) 0 0/8px 8px}
+.mu-minitrack:after{content:"";position:absolute;right:0;top:0;bottom:0;width:8px;
+  background:repeating-conic-gradient(#f2f2f2 0 25%,#141414 0 50%) 0 0/8px 8px}
+.mu-minitrack i{position:absolute;left:12px;right:12px;top:50%;height:2px;background:#ff4655;box-shadow:0 0 6px #ff2a3c}
+.mu-race{grid-area:race;justify-self:center;width:min(48cqw,560px);cursor:pointer;color:#fff;border:2px solid #ff8a96;
+  border-radius:7px;background:linear-gradient(180deg,#f02338,#a30d1e);
+  font-size:clamp(21px,3cqw,32px);font-weight:1000;letter-spacing:.22em;
+  padding:clamp(9px,1.8cqh,15px) 20px;box-shadow:0 12px 26px #000a,0 0 24px #ff2a3c44,inset 0 1px 0 #fff7}
+.mu-race:active{transform:translateY(2px)}
+#muDrawer{position:absolute;z-index:40;top:0;right:0;bottom:0;width:min(430px,94cqw);
+  background:linear-gradient(180deg,rgba(22,24,31,.98),rgba(10,11,15,.98));
+  border-left:2px solid #ff465588;box-shadow:-24px 0 54px #000c;display:flex;flex-direction:column}
+#muDrawer[hidden]{display:none!important}
+.mu-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:max(14px,env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid #ffffff22}
+.mu-drawer-head b{font-size:20px;letter-spacing:.12em}
+.mu-drawer-head button{border:2px solid #ffffff38;border-radius:999px;background:#14161a;color:#fff;
+  font-weight:900;padding:7px 14px;cursor:pointer}
+#muDrawerBody{flex:1;overflow-y:auto;padding:14px 16px calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px);
+  overscroll-behavior:contain;scrollbar-width:thin}
+#muDrawerBody h3{margin:18px 0 8px;font-size:16px;letter-spacing:.12em;color:#ffd75e}
+#muDrawerBody h3:first-child{margin-top:0}
+#muDrawerBody p{color:#b6c1d4;font-size:13.5px;line-height:1.65;margin:0 0 10px}
+.mu-opp-row{display:flex;width:100%;align-items:center;gap:10px;text-align:left;cursor:pointer;color:#fff;
+  background:linear-gradient(180deg,#1a1e27,#10131a);border:2px solid #ffffff1e;border-radius:10px;
+  padding:11px 13px;margin-bottom:8px}
+.mu-opp-row.sel{border-color:#ff4655;box-shadow:0 0 0 1px #ff4655 inset,0 0 16px #ff2a3c33}
+.mu-opp-row .grow{flex:1;min-width:0}
+.mu-opp-row b{font-size:16px}
+.mu-opp-row small{display:block;color:#a7b2c4;margin-top:2px;line-height:1.45}
+.mu-opp-row .reward{color:#ffd75e;font-weight:1000;white-space:nowrap}
+@container (max-height:500px){
+  .mu-board{top:16%;padding:5px 8px 6px}
+  .mu-board b{font-size:clamp(20px,5.6cqh,32px)}
+  .mu-plate{top:44%}
+  .mu-stats b{font-size:clamp(18px,5cqh,27px)}
+  .mu-stats>div{padding:5px 4px 4px}
+  .mu-garage b{font-size:clamp(15px,4.4cqh,21px)}
+  .mu-trackinfo b{font-size:clamp(14px,4cqh,19px)}
+  .mu-bottom{gap:7px 12px;padding-top:9px}
+  .mu-race{font-size:clamp(19px,5.4cqh,26px)}
+  .mu-car{width:min(34cqw,430px)}
+}
+@media (orientation:portrait){
+  .mu-stage{flex:0 0 57cqh}
+  .mu-bottom{flex:1 1 auto;align-content:space-evenly}
+  .mu-top{flex-wrap:wrap;gap:8px}
+  .mu-title{font-size:26px}
+  .mu-starttype{order:3;margin-left:0}
+  .mu-starttype button{padding:8px 14px;font-size:15px}
+  .mu-modes{margin-left:auto}
+  .mu-modes button{padding:7px 10px;font-size:13px}
+  .mu-board{top:21.5%;width:37cqw;padding:6px 6px 7px}
+  .mu-board.mu-pb{left:3%}.mu-board.mu-win{right:3%}
+  .mu-board b{font-size:24px}
+  .mu-tree-lights{top:19%}
+  .mu-plate{top:40%;max-width:46cqw}
+  .mu-plate.me{left:2%}.mu-plate.rival{right:2%}
+  .mu-plate .mu-plate-name{padding:5px 9px;font-size:14px}
+  .mu-plate button{width:36px}
+  .mu-car{width:47cqw;bottom:4%}
+  .mu-car.me{left:0}.mu-car.rival{right:0}
+  .mu-vs{bottom:16%;font-size:32px}
+  .mu-bottom{gap:8px;padding-left:10px;padding-right:10px}
+  .mu-stats b{font-size:14px;letter-spacing:-.03em}
+  .mu-stats b small{font-size:9px;margin-left:1px}
+  .mu-stats span{font-size:11px;letter-spacing:.14em}
+  .mu-stats>div{padding:10px 2px 8px}
+  .mu-dice{width:56px;height:56px;padding:10px}
+  .mu-car .mu-carname{font-size:10px;padding:2px 7px}
+  .mu-car.me .mu-carname{left:57%}
+  .mu-car.rival .mu-carname{left:43%}
+  .mu-garage{display:flex;flex-direction:column;justify-content:center;padding:12px 8px}
+  .mu-garage b{font-size:17px}
+  .mu-trackinfo{padding:6px 10px}
+  .mu-trackinfo b{font-size:15px}
+  .mu-trackinfo span{display:block;margin:2px 0 0;font-size:12px}
+  .mu-race{width:78cqw;font-size:24px;padding:15px 20px}
+}
 </style>
 </head>
 <body data-screen="menu" data-tab="garage">
@@ -1593,6 +1819,69 @@ body[data-tab="race"]:not(.race-mode) .gearbox{width:92px;height:100px}
   <button data-tab="menu">主選單</button><button data-tab="garage" class="on">車庫</button><button data-tab="parts">零件</button>
   <button data-tab="tune">調校</button><button data-tab="look">外觀</button><button data-tab="dyno">馬力機</button><button data-tab="race">比賽</button>
 </nav>
+
+<section id="matchup" aria-label="比賽對戰頁">
+  <div class="mu-stage">
+    <div class="mu-building" aria-hidden="true"></div>
+    <div class="mu-stands" aria-hidden="true"><div class="mu-crowd" id="muCrowd"></div></div>
+    <div class="mu-tree t1" aria-hidden="true"></div>
+    <div class="mu-tree t2" aria-hidden="true"></div>
+    <div class="mu-tree t3" aria-hidden="true"></div>
+    <div class="mu-fence" aria-hidden="true"></div>
+    <div class="mu-wall" aria-hidden="true"></div>
+    <div class="mu-track" aria-hidden="true"></div>
+    <div class="mu-startline" aria-hidden="true"></div>
+    <div class="mu-top">
+      <button class="mu-back" id="muBack" type="button">‹ 主選單</button>
+      <h2 class="mu-title" id="muTitle">比賽</h2>
+      <div class="mu-starttype" role="group" aria-label="起步方式">
+        <button type="button" data-starttype="drag" class="on">靜止起步</button>
+        <button type="button" data-starttype="roll">滾動起步</button>
+      </div>
+      <div class="mu-modes" role="group" aria-label="比賽模式">
+        <button type="button" data-mumode="race" class="on">比賽</button>
+        <button type="button" data-mumode="champ">錦標賽</button>
+        <button type="button" data-mumode="practice">練習</button>
+      </div>
+    </div>
+    <div class="mu-board mu-pb"><span>個人最佳</span><b id="muPb">--.---</b><small id="muPbSub">—</small></div>
+    <div class="mu-board mu-win"><span id="muWinLab">贏了拿</span><b id="muWin">$0</b><small id="muWinSub">—</small></div>
+    <div class="mu-tree-lights" aria-hidden="true">
+      <i class="amber"></i><i class="amber"></i><i class="amber"></i><i class="green"></i><i class="red"></i>
+    </div>
+    <div class="mu-plate me"><span class="mu-plate-name" id="muMyPlate">我的車</span></div>
+    <div class="mu-plate rival"><span class="mu-plate-name" id="muOppPlate">對手</span>
+      <button id="muOppBtn" type="button" aria-label="選對手與成績">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg>
+      </button>
+    </div>
+    <div class="mu-car me"><img id="muMyCar" alt="我的車"><canvas id="muMyOverlay"></canvas>
+      <div class="mu-carname" id="muMyName">—</div></div>
+    <div class="mu-vs" aria-hidden="true">對決</div>
+    <div class="mu-car rival"><img id="muOppCar" alt="對手的車">
+      <div class="mu-carname" id="muOppName">—</div></div>
+  </div>
+  <div class="mu-bottom">
+    <div class="mu-stats" id="muMyStats" aria-label="我的車數據"></div>
+    <div class="mu-dice-wrap" id="muDiceWrap">
+      <button class="mu-dice" id="muDice" type="button" aria-label="骰子隨機換對手"></button>
+      <small>換對手</small>
+    </div>
+    <div class="mu-stats rival" id="muOppStats" aria-label="對手數據"></div>
+    <button class="mu-garage" id="muGarage" type="button">
+      <b>車庫調校 <em>›</em></b><small>比賽前先調好車</small>
+    </button>
+    <div class="mu-trackinfo"><b>賽道</b><span>四分之一英里 · 402 公尺</span>
+      <div class="mu-minitrack" aria-hidden="true"><i></i></div>
+    </div>
+    <button class="mu-race" id="muRace" type="button">開始比賽 ›</button>
+  </div>
+  <aside id="muDrawer" hidden aria-label="選對手與成績">
+    <div class="mu-drawer-head"><b id="muDrawerTitle">選對手</b>
+      <button id="muDrawerClose" type="button">關閉 ✕</button></div>
+    <div id="muDrawerBody"></div>
+  </aside>
+</section>
 
 <script>
 "use strict";
@@ -1912,7 +2201,7 @@ function freshCarState(){ return {
   look:Object.assign({},DEFAULT_LOOK), ownedLook:{},
   tune:defaultTune(), maps:defaultMaps(), savedMaps:{}, mapSlot:'drag',
   best:null, engineHealth:100, lastDyno:null }; }
-S.perCar={}; S.mode='race'; S.champ={stage:0,streak:0,titles:0}; S.partGroup='power';
+S.perCar={}; S.mode='race'; S.startType='drag'; S.champ={stage:0,streak:0,titles:0}; S.partGroup='power';
 function ensureCarState(id){ if(!S.perCar[id]) S.perCar[id]=freshCarState(); return S.perCar[id]; }
 function bindCar(id){ S.car=id; const c=ensureCarState(id);
   S.lv=c.lv; S.ownedParts=c.ownedParts; S.look=c.look; S.ownedLook=c.ownedLook;
@@ -2049,6 +2338,7 @@ function loadSave(){
     if(PARTS.some(pp=>pp.id===d.partCat)) S.partCat=d.partCat;
     if(PART_GROUPS.some(g=>g.id===d.partGroup)) S.partGroup=d.partGroup;
     if(["race","champ","practice"].includes(d.mode)) S.mode=d.mode;
+    if(["drag","roll"].includes(d.startType)) S.startType=d.startType;
     if(d.champ&&typeof d.champ==="object") S.champ={
       stage:clampIdx(d.champ.stage,CHAMP_LADDER.length-1,0),
       streak:Math.max(0,Math.floor(num(d.champ.streak,0))),
@@ -2789,7 +3079,7 @@ buildGaugeTicks();
 /* ---------------- 比賽狀態機 ---------------- */
 const R={phase:"idle",x:0,v:0,gear:0,rpm:900,t:0,react:0,oppX:0,lights:0,lightT:0,gas:false,brake:false,
   splits:{},shiftCut:0,slip:0,wheel:0,mode:"race",oppIdx:1,oppEt:13.2,oppName:"",greenAt:0,treeAt:0,
-  burnout:0,launchGrip:1,throttleGrace:0};
+  burnout:0,launchGrip:1,throttleGrace:0,startType:"drag"};
 const OPP_REACT=0.18; /* 對手固定反應時間，預估秒數固定不變 */
 const SPLITS=[[18.288,"60 英尺"],[100.584,"330 英尺"],[201.168,"八分之一英里"],[304.8,"1000 英尺"],[402.336,"四分之一英里"]];
 let audioCtx=null,osc=null,osc2=null,gainNode=null;
@@ -2817,11 +3107,13 @@ function bang(power){ if(!audioCtx) return;
 function setMsg(t,color){ const m=$("msg"); m.textContent=t; m.style.color=color||"#fff"; }
 function startCountdown(){
   const oppIdx=currentOppIdx(), opp=OPPONENTS[oppIdx];
-  Object.assign(R,{phase:"tree",x:0,v:0,gear:0,t:0,react:0,oppX:0,lights:0,lightT:0,splits:{},
-    shiftCut:0,mode:S.mode,oppIdx,oppEt:opp.et,oppName:opp.name,greenAt:0,
-    treeAt:performance.now(),burnout:0,launchGrip:1,throttleGrace:0});
+  const roll=S.startType==="roll";
+  Object.assign(R,{phase:"tree",x:0,v:roll?60:0,gear:roll?1:0,t:0,react:0,oppX:0,lights:0,lightT:0,splits:{},
+    shiftCut:0,mode:S.mode,oppIdx,oppEt:roll?opp.et*0.84:opp.et,oppName:opp.name,greenAt:0,
+    treeAt:performance.now(),burnout:0,launchGrip:1,throttleGrace:0,startType:S.startType});
   $("resultCard").hidden=true;
-  setMsg(R.mode==="practice"?"練習：按住油門拉轉…":"按住油門拉轉…","#ffd75e");
+  setMsg(roll?"滾動起步：按住油門，綠燈放開全油門…":
+    (R.mode==="practice"?"練習：按住油門拉轉…":"按住油門拉轉…"),"#ffd75e");
   switchTab("race"); setRaceMode(true);
 }
 function launch(){
@@ -2835,8 +3127,10 @@ function launch(){
   R.phase="run";
   R.react=Math.max(0,(performance.now()-R.greenAt)/1000); /* 真實反應時間：綠燈到放開 */
   R.t=0; R.throttleGrace=0.7;
+  if(R.startType==="roll"){ R.v=60; R.gear=1; } /* 滾動起步：60 公里/時、二檔出發 */
   R.launchGrip=R.burnout>=0.8?1.13:1; /* 燒胎暖胎後起步抓地更好 */
-  setMsg(R.react<0.12?"完美起步！":(R.burnout>=0.8?"燒胎彈射！":"衝！"),"#37e08b");
+  setMsg(R.startType==="roll"?"滾動起步，衝！":
+    (R.react<0.12?"完美起步！":(R.burnout>=0.8?"燒胎彈射！":"衝！")),"#37e08b");
   spawnSmoke(388,343,26,true); spawnFlame(340,337,.8); bang(.8);
   setTimeout(()=>{ if(R.phase==="run") setMsg(""); },900);
 }
@@ -2878,11 +3172,13 @@ function finish(){
     }
   }
   if(CONFIG.unlimitedMoney) S.money=UNLIMITED_MONEY; else S.money+=reward;
-  const newBest=!S.best||et<S.best;
+  const roll=R.startType==="roll";
+  const newBest=!roll&&(!S.best||et<S.best); /* 滾動起步不計個人最佳 */
   if(newBest) S.best=et;
   setMsg(title,win===false?"#ff8a5c":"#37e08b");
   let rows=SPLITS.map(([d,n])=>`<tr><td>${n}</td><td>${R.splits[n]?R.splits[n].toFixed(3)+" 秒":"—"}</td></tr>`).join("");
   const slipHtml=`<table>
+    <tr><td>起步方式</td><td>${roll?"滾動起步（60 公里/時）":"靜止起步"}</td></tr>
     <tr><td>反應時間</td><td>${R.react.toFixed(3)} 秒</td></tr>${rows}
     <tr><td>衝線速度</td><td>${R.v.toFixed(1)} 公里/時</td></tr>
     ${R.mode==="practice"
@@ -2890,7 +3186,7 @@ function finish(){
       :`<tr><td>對手 ${R.oppName}</td><td>${R.oppEt.toFixed(2)} 秒（反應 ${OPP_REACT.toFixed(2)}）</td></tr>
         <tr><td>結果</td><td class="${win?"good":"warn"}">${win?"勝利":"惜敗"} ＋${fmt$(reward)}</td></tr>`}
     ${extra?`<tr><td>錦標賽</td><td>${extra}</td></tr>`:""}
-    <tr><td>${curCar().name} 個人最佳</td><td>${S.best.toFixed(3)} 秒${newBest?" 🎉 新紀錄":""}</td></tr></table>`;
+    <tr><td>${curCar().name} 個人最佳</td><td>${S.best?S.best.toFixed(3)+" 秒"+(newBest?" 🎉 新紀錄":(roll?"（滾動不計）":"")):"—（滾動起步不計最佳）"}</td></tr></table>`;
   $("slip").innerHTML=slipHtml;
   $("resultTitle").textContent=title;
   $("resultTitle").style.color=win===false?"#ff8a5c":"#37e08b";
@@ -3294,6 +3590,7 @@ function refreshUI(){
   document.querySelectorAll("[data-tog]").forEach(b=>b.onclick=()=>{ S.tune[b.dataset.tog]=!S.tune[b.dataset.tog]; refreshUI(); });
   updateDiag();
   drawSceneOverlay();
+  renderMatchup(st,et);
   queueSave(); /* 進度改動後幾乎都會走到這裡，統一在這裡觸發存檔 */
 }
 
@@ -3711,6 +4008,169 @@ $("dynoDrawerToggle").onclick=()=>setDynoDrawer(!$("dynoDrawer").classList.conta
 $("dynoBtn").onclick=()=>{ setDynoDrawer(false); dynoPullRun(); };
 $("suggestBtn").onclick=()=>{ setDynoDrawer(false); showSuggest(); applySuggest(null); dynoPullRun(); };
 addEventListener("resize",()=>{ if(document.body.dataset.tab==="dyno") drawDyno(1); });
+
+
+/* ============================================================
+   比賽對戰頁：看台 / 看板 / 雙車對決 / 骰子換對手 / 靜止・滾動起步
+   ============================================================ */
+function oppStats(i){
+  const o=OPPONENTS[i], car=CARS.find(c=>c.id===o.car);
+  const kg=car.kg+((i*37)%90)-35;
+  const hp=Math.round(kg*0.27*Math.pow(12.3/o.et,2.8));
+  return {hp, nm:Math.round(hp*1.06), kg};
+}
+function muCells(cells){
+  return cells.map(c=>`<div><b>${c[0]}<small>${c[1]}</small></b><span>${c[2]}</span></div>`).join("");
+}
+function drawMuOverlay(){
+  const img=$("muMyCar"), c=$("muMyOverlay");
+  if(!img||!c) return;
+  const w=img.clientWidth, h=img.clientHeight;
+  if(!w||!h) return;
+  const cw=c.clientWidth||w, ch=c.clientHeight||h, dpr=0.5;
+  if(c.width!==Math.round(cw*dpr)||c.height!==Math.round(ch*dpr)){
+    c.width=Math.round(cw*dpr); c.height=Math.round(ch*dpr); }
+  const g=c.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,cw,ch);
+  const off=[0,7,13,4][S.look.height||0]*(w/430);
+  img.style.transform="translateY("+off+"px)";
+  drawLook((cw-w)/2,(ch-h)/2+off,w,h,S.look,0.6,g,{overlay:true,carId:S.car,wheelDy:-off});
+}
+function renderMatchup(st,et){
+  const root=$("matchup"); if(!root) return;
+  st=st||stats(); et=et||estimateET();
+  const crowd=$("muCrowd");
+  if(crowd&&!crowd.childElementCount){
+    const cols=["#c8b8a8","#8fa8c8","#b85a5a","#d8d8e0","#5a7a9a","#c8a86a","#7a9a6a","#a86a8a","#e0c8a0","#6a7ab8"];
+    let html="";
+    for(let i=0;i<950;i++){
+      const x=(i*13.73)%100, y=2+((i*29)%92), sz=6+((i*7)%5);
+      html+=`<i style="left:${x.toFixed(1)}%;top:${y}%;width:${sz}px;height:${sz+4}px;background:linear-gradient(180deg,#e8c39a 0 34%,${cols[i%cols.length]} 34%)"></i>`;
+    }
+    crowd.innerHTML=html;
+  }
+  const roll=S.startType==="roll";
+  const oppIdx=currentOppIdx(), opp=OPPONENTS[oppIdx];
+  const oppCar=CARS.find(c=>c.id===opp.car);
+  const practice=S.mode==="practice", champ=S.mode==="champ";
+  root.classList.toggle("practice",practice);
+  $("muTitle").textContent=practice?"自由練習":(champ?"錦標賽":"比賽");
+  document.querySelectorAll("[data-mumode]").forEach(b=>b.classList.toggle("on",b.dataset.mumode===S.mode));
+  document.querySelectorAll("[data-starttype]").forEach(b=>b.classList.toggle("on",b.dataset.starttype===S.startType));
+  /* 個人最佳看板 */
+  $("muPb").textContent=S.best?S.best.toFixed(3):"--.---";
+  $("muPbSub").textContent=roll?"滾動不計最佳":(S.best?"秒":"還沒跑出成績");
+  /* 獎金看板 */
+  const oppEtShow=(roll?opp.et*0.84:opp.et).toFixed(1);
+  if(practice){
+    $("muWinLab").textContent="練習模式";
+    $("muWin").textContent="無獎金";
+    $("muWinSub").textContent="專心練起步與換檔";
+  }else if(champ){
+    $("muWinLab").textContent="晉級獎金";
+    $("muWin").textContent=fmt$(champReward(S.champ.stage));
+    $("muWinSub").textContent="第 "+(S.champ.stage+1)+" 關 · 預估 "+oppEtShow+" 秒";
+  }else{
+    $("muWinLab").textContent="贏了拿";
+    $("muWin").textContent=fmt$(Math.round(opp.reward*CONFIG.rewardMultiplier));
+    $("muWinSub").textContent="預估 "+oppEtShow+" 秒"+(roll?"（滾動）":"");
+  }
+  /* 雙車 */
+  const myImg=$("muMyCar");
+  if(myImg.dataset.car!==S.car){ myImg.dataset.car=S.car; myImg.src=CAR_IMGS[S.car]; }
+  const oppImg=$("muOppCar");
+  const oppKey=practice?S.car:opp.car;
+  if(oppImg.dataset.car!==oppKey){ oppImg.dataset.car=oppKey; oppImg.src=CAR_IMGS[oppKey]; }
+  oppImg.style.filter=practice?"":"hue-rotate("+((oppIdx*47)%160-80)+"deg) drop-shadow(0 16px 14px #000c)";
+  $("muMyPlate").textContent=curCar().name;
+  $("muMyName").textContent=curCar().name+" · 預估 "+(roll?et*0.84:et).toFixed(2)+" 秒";
+  $("muOppPlate").textContent=practice?"無對手":(champ?"第 "+(S.champ.stage+1)+" 關 · "+opp.name:opp.name);
+  $("muOppName").textContent=practice?"計時練習":oppCar.name+" · 預估 "+oppEtShow+" 秒";
+  /* 雙方數據條 */
+  $("muMyStats").innerHTML=muCells([[st.hp,"匹","馬力"],[st.nm,"牛頓米","扭力"],[st.kg,"公斤","車重"]]);
+  if(practice){
+    $("muOppStats").innerHTML=muCells([
+      [(roll?et*0.84:et).toFixed(2),"秒","預估成績"],
+      [S.best?S.best.toFixed(3):"—",S.best?"秒":"","個人最佳"],
+      [roll?"60":"0","公里/時","起步速度"]]);
+  }else{
+    const os=oppStats(oppIdx);
+    $("muOppStats").innerHTML=muCells([[os.hp,"匹","馬力"],[os.nm,"牛頓米","扭力"],[os.kg,"公斤","車重"]]);
+  }
+  $("muDiceWrap").classList.toggle("off",practice||champ);
+  /* 抽屜：選對手 / 錦標賽階梯 / 成績單 / 操作說明 */
+  $("muDrawerTitle").textContent=practice?"練習與成績":(champ?"錦標賽階梯":"選對手");
+  let body="";
+  if(champ){
+    body+=`<p>贏了晉級下一關、獎金加碼，輸了停在原關。全部打完拿冠軍。目前連勝 ${S.champ.streak} 場${S.champ.titles?"，已拿 "+S.champ.titles+" 座冠軍":""}。</p>`;
+    body+=CHAMP_LADDER.map((oi,i)=>{
+      const o=OPPONENTS[oi], os=oppStats(oi);
+      const state=i<S.champ.stage?"✓ 已過關":(i===S.champ.stage?"▶ 本關":"未解鎖");
+      return `<div class="mu-opp-row ${i===S.champ.stage?"sel":""}"><div class="grow">
+        <b>第 ${i+1} 關 · ${o.name}</b>
+        <small>${CARS.find(c=>c.id===o.car).name} · ${os.hp} 匹 · 預估 ${o.et.toFixed(1)} 秒 · ${state}</small></div>
+        <span class="reward">${fmt$(champReward(i))}</span></div>`;
+    }).join("");
+  }else if(practice){
+    body+=`<p>無對手、無獎金，專心練起步反應與換檔。靜止起步的成績會計入這台車的個人最佳，滾動起步不計。</p>`;
+  }else{
+    body+=`<p>點一位對手直接換上，或按骰子隨機換。對手越強，贏了獎金越高。</p>`;
+    body+=OPPONENTS.map((o,i)=>{
+      const os=oppStats(i);
+      return `<button type="button" class="mu-opp-row ${i===S.opp?"sel":""}" data-muopp="${i}">
+        <span class="grow"><b>${o.name}</b>
+        <small>${CARS.find(c=>c.id===o.car).name} · ${os.hp} 匹 · ${os.nm} 牛頓米 · ${os.kg} 公斤 · 預估 ${o.et.toFixed(1)} 秒</small></span>
+        <span class="reward">${fmt$(Math.round(o.reward*CONFIG.rewardMultiplier))}</span></button>`;
+    }).join("");
+  }
+  body+=`<h3>成績單</h3><div id="muSlip">${$("slip").innerHTML}</div>
+    <h3>操作說明</h3>
+    <p>按「開始比賽」後，按住<b>油門</b>拉轉（可同時按住<b>煞車</b>燒胎暖胎），聖誕樹綠燈亮起放開起步；太早放開會紅燈犯規。起步後按住油門加速、放開噴火滑行，轉速進紅區按<b>升檔</b>。</p>
+    <p><b>靜止起步</b>：原地彈射，成績計入個人最佳。<b>滾動起步</b>：以 60 公里/時、二檔滾動出發，對手秒數同步縮短，成績不計個人最佳。</p>`;
+  $("muDrawerBody").innerHTML=body;
+  document.querySelectorAll("[data-muopp]").forEach(el=>el.onclick=()=>{
+    S.opp=+el.dataset.muopp; $("muDrawer").hidden=true; refreshUI();
+    showToast("對手換成 "+OPPONENTS[S.opp].name);
+  });
+  requestAnimationFrame(drawMuOverlay);
+}
+function setDiceFace(n){
+  const map={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  $("muDice").innerHTML=Array.from({length:9},(_,i)=>`<i class="${map[n].includes(i)?"on":""}"></i>`).join("");
+}
+setDiceFace(5);
+$("muMyCar").addEventListener("load",drawMuOverlay);
+addEventListener("resize",drawMuOverlay);
+$("muBack").onclick=()=>{ $("muDrawer").hidden=true; switchTab("menu"); };
+$("muGarage").onclick=()=>{ $("muDrawer").hidden=true; switchTab("garage"); refreshUI(); };
+$("muRace").onclick=e=>{
+  e.currentTarget.blur();
+  initAudio(); if(audioCtx&&audioCtx.state==="suspended") audioCtx.resume();
+  $("muDrawer").hidden=true;
+  startCountdown();
+  showToast(S.startType==="roll"?"滾動起步：按住油門，綠燈放開全油門":"按住油門拉轉，綠燈放開起步");
+};
+$("muDice").onclick=e=>{
+  const btn=e.currentTarget; btn.blur();
+  if(S.mode==="champ"){ showToast("錦標賽對手固定，贏了晉級下一關"); return; }
+  if(S.mode==="practice"){ showToast("練習模式沒有對手"); return; }
+  let next=S.opp;
+  while(next===S.opp) next=Math.floor(Math.random()*OPPONENTS.length);
+  S.opp=next;
+  setDiceFace(1+Math.floor(Math.random()*6));
+  btn.classList.remove("spin"); void btn.offsetWidth; btn.classList.add("spin");
+  refreshUI();
+  showToast("骰到對手："+OPPONENTS[S.opp].name+"（預估 "+OPPONENTS[S.opp].et.toFixed(1)+" 秒）");
+};
+$("muOppBtn").onclick=()=>{ const d=$("muDrawer"); d.hidden=!d.hidden; if(!d.hidden) renderMatchup(); };
+$("muDrawerClose").onclick=()=>{ $("muDrawer").hidden=true; };
+document.querySelectorAll("[data-mumode]").forEach(b=>b.onclick=()=>{
+  S.mode=b.dataset.mumode; refreshUI();
+});
+document.querySelectorAll("[data-starttype]").forEach(b=>b.onclick=()=>{
+  S.startType=b.dataset.starttype; refreshUI();
+  showToast(S.startType==="roll"?"滾動起步：60 公里/時出發，不計個人最佳":"靜止起步：原地彈射，計入個人最佳");
+});
+
 
 refreshUI(); renderMaps(); showSuggest(); drawDyno(1);
 requestAnimationFrame(loop);
