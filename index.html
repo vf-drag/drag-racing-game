@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#050506">
+<meta name="color-scheme" content="dark">
 <title>直線加速遊戲模板</title>
 <style>
 /* ============================================================
@@ -1562,6 +1564,78 @@ body[data-screen="app"][data-tab="race"]:not(.race-mode) #scene{display:none!imp
   .mu-trackinfo b{font-size:15px}
   .mu-trackinfo span{display:block;margin:2px 0 0;font-size:12px}
   .mu-race{width:78cqw;font-size:24px;padding:15px 20px}
+}
+
+/* ============================================================
+   全頁深色鋪滿：拿掉頂部白線白邊
+   ============================================================ */
+html{background:#050506;color-scheme:dark}
+body{background:#050506;margin:0;overscroll-behavior:none}
+#gameRoot{background:#050506}
+#matchup{background:#141417}
+
+/* ============================================================
+   對戰頁橫式重排（手機橫式 844×390 實測基準，高度驅動尺寸）
+   頂列一排不重疊 / 看板縮小置於看台 / 車名牌在車頂上方 /
+   雙車完整露出 / 對決置中 / 下方數據區壓縮讓舞台變高
+   ============================================================ */
+@media (orientation:landscape){
+  /* 下方數據區壓縮：舞台拿到更多高度，車才放得下 */
+  .mu-bottom{gap:6px 12px;padding:8px max(14px,env(safe-area-inset-right))
+    calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px)
+    max(14px,env(safe-area-inset-left))}
+  .mu-stats>div{padding:4px 4px 3px}
+  .mu-stats b{font-size:clamp(19px,5.4cqh,34px)}
+  .mu-stats span{font-size:clamp(10px,2.9cqh,15px);letter-spacing:.22em;margin-top:2px}
+  .mu-dice{width:clamp(34px,9.2cqh,56px);height:clamp(34px,9.2cqh,56px);padding:8px;border-radius:11px}
+  .mu-dice-wrap{gap:2px}
+  .mu-dice-wrap small{font-size:11px}
+  .mu-garage{padding:5px 10px}
+  .mu-garage b{font-size:clamp(15px,4.4cqh,24px);line-height:1.15}
+  .mu-garage small{font-size:clamp(10px,2.8cqh,13px);margin-top:1px}
+  .mu-trackinfo{padding:5px 12px}
+  .mu-trackinfo b{font-size:clamp(14px,4cqh,22px);line-height:1.15}
+  .mu-trackinfo span{font-size:clamp(11px,3.2cqh,15px)}
+  .mu-minitrack{height:8px;margin-top:4px}
+  .mu-race{width:min(44cqw,520px);font-size:clamp(19px,5.4cqh,30px);
+    padding:clamp(6px,1.9cqh,13px) 20px;line-height:1.2}
+
+  /* 頂列一排：主選單＋標題｜起步方式置中｜模式靠右，互不擠壓 */
+  .mu-top{gap:10px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 4px max(12px,env(safe-area-inset-left))}
+  .mu-back{font-size:clamp(13px,3.9cqh,19px);padding:clamp(5px,1.7cqh,9px) 14px;white-space:nowrap}
+  .mu-title{font-size:clamp(20px,6.4cqh,38px);white-space:nowrap}
+  .mu-starttype{margin-left:auto;margin-right:auto;flex:0 0 auto}
+  .mu-starttype button{font-size:clamp(13px,3.8cqh,19px);
+    padding:clamp(5px,1.7cqh,9px) clamp(12px,4.4cqh,22px);white-space:nowrap}
+  .mu-modes{flex:0 0 auto;gap:5px}
+  .mu-modes button{font-size:clamp(11px,3.2cqh,15px);
+    padding:clamp(4px,1.4cqh,8px) 11px;white-space:nowrap}
+
+  /* 看板縮小：貼在看台上、車頂上方，不蓋車 */
+  .mu-stands{top:17%;height:37%}
+  .mu-board{top:min(11.2cqh,74px);width:min(22cqw,300px);padding:3px 8px 4px}
+  .mu-board.mu-pb{left:8.5cqw}.mu-board.mu-win{right:8.5cqw}
+  .mu-board span{font-size:clamp(10px,2.7cqh,14px);letter-spacing:.3em}
+  .mu-board b{font-size:clamp(19px,5.8cqh,36px);line-height:1.05}
+  .mu-board small{font-size:clamp(10px,2.7cqh,13px)}
+
+  /* 聖誕樹縮小置中，桿底停在對決字上方 */
+  .mu-tree-lights{top:min(11.2cqh,74px);gap:3px;padding:6px 7px 0}
+  .mu-tree-lights i{width:clamp(9px,2.4cqh,16px);height:clamp(9px,2.4cqh,16px)}
+  .mu-tree-lights:after{height:min(4.5cqh,34px)}
+
+  /* 車名牌：車頂上方一排，不壓車身；車下重複名牌拿掉 */
+  .mu-plate{top:auto;bottom:calc(min(31cqw,66cqh)/2.86 + 8px);max-width:36cqw}
+  .mu-plate.me{left:4.5cqw}.mu-plate.rival{right:4.5cqw}
+  .mu-plate .mu-plate-name{font-size:clamp(12px,3.7cqh,19px);padding:4px 12px}
+  .mu-plate button{width:clamp(30px,8.4cqh,42px)}
+  .mu-plate button svg{width:19px;height:19px}
+  .mu-car .mu-carname{display:none}
+
+  /* 雙車完整露出：寬度同時受螢幕寬與高限制 */
+  .mu-car{bottom:4px;width:min(31cqw,66cqh,460px)}
+  .mu-car.me{left:4cqw}.mu-car.rival{right:4cqw}
+  .mu-vs{bottom:clamp(18px,6.5cqh,44px);font-size:clamp(28px,8.6cqh,54px)}
 }
 </style>
 </head>
@@ -4081,7 +4155,7 @@ function renderMatchup(st,et){
   const oppKey=practice?S.car:opp.car;
   if(oppImg.dataset.car!==oppKey){ oppImg.dataset.car=oppKey; oppImg.src=CAR_IMGS[oppKey]; }
   oppImg.style.filter=practice?"":"hue-rotate("+((oppIdx*47)%160-80)+"deg) drop-shadow(0 16px 14px #000c)";
-  $("muMyPlate").textContent=curCar().name;
+  $("muMyPlate").textContent=curCar().name+" · 預估 "+(roll?et*0.84:et).toFixed(2)+" 秒";
   $("muMyName").textContent=curCar().name+" · 預估 "+(roll?et*0.84:et).toFixed(2)+" 秒";
   $("muOppPlate").textContent=practice?"無對手":(champ?"第 "+(S.champ.stage+1)+" 關 · "+opp.name:opp.name);
   $("muOppName").textContent=practice?"計時練習":oppCar.name+" · 預估 "+oppEtShow+" 秒";
