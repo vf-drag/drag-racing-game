@@ -1238,6 +1238,105 @@ body[data-screen="app"][data-tab="tune"] .sc-platform{
 /* 馬力機油圖：標題不被上方按鈕列遮住 */
 .dyno-drawer-body{padding-top:20px;scroll-padding-top:20px}
 .dyno-drawer-inner>.section-title{margin-top:18px;scroll-margin-top:20px}
+
+/* ============================================================
+   比賽全螢幕重做（最終覆寫層）
+   橫式：賽道鋪滿整個畫面無黑框；直式：比賽頁正向遊玩不旋轉
+   儀表縮小置底、踏板左右、提示字完整不裁
+   ============================================================ */
+body.race-mode .stage{position:fixed!important;inset:0!important;left:0!important;top:0!important;
+  width:100cqw!important;height:100cqh!important;max-width:none!important;max-height:none!important;
+  aspect-ratio:auto!important;margin:0!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;z-index:40;background:#05070c}
+body.race-mode .stage canvas{position:absolute!important;inset:0!important;width:100%!important;height:100%!important}
+body.race-mode .hud{z-index:41}
+body.race-mode #msg{left:50%;top:16.5%;transform:translateX(-50%);width:max-content;max-width:94cqw;
+  white-space:normal;text-align:center;line-height:1.15;letter-spacing:.04em;
+  font-size:clamp(22px,4.4cqw,40px)}
+body.race-mode .dashcluster{left:50%;right:auto;transform:translateX(-50%);z-index:42;align-items:flex-end;gap:0;
+  bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px)}
+body.race-mode .gauge.tach,body.race-mode .gauge.speedgauge{width:clamp(82px,24cqh,118px)!important}
+body.race-mode .gauge.boostgauge{width:clamp(56px,16cqh,80px)!important;margin-left:-12px;margin-bottom:0}
+body.race-mode .controls{position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+  width:auto!important;z-index:45;display:flex!important;align-items:flex-end;gap:10px;pointer-events:none;
+  padding:0 max(12px,env(safe-area-inset-right))
+    calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 10px)
+    max(12px,env(safe-area-inset-left))}
+body.race-mode .controls .pedal{width:clamp(88px,12cqw,118px)!important;
+  height:clamp(116px,34cqh,152px)!important;flex:0 0 auto}
+body.race-mode .gearbox{width:clamp(84px,11cqw,112px)!important;
+  height:clamp(116px,34cqh,152px)!important;flex:0 0 auto}
+body.race-mode .controls .gas{margin-left:auto}
+body.race-mode #raceExit{z-index:46;top:max(10px,env(safe-area-inset-top));
+  right:max(12px,env(safe-area-inset-right));left:auto;transform:none}
+body.race-mode .tabs,body.race-mode .topbar,body.race-mode .panel,
+body.race-mode #scene,body.race-mode #mainMenu{display:none!important}
+#resultCard{z-index:60}
+.result-inner{width:min(440px,92cqw);max-height:92cqh}
+/* 配件疊圖畫布放大，尾翼/拖車傘超出車身也不被裁切 */
+body[data-screen][data-tab] #sceneCar{transform:translateY(var(--lower,0px))!important}
+#sceneOverlay{top:-16%;left:-6%;width:112%;height:132%}
+/* 比賽預覽（橫式）：賽道加大、儀表縮小不蓋車、踏板適中 */
+body[data-tab="race"][data-screen="app"]:not(.race-mode) .stage{top:10px;
+  width:min(calc(100cqw - var(--panelw) - 36px),calc((100cqh - 176px)*16/9));
+  max-height:calc(100cqh - 176px)}
+body[data-tab="race"]:not(.race-mode) .dashcluster{left:50%;bottom:6px;transform:translateX(-50%)}
+body[data-tab="race"]:not(.race-mode) .gauge.tach{width:58px!important}
+body[data-tab="race"]:not(.race-mode) .gauge.speedgauge{width:54px!important}
+body[data-tab="race"]:not(.race-mode) .gauge.boostgauge{width:40px!important;margin-left:-8px}
+body[data-tab="race"]:not(.race-mode) #msg{font-size:19px;top:12%;max-width:94%;white-space:normal;text-align:center}
+body[data-tab="race"]:not(.race-mode) .controls{bottom:60px}
+body[data-tab="race"]:not(.race-mode) .controls .pedal{width:92px;height:100px}
+body[data-tab="race"]:not(.race-mode) .gearbox{width:92px;height:100px}
+/* 直式：比賽頁正向（不旋轉），預覽上賽道下選單、比賽全螢幕 */
+@media (orientation:portrait){
+  body[data-tab="race"] #gameRoot{inset:0;left:0;top:0;width:100dvw;height:100dvh;transform:none}
+  body[data-tab="race"]:not(.race-mode) .topbar{display:none}
+  body[data-tab="race"][data-screen="app"]:not(.race-mode) .stage{left:0;top:0;width:100cqw;
+    height:auto;aspect-ratio:16/9;max-height:none;border:0;border-radius:0}
+  body[data-tab="race"]:not(.race-mode) .controls{left:10px;right:10px;width:auto;bottom:auto;
+    top:calc(100cqw*9/16 + 10px)}
+  body[data-tab="race"]:not(.race-mode) .controls .pedal{width:92px;height:104px}
+  body[data-tab="race"]:not(.race-mode) .gearbox{width:92px;height:104px}
+  body[data-tab="race"]:not(.race-mode) .gauge.tach{width:64px!important}
+  body[data-tab="race"]:not(.race-mode) .gauge.speedgauge{width:60px!important}
+  body[data-tab="race"]:not(.race-mode) .gauge.boostgauge{width:44px!important}
+  body[data-tab="race"][data-screen="app"]:not(.race-mode) .panel{left:8px;right:8px;width:auto;
+    top:calc(100cqw*9/16 + 126px);
+    bottom:calc(62px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body[data-tab="race"]:not(.race-mode) .tabs{width:calc(100cqw - 12px);
+    max-width:calc(100cqw - 12px);justify-content:space-between}
+  body[data-tab="race"]:not(.race-mode) .tabs button{padding:8px 7px;font-size:13px;letter-spacing:0}
+  body.race-mode #msg{top:calc(20cqh - 58px);font-size:clamp(23px,6.4cqw,30px)}
+  body.race-mode .controls .pedal{width:clamp(92px,26cqw,112px)!important;
+    height:clamp(168px,24cqh,204px)!important}
+  body.race-mode .gearbox{width:clamp(84px,23cqw,100px)!important;
+    height:clamp(168px,24cqh,204px)!important}
+  body.race-mode .dashcluster{
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))
+      + clamp(168px,24cqh,204px) + 26px)}
+  body.race-mode .gauge.tach,body.race-mode .gauge.speedgauge{width:clamp(104px,30cqw,124px)!important}
+  body.race-mode .gauge.boostgauge{width:clamp(72px,20cqw,86px)!important}
+}
+
+@media (orientation:portrait){
+  body[data-tab="race"]:not(.race-mode) .gearbox .btn{min-height:0;padding:6px 2px;font-size:15px}
+  body[data-tab="race"]:not(.race-mode) .gearbox .btn small,
+  body[data-tab="race"]:not(.race-mode) .pedal small{display:none}
+  body[data-tab="race"]:not(.race-mode) .pedal-label{font-size:20px}
+  body[data-tab="race"]:not(.race-mode) .tabs{align-items:center}
+  body[data-tab="race"]:not(.race-mode) .tabs button{min-height:38px}
+  body.race-mode .pedal-ribs{inset:22px 12px 98px}
+}
+
+@media (orientation:portrait){
+  body[data-tab="race"]:not(.race-mode) .tabs button{height:38px;padding:0 7px;
+    display:flex;align-items:center;justify-content:center}
+}
+.tabs{align-items:center}
+.tabs button{height:40px;padding-top:0;padding-bottom:0;display:flex;align-items:center;justify-content:center}
+.tabs button{min-height:40px}
+.pedal-ribs,body.race-mode .pedal-ribs{inset:20px 12px 56%}
 </style>
 </head>
 <body data-screen="menu" data-tab="garage">
@@ -2180,6 +2279,7 @@ function setRaceMode(on){
   document.body.classList.toggle("race-mode",raceMode);
   if(raceMode) raceEnteredAt=performance.now();
   resizeStageCanvas();
+  requestAnimationFrame(resizeStageCanvas);
 }
 addEventListener("resize",resizeStageCanvas);
 addEventListener("orientationchange",()=>setTimeout(resizeStageCanvas,60));
@@ -2206,13 +2306,14 @@ function crowdCanvas(){ if(_crowdCv) return _crowdCv;
 let _barGrad=null,_asphGrad=null,_skyGrad=null,_skyH=0;
 let bgStars=Array.from({length:130},()=>({x:Math.random()*960,y:Math.random()*210,r:Math.random()*1.4+.3}));
 let particles=[], flames=[];
-function drawScene(now, race){
+function drawScene(now, race, view){
   const W=960,H=540;
+  const vx0=view?view.x0:0, vx1=view?view.x1:W, vw=vx1-vx0;
   const x=race?race.x:0, oppX=race?race.oppX:0;
   /* ===== 上方看台（細像素觀眾，預繪快取，每幀只貼一張圖） ===== */
-  ctx.drawImage(crowdCanvas(),0,0);
+  for(let cx=Math.floor(vx0/960)*960;cx<vx1;cx+=960) ctx.drawImage(crowdCanvas(),cx,0);
   /* ===== 距離刻度 60' 330' 1/8 1000' 1/4 ===== */
-  ctx.fillStyle="#0b0c0f"; ctx.fillRect(0,48,W,68);
+  ctx.fillStyle="#0b0c0f"; ctx.fillRect(vx0,48,vw,68);
   const scaleX0=92, scaleX1=792, marks=[[18.288,"60'"],[100.584,"330'"],[201.168,"1/8"],[304.8,"1000'"],[402.336,"1/4"]];
   const prog=d=>scaleX0+(scaleX1-scaleX0)*Math.sqrt(Math.max(0,Math.min(1,d/402.336)));
   ctx.strokeStyle="#5a6068"; ctx.lineWidth=2;
@@ -2245,24 +2346,24 @@ function drawScene(now, race){
   if(!race||race.mode!=="practice") dot(oppX,"#37e08b",-9);
   dot(x,"#ffd75e",9);
   /* ===== 護牆 ===== */
-  ctx.fillStyle="#1c1e24"; ctx.fillRect(0,108,W,44);
-  ctx.fillStyle="#262a32"; ctx.fillRect(0,108,W,6);
+  ctx.fillStyle="#1c1e24"; ctx.fillRect(vx0,108,vw,44);
+  ctx.fillStyle="#262a32"; ctx.fillRect(vx0,108,vw,6);
   const wallOff=(x*7.2)%160;
   ctx.strokeStyle="#101216"; ctx.lineWidth=3;
-  for(let wx=-160;wx<W+160;wx+=160){ ctx.beginPath();
+  for(let wx=Math.floor((vx0-160)/160)*160;wx<vx1+160;wx+=160){ ctx.beginPath();
     ctx.moveTo(wx-wallOff,114); ctx.lineTo(wx-wallOff,152); ctx.stroke(); }
-  ctx.fillStyle="#e8ecf2"; ctx.fillRect(0,150,W,3);
+  ctx.fillStyle="#e8ecf2"; ctx.fillRect(vx0,150,vw,3);
   /* ===== 兩車道柏油（上車道中心 y=203、下車道中心 y=303，車輛置中於車道） ===== */
   if(!_asphGrad){ _asphGrad=ctx.createLinearGradient(0,152,0,356);
     _asphGrad.addColorStop(0,"#2e323a"); _asphGrad.addColorStop(.5,"#22252c"); _asphGrad.addColorStop(1,"#14161b"); }
-  ctx.fillStyle=_asphGrad; ctx.fillRect(0,152,W,204);
+  ctx.fillStyle=_asphGrad; ctx.fillRect(vx0,152,vw,204);
   const streak=(x*26)%190;
-  for(let i=0;i<70;i++){ const nx=((i*137-streak)%1010+1010)%1010-25;
+  for(let i=0;i<70;i++){ const span=vw+50, nx=vx0-25+(((i*137-streak)%span)+span)%span;
     ctx.fillStyle=i%6?"rgba(255,255,255,.05)":"rgba(255,215,94,.07)";
     ctx.fillRect(nx,160+(i*29)%186,26+(i%4)*18,3); }
   /* 車道線：中線、下緣；淡線為兩車道正中心 */
-  ctx.fillStyle="#eef3fa"; ctx.fillRect(0,254,W,4); ctx.fillRect(0,352,W,4);
-  ctx.globalAlpha=.5; ctx.fillRect(0,203,W,2); ctx.fillRect(0,303,W,2); ctx.globalAlpha=1;
+  ctx.fillStyle="#eef3fa"; ctx.fillRect(vx0,254,vw,4); ctx.fillRect(vx0,352,vw,4);
+  ctx.globalAlpha=.5; ctx.fillRect(vx0,203,vw,2); ctx.fillRect(vx0,303,vw,2); ctx.globalAlpha=1;
   /* 起跑線（棋盤柱）隨距離往左移走，對齊玩家車頭（畫面正中心 x=480，車寬 340） */
   const startX=650-x*7.2;
   if(startX>-40&&startX<W+40){
@@ -2279,9 +2380,9 @@ function drawScene(now, race){
       ctx.fillRect(finX+c*11,152+r*17,11,17); }
   }
   /* ===== 底部黑色儀表區 ===== */
-  ctx.fillStyle="#050607"; ctx.fillRect(0,356,W,184);
-  ctx.fillStyle="#1c1e24"; ctx.fillRect(0,356,W,3);
-  ctx.fillStyle="rgba(255,42,60,.55)"; ctx.fillRect(0,359,W,2);
+  ctx.fillStyle="#050607"; ctx.fillRect(vx0,356,vw,184);
+  ctx.fillStyle="#1c1e24"; ctx.fillRect(vx0,356,vw,3);
+  ctx.fillStyle="rgba(255,42,60,.55)"; ctx.fillRect(vx0,359,vw,2);
 }
 
 const WHEEL_COLORS=["#c9973f","#17181c","#d7dde8","#f2f4f8","#e8b73a","#7CFC00"];
@@ -2421,102 +2522,138 @@ function drawWheel(cx,cy,r,look,spin,g){
 }
 /* 每台照片像素車原廠輪實際位置（後輪x,前輪x,輪心y,原廠胎半徑/車高）— 換改裝輪時先遮原輪再貼改裝輪 */
 const CAR_WHEELS={civic:[.168,.818,.786,.179],rx7:[.235,.825,.732,.233],evo:[.19,.812,.766,.199],supra:[.225,.78,.74,.225],mustang:[.218,.82,.735,.23],r34:[.205,.815,.725,.24],demon:[.232,.848,.742,.223],huracan:[.17,.792,.682,.283],porsche:[.222,.77,.718,.247],gtr:[.21,.822,.729,.236]};
+/* 每台車配件錨點（依車圖輪廓逐台校準，x/y 皆為車寬/車高比例）：
+   trunk=尾翼支架落點, hood=引擎蓋上緣折線, inter=中冷器[x,y,w,h],
+   skirtY=側裙上緣, lipY=前下巴, exhY=排氣管, paraY=拖車傘中心 */
+const CAR_FIT={
+ civic:  {trunk:[.10,.14],hood:[[.66,.28],[.78,.39],[.88,.44],[.96,.50]],inter:[.905,.60,.055,.20],skirtY:.875,lipY:.845,exhY:.75,paraY:.42},
+ rx7:    {trunk:[.08,.20],hood:[[.68,.25],[.80,.29],[.90,.37],[.96,.45]],inter:[.905,.58,.055,.20],skirtY:.865,lipY:.825,exhY:.74,paraY:.46},
+ evo:    {trunk:[.07,.19],hood:[[.68,.24],[.80,.36],[.90,.39],[.96,.45]],inter:[.905,.56,.055,.20],skirtY:.885,lipY:.845,exhY:.77,paraY:.46},
+ supra:  {trunk:[.07,.17],hood:[[.66,.27],[.80,.34],[.90,.41],[.96,.48]],inter:[.905,.58,.055,.20],skirtY:.855,lipY:.825,exhY:.75,paraY:.46},
+ mustang:{trunk:[.07,.26],hood:[[.66,.24],[.80,.29],[.90,.34],[.96,.39]],inter:[.905,.58,.055,.20],skirtY:.885,lipY:.845,exhY:.78,paraY:.48},
+ r34:    {trunk:[.07,.21],hood:[[.66,.26],[.80,.36],[.90,.41],[.96,.42]],inter:[.905,.56,.055,.20],skirtY:.885,lipY:.845,exhY:.77,paraY:.46},
+ demon:  {trunk:[.06,.24],hood:[[.68,.24],[.82,.26],[.92,.30],[.97,.38]],inter:[.905,.56,.055,.20],skirtY:.835,lipY:.825,exhY:.74,paraY:.44},
+ huracan:{trunk:[.07,.17],hood:[[.68,.16],[.80,.32],[.90,.43],[.96,.55]],inter:[.905,.64,.055,.18],skirtY:.885,lipY:.845,exhY:.74,paraY:.48},
+ porsche:{trunk:[.08,.27],hood:[[.66,.26],[.80,.34],[.88,.40],[.94,.52]],inter:[.90,.66,.045,.15],skirtY:.885,lipY:.845,exhY:.76,paraY:.50},
+ gtr:    {trunk:[.07,.19],hood:[[.66,.22],[.80,.31],[.90,.37],[.96,.44]],inter:[.905,.58,.055,.20],skirtY:.885,lipY:.845,exhY:.77,paraY:.46},
+};
 function drawLook(x,y,w,hgt,look,spin,g,opts){ const ctx=g||window.__mainCtx;
   const cw=CAR_WHEELS[opts&&opts.carId]||[.175,.805,.785,.215];
+  const fit=CAR_FIT[opts&&opts.carId]||CAR_FIT.gtr;
   const rearX=x+w*cw[0], frontX=x+w*cw[1], wheelY=y+hgt*cw[2];
+  const wheelDy=(opts&&opts.wheelDy)||0, baseWheelY=wheelY+wheelDy;
   const sizeF=[.92,1,1.07,1.14][look.wheelSize||1];
-  const r=hgt*cw[3]*sizeF;
+  const stockR=hgt*cw[3], r=stockR*sizeF;
+  const P=(fx,fy)=>[x+w*fx,y+hgt*fy];
+  const poly=pts=>{ ctx.beginPath(); pts.forEach((pt,i)=>i?ctx.lineTo(pt[0],pt[1]):ctx.moveTo(pt[0],pt[1]));
+    ctx.closePath(); ctx.fill(); };
   ctx.save();
-  /* 拉花 */
-  if(look.livery===1){ ctx.globalAlpha=.85; ctx.fillStyle="#ffb300";
-    ctx.beginPath(); ctx.moveTo(x+w*.06,y+hgt*.66); ctx.lineTo(x+w*.94,y+hgt*.50);
-    ctx.lineTo(x+w*.94,y+hgt*.60); ctx.lineTo(x+w*.06,y+hgt*.78); ctx.fill(); ctx.globalAlpha=1; }
+  /* 拉花（貼齊車身下半部，不跨車窗/車頭） */
+  if(look.livery===1){ ctx.globalAlpha=.88; ctx.fillStyle="#ffb300";
+    poly([P(.035,.705),P(.90,.605),P(.90,.685),P(.035,.785)]); ctx.globalAlpha=1; }
   if(look.livery===2){ ctx.globalAlpha=.9; ctx.fillStyle="#ff5722";
-    ctx.beginPath(); ctx.moveTo(x+w*.10,y+hgt*.72); ctx.lineTo(x+w*.48,y+hgt*.44);
-    ctx.lineTo(x+w*.44,y+hgt*.62); ctx.lineTo(x+w*.86,y+hgt*.40); ctx.lineTo(x+w*.52,y+hgt*.76);
-    ctx.lineTo(x+w*.56,y+hgt*.60); ctx.closePath(); ctx.fill(); ctx.globalAlpha=1; }
-  if(look.livery===3){ ctx.globalAlpha=.28; ctx.fillStyle="#05070a";
-    ctx.fillRect(x+w*.08,y+hgt*.52,w*.84,hgt*.30); ctx.globalAlpha=1; }
-  /* 引擎蓋 */
-  if(look.hood>0){ ctx.fillStyle=look.hood===2?"#101216":"#00000055";
-    ctx.beginPath(); ctx.moveTo(x+w*.60,y+hgt*.40); ctx.lineTo(x+w*.86,y+hgt*.44);
-    ctx.lineTo(x+w*.95,y+hgt*.54); ctx.lineTo(x+w*.63,y+hgt*.52); ctx.closePath(); ctx.fill();
+    poly([P(.07,.74),P(.44,.60),P(.40,.70),P(.84,.58),P(.50,.79),P(.54,.68)]); ctx.globalAlpha=1; }
+  if(look.livery===3){ ctx.globalAlpha=.20; ctx.fillStyle="#05070a";
+    ctx.fillRect(x+w*.05,y+hgt*.57,w*.87,hgt*.23); ctx.globalAlpha=1; }
+  /* 引擎蓋：沿每台車引擎蓋上緣折線貼齊 */
+  if(look.hood>0){ const top=fit.hood.map(pt=>P(pt[0],pt[1]));
+    const bot=fit.hood.slice().reverse().map(pt=>P(pt[0],pt[1]+.06));
+    ctx.fillStyle=look.hood===2?"rgba(13,15,20,.88)":"rgba(0,0,0,.34)";
+    poly(top.concat(bot));
     if(look.hood===1){ ctx.fillStyle="#05070a";
-      for(let i=0;i<3;i++) ctx.fillRect(x+w*(.68+i*.07),y+hgt*.45,w*.045,hgt*.045); } }
-  /* 寬體輪拱 */
-  if(look.wide){ ctx.strokeStyle="#11151d"; ctx.lineWidth=hgt*.075;
-    for(const wx of [rearX,frontX]){ ctx.beginPath(); ctx.arc(wx,wheelY,r*1.18,Math.PI,0); ctx.stroke(); }
-    ctx.strokeStyle="#ffffff33"; ctx.lineWidth=2;
-    for(const wx of [rearX,frontX]){ ctx.beginPath(); ctx.arc(wx,wheelY,r*1.24,Math.PI,0); ctx.stroke(); } }
-  /* 前下巴 / 側裙 */
-  if(look.lip){ ctx.fillStyle="#0d1016"; ctx.beginPath();
-    ctx.moveTo(x+w*.86,y+hgt*.86); ctx.lineTo(x+w*1.005,y+hgt*.88); ctx.lineTo(x+w*.99,y+hgt*.95);
-    ctx.lineTo(x+w*.87,y+hgt*.94); ctx.closePath(); ctx.fill(); }
-  if(look.skirt){ ctx.fillStyle="#0d1016"; ctx.fillRect(x+w*.27,y+hgt*.885,w*.44,hgt*.055); }
-  /* 前保桿＋外露中冷 */
-  if(look.bumper){ ctx.fillStyle="#00000044"; ctx.fillRect(x+w*.905,y+hgt*.58,w*.085,hgt*.28); }
-  if(look.inter){ const ix=x+w*.915,iy=y+hgt*.66,iw=w*.065,ih=hgt*.17;
-    let g=ctx.createLinearGradient(ix,iy,ix,iy+ih); g.addColorStop(0,"#e8eef7"); g.addColorStop(1,"#7d8798");
-    ctx.fillStyle=g; ctx.fillRect(ix,iy,iw,ih);
+      for(const t of [.30,.52,.74]){ const seg=Math.min(2,Math.floor(t*3)), lt=t*3-seg;
+        const a=fit.hood[seg], b=fit.hood[seg+1];
+        const vx=a[0]+(b[0]-a[0])*lt, vy=a[1]+(b[1]-a[1])*lt+.032;
+        ctx.fillRect(x+w*vx,y+hgt*vy,w*.034,hgt*.03); } } }
+  /* 寬體輪拱：貼齊原廠輪拱開口，拱心隨車身（降低時拱口下移包住胎） */
+  if(look.wide){ ctx.strokeStyle="#12151c"; ctx.lineWidth=hgt*.05; ctx.lineCap="round";
+    for(const wx of [rearX,frontX]){ ctx.beginPath();
+      ctx.arc(wx,wheelY,stockR*1.12,Math.PI*.89,Math.PI*.11); ctx.stroke(); }
+    ctx.strokeStyle="rgba(255,255,255,.20)"; ctx.lineWidth=Math.max(1,hgt*.01);
+    for(const wx of [rearX,frontX]){ ctx.beginPath();
+      ctx.arc(wx,wheelY,stockR*1.16,Math.PI*.92,Math.PI*.08); ctx.stroke(); } }
+  /* 前下巴：貼齊前保桿下緣，向前微凸 */
+  if(look.lip){ ctx.fillStyle="#0d1016";
+    poly([P(.875,fit.lipY-.03),P(1.002,fit.lipY),P(.995,fit.lipY+.055),P(.88,fit.lipY+.05)]); }
+  /* 側裙：兩輪之間貼齊門檻下緣 */
+  if(look.skirt){ ctx.fillStyle="#0d1016";
+    const sx=rearX+stockR*.95, ex=frontX-stockR*.95;
+    ctx.fillRect(sx,y+hgt*fit.skirtY,ex-sx,hgt*.045); }
+  /* 前保桿＋外露中冷：收在車頭範圍內不超出 */
+  if(look.bumper){ ctx.fillStyle="rgba(0,0,0,.22)";
+    ctx.fillRect(x+w*.898,y+hgt*(fit.inter[1]-.04),w*.082,hgt*(fit.inter[3]+.08)); }
+  if(look.inter){ const ix=x+w*fit.inter[0],iy=y+hgt*fit.inter[1],iw=w*fit.inter[2],ih=hgt*fit.inter[3];
+    let gr=ctx.createLinearGradient(ix,iy,ix,iy+ih); gr.addColorStop(0,"#e8eef7"); gr.addColorStop(1,"#7d8798");
+    ctx.fillStyle=gr; ctx.fillRect(ix,iy,iw,ih);
     ctx.strokeStyle="#39424f"; ctx.lineWidth=1;
-    for(let i=1;i<6;i++){ ctx.beginPath(); ctx.moveTo(ix,iy+ih*i/6); ctx.lineTo(ix+iw,iy+ih*i/6); ctx.stroke(); } }
-  /* 尾翼 */
-  if(look.spoiler===1){ ctx.fillStyle="#11151d"; ctx.beginPath();
-    ctx.moveTo(x+w*.005,y+hgt*.34); ctx.lineTo(x+w*.13,y+hgt*.30); ctx.lineTo(x+w*.145,y+hgt*.36);
-    ctx.lineTo(x+w*.02,y+hgt*.40); ctx.closePath(); ctx.fill(); }
-  if(look.spoiler>=2){ ctx.strokeStyle="#11151d"; ctx.lineWidth=hgt*.045;
-    ctx.beginPath(); ctx.moveTo(x+w*.075,y+hgt*.42); ctx.lineTo(x+w*.045,y+hgt*.16); ctx.stroke();
-    if(look.spoiler===3){ ctx.beginPath(); ctx.moveTo(x+w*.115,y+hgt*.44);
-      ctx.quadraticCurveTo(x+w*.10,y+hgt*.24,x+w*.055,y+hgt*.15); ctx.stroke(); }
-    ctx.fillStyle="#141922"; ctx.save(); ctx.translate(x+w*.045,y+hgt*.135); ctx.rotate(-.10);
-    ctx.fillRect(-w*.055,-hgt*.035,w*.17,hgt*.07); ctx.restore(); }
-  /* 排氣管 */
+    for(let i=1;i<6;i++){ ctx.beginPath(); ctx.moveTo(ix,iy+ih*i/6); ctx.lineTo(ix+iw,iy+ih*i/6); ctx.stroke(); }
+    ctx.strokeRect(ix,iy,iw,ih); }
+  /* 尾翼：支架落點貼齊每台車尾蓋/掀背上緣 */
+  const tx=fit.trunk[0], ty=fit.trunk[1];
+  if(look.spoiler===1){ ctx.fillStyle="#11151d";
+    poly([P(tx-.06,ty+.02),P(tx+.05,ty-.01),P(tx+.07,ty+.03),P(tx-.03,ty+.05)]); }
+  if(look.spoiler>=2){ const wingY=Math.max(.045,ty-.145);
+    ctx.strokeStyle="#11151d"; ctx.lineWidth=hgt*.042; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(...P(tx-.01,ty+.025)); ctx.lineTo(...P(tx-.045,wingY+.025)); ctx.stroke();
+    if(look.spoiler===3){ ctx.beginPath(); ctx.moveTo(...P(tx+.04,ty+.035));
+      ctx.quadraticCurveTo(...P(tx+.015,(ty+wingY)/2),...P(tx-.005,wingY+.02)); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.moveTo(...P(tx+.04,ty+.035)); ctx.lineTo(...P(tx+.005,wingY+.025)); ctx.stroke(); }
+    ctx.fillStyle="#141922"; ctx.save(); ctx.translate(...P(tx-.02,wingY)); ctx.rotate(-.07);
+    ctx.fillRect(-w*.078,-hgt*.026,w*.156,hgt*.052); ctx.restore(); }
+  /* 排氣管：貼齊後保桿下緣，不懸空車底 */
   ctx.fillStyle="#cfd6e2";
-  const pipe=(px,py)=>{ ctx.beginPath(); ctx.ellipse(px,py,w*.016,hgt*.045,0,0,7); ctx.fill();
-    ctx.fillStyle="#14181f"; ctx.beginPath(); ctx.ellipse(px,py,w*.010,hgt*.028,0,0,7); ctx.fill(); ctx.fillStyle="#cfd6e2"; };
-  if(look.exhaust===0&&!(opts&&opts.overlay)) pipe(x+w*.012,y+hgt*.90);
-  if(look.exhaust===1){ pipe(x+w*.012,y+hgt*.90); pipe(x+w*.045,y+hgt*.90); }
-  if(look.exhaust===2){ ctx.fillRect(x+w*.30,y+hgt*.93,w*.20,hgt*.035); pipe(x+w*.505,y+hgt*.947); }
-  /* 拖車傘 */
+  const pipe=(px,py)=>{ ctx.beginPath(); ctx.ellipse(px,py,w*.014,hgt*.038,0,0,7); ctx.fill();
+    ctx.fillStyle="#14181f"; ctx.beginPath(); ctx.ellipse(px,py,w*.0085,hgt*.024,0,0,7); ctx.fill();
+    ctx.fillStyle="#cfd6e2"; };
+  if(look.exhaust===0&&!(opts&&opts.overlay)) pipe(x+w*.016,y+hgt*fit.exhY);
+  if(look.exhaust===1){ pipe(x+w*.016,y+hgt*fit.exhY); pipe(x+w*.048,y+hgt*fit.exhY); }
+  if(look.exhaust===2){ ctx.fillStyle="#9aa4b4";
+    ctx.fillRect(x+w*.34,y+hgt*(fit.skirtY+.004),w*.155,hgt*.028);
+    pipe(x+w*.505,y+hgt*(fit.skirtY+.018)); }
+  /* 拖車傘：傘包貼齊車尾正後方，拉繩接到後保桿 */
   if(look.para){ ctx.fillStyle="#161c28"; ctx.beginPath();
-    ctx.roundRect(x-w*.035,y+hgt*.42,w*.075,hgt*.24,6); ctx.fill();
+    ctx.roundRect(x-w*.058,y+hgt*(fit.paraY-.11),w*.055,hgt*.22,6); ctx.fill();
     ctx.strokeStyle="#8fa0b8"; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.moveTo(x+w*.01,y+hgt*.50); ctx.lineTo(x+w*.09,y+hgt*.62); ctx.stroke();
-    ctx.fillStyle="#ffb300"; ctx.font=`900 ${hgt*.11}px sans-serif`; ctx.fillText("◉",x-w*.018,y+hgt*.58); }
-  /* 改裝輪與原廠輪分開：未改輪時完全不畫，顯示車圖原廠輪；改了就先用不透明
-     輪拱深色把原廠輪整顆遮掉（遮罩依原廠胎大小，不跟改裝輪縮放），只顯示改裝輪，不疊圖 */
+    ctx.beginPath(); ctx.moveTo(x-w*.004,y+hgt*(fit.paraY+.05));
+    ctx.lineTo(x+w*.022,y+hgt*(fit.paraY+.11)); ctx.stroke();
+    ctx.fillStyle="#ffb300"; ctx.font=`900 ${hgt*.10}px sans-serif`;
+    ctx.fillText("◉",x-w*.045,y+hgt*(fit.paraY+.035)); }
+  /* 改裝輪：先遮原廠輪再貼改裝輪；大胎圓心上移，接地點不沉入地面 */
   const wheelCustom=look.wheel>0||look.wheelColor>0||look.wheelSize!==1||look.tyre>0||look.caliper>0;
   if(wheelCustom){
-    const stockR=hgt*cw[3];
-    const rearR=look.wheel===5?r*1.16:r, frontR=look.wheel===5?r*.78:r;
+    const rearR=Math.min(look.wheel===5?r*1.13:r,stockR*1.15);
+    const frontR=Math.min(look.wheel===5?r*.80:r,stockR*1.15);
+    const rearCY=baseWheelY-(rearR-stockR)*.75;
+    const frontCY=baseWheelY-(frontR-stockR)*.75;
     for(const wx of [rearX,frontX]){
       ctx.fillStyle="#050607";
-      ctx.beginPath(); ctx.arc(wx,wheelY,stockR*1.04,0,7); ctx.fill();
+      ctx.beginPath(); ctx.arc(wx,baseWheelY,stockR*1.045,0,7); ctx.fill();
       ctx.strokeStyle="rgba(255,255,255,.10)"; ctx.lineWidth=Math.max(1,hgt*.008);
-      ctx.beginPath(); ctx.arc(wx,wheelY,stockR*1.04,Math.PI*1.08,Math.PI*1.92); ctx.stroke(); }
-    drawWheel(rearX,wheelY,rearR,look,spin,ctx);
-    drawWheel(frontX,wheelY,frontR,look,spin,ctx);
+      ctx.beginPath(); ctx.arc(wx,baseWheelY,stockR*1.045,Math.PI*1.08,Math.PI*1.92); ctx.stroke(); }
+    drawWheel(rearX,rearCY,rearR,look,spin,ctx);
+    drawWheel(frontX,frontCY,frontR,look,spin,ctx);
   }
   ctx.restore();
 }
+
 function drawCar(img,x,y,w,flip,hue,alpha,look,spin,carId){
   ctx.imageSmoothingEnabled=true; /* 高解析像素車平滑縮放，不拉伸不閃爍 */
   const hgt=w*(img.naturalHeight/img.naturalWidth||0.31);
   const heightOff=look?([0,7,13,4][look.height||0]*(w/430)):0;
-  y+=heightOff;
+  const yBody=y+heightOff; /* 降低車高：車身下移、輪胎接地不變 */
   ctx.save(); ctx.globalAlpha=alpha??1;
-  ctx.save(); ctx.translate(x,y+hgt*1.86); ctx.scale(flip?-1:1,-0.55);
-  ctx.globalAlpha=.20; if(hue) ctx.filter=`hue-rotate(${hue}deg) saturate(1.15)`;
-  ctx.drawImage(img,0,-hgt,w,hgt); ctx.restore();
+  ctx.save(); ctx.translate(x,y+hgt*1.45); ctx.scale(flip?-1:1,-0.45);
+  ctx.globalAlpha=.16; if(hue) ctx.filter=`hue-rotate(${hue}deg) saturate(1.15)`;
+  ctx.drawImage(img,0,0,w,hgt); ctx.restore();
   let sh=ctx.createRadialGradient(x+w/2,y+hgt+8,10,x+w/2,y+hgt+8,w*.52);
   sh.addColorStop(0,"#000c"); sh.addColorStop(1,"transparent"); ctx.fillStyle=sh;
   ctx.beginPath(); ctx.ellipse(x+w/2,y+hgt+9,w*.52,17,0,0,7); ctx.fill();
   const hueDeg=look?HUE_DEG[look.hue||0]:(hue||0);
   if(hueDeg) ctx.filter=`hue-rotate(${hueDeg}deg) saturate(1.18)`;
-  if(flip){ ctx.save(); ctx.translate(x+w,y); ctx.scale(-1,1); ctx.drawImage(img,0,0,w,hgt); ctx.restore(); }
-  else ctx.drawImage(img,x,y,w,hgt);
+  if(flip){ ctx.save(); ctx.translate(x+w,yBody); ctx.scale(-1,1); ctx.drawImage(img,0,0,w,hgt); ctx.restore(); }
+  else ctx.drawImage(img,x,yBody,w,hgt);
   ctx.filter="none";
-  if(look) drawLook(x,y,w,hgt,look,spin||0,null,{overlay:true,carId});
+  if(look) drawLook(x,yBody,w,hgt,look,spin||0,null,{overlay:true,carId,wheelDy:-heightOff});
   ctx.restore();
   return hgt;
 }
@@ -2828,19 +2965,24 @@ function loop(ts){
   }
   engineSound(R.rpm,R.phase==="tree"||R.phase==="green"||R.phase==="run");
   /* --- 繪圖：依高度縮放，車與賽道永遠完整可見（不裁切） --- */
+  let raceView=null;
   if(raceMode){
-    const scale=cv.height/540, sceneW=960*scale;
-    /* 寬螢幕兩側先鋪天空/柏油色，場景置中不留黑邊（漸層快取） */
-    if(!_skyGrad||_skyH!==cv.height){ _skyH=cv.height;
-      _skyGrad=ctx.createLinearGradient(0,0,0,cv.height*.7);
-      _skyGrad.addColorStop(0,"#060a16"); _skyGrad.addColorStop(1,"#3a2b4d"); }
-    ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle=_skyGrad; ctx.fillRect(0,0,cv.width,cv.height*.7);
-    ctx.fillStyle="#12161f"; ctx.fillRect(0,cv.height*.7,cv.width,cv.height*.3);
-    ctx.setTransform(scale,0,0,scale,(cv.width-sceneW)/2,0);
+    /* 全螢幕：橫式依高度縮放、背景延伸鋪滿寬度；直式依寬度縮放、賽道置於上半部，
+       下半部為儀表/踏板區。雙車與刻度永遠完整，不裁切、不留黑框。 */
+    const portrait=cv.height>cv.width;
+    const scale=portrait?cv.width/840:cv.height/540;
+    const tx=(cv.width-960*scale)/2, ty=portrait?cv.height*.20:0;
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.fillStyle="#070a11"; ctx.fillRect(0,0,cv.width,cv.height);
+    if(portrait){ const sb=ty+540*scale;
+      ctx.fillStyle="#050607"; ctx.fillRect(0,sb,cv.width,cv.height-sb);
+ }
+    ctx.setTransform(scale,0,0,scale,tx,ty);
+    raceView={x0:-tx/scale,x1:(cv.width-tx)/scale};
   }else{
     ctx.setTransform(1,0,0,1,0,0);
   }
-  drawScene(ts,R.phase==="idle"?null:R);
+  drawScene(ts,R.phase==="idle"?null:R,raceView);
   /* 聖誕樹 */
   if(R.phase==="idle"||R.phase==="tree"||R.phase==="green"||R.phase==="foul"){
     ctx.fillStyle="#0a0f18ee"; const treeX=680-R.x*7.2; if(treeX>-80&&treeX<980){ ctx.beginPath(); ctx.roundRect(treeX,148,58,208,10); ctx.fill();
@@ -2922,12 +3064,14 @@ document.querySelectorAll("[data-tunebar]").forEach(b=>b.onclick=()=>{
 function drawSceneOverlay(){
   const c=$("sceneOverlay"), wrap=$("sceneCarWrap"); if(!c||!wrap) return;
   const w=wrap.clientWidth,h=wrap.clientHeight; if(!w||!h) return;
+  const cw2=c.clientWidth||w, ch2=c.clientHeight||h;
   const dpr=0.5; /* 外觀疊圖半解析渲染，配合像素車顆粒 */
-  if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){
-    c.width=Math.round(w*dpr); c.height=Math.round(h*dpr); }
-  const g=c.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
-  if(document.body.dataset.screen==="menu") return; /* 主選單展示照片原車 */
-  drawLook(0,0,w,h,S.look,0.6,g,{overlay:true,carId:S.car});
+  if(c.width!==Math.round(cw2*dpr)||c.height!==Math.round(ch2*dpr)){
+    c.width=Math.round(cw2*dpr); c.height=Math.round(ch2*dpr); }
+  const g=c.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,cw2,ch2);
+  const off=[0,7,13,4][S.look.height||0]*(w/430);
+  const sc=$("sceneCar"); if(sc) sc.style.setProperty("--lower",off+"px");
+  drawLook((cw2-w)/2,(ch2-h)/2+off,w,h,S.look,0.6,g,{overlay:true,carId:S.car,wheelDy:-off});
 }
 addEventListener("resize",()=>drawSceneOverlay());
 function refreshAll(){ refreshUI(); renderMaps(); showSuggest(); drawDyno(1); syncTuneSliders(); }
