@@ -606,7 +606,7 @@ body[data-screen="menu"] .sc-hex{opacity:.55}
   #mainMenu .menu-list button{min-height:42px}
   #menuCarInfo{left:3.5%;bottom:2.5%;max-width:37cqw;gap:9px;padding:7px 11px}
   #menuCarInfo>div:nth-child(3),#menuCarInfo>div:nth-child(4){display:none}
-  body[data-screen="menu"] #sceneCarWrap{left:65%;width:min(45cqw,640px)}
+  body[data-screen="menu"] #sceneCarWrap{left:65%;width:min(43cqw,580px)}
 }
 
 @container (max-height:540px){
@@ -648,6 +648,87 @@ body[data-tab="dyno"] #dynoCv{display:block;margin:0 auto;width:min(100%,900px,9
 body[data-tab="dyno"][data-screen="app"] .tune-bar{left:24px;right:24px;bottom:20px}
 @container (max-height:540px){
   body[data-tab="dyno"][data-screen="app"] #tab-dyno{top:54px}
+}
+
+/* ============================================================
+   比賽版面（原創，參考截圖感覺）：上方距離刻度/ET/RT、雙車道、
+   底部黑色儀表區 — 左煞車踏板、GEAR+/−、轉速+速度+渦輪小錶、
+   右油門踏板。踏板為銀色直立金屬踏板面 + 橫向防滑槽。
+   ============================================================ */
+.controls{touch-action:none}
+.gearbox{display:flex;flex-direction:column;gap:10px}
+.gearbox .btn{flex:1}
+.btn.shift{background:linear-gradient(180deg,#1c1e24,#0b0c0f);border:2px solid #6a7280;color:#eef3fa;
+  border-radius:8px;letter-spacing:.1em;box-shadow:inset 0 0 0 2px #000,0 8px 18px #000a}
+.btn.shift small{color:#9aa4b4}
+.btn.shift.down{transform:translateY(3px) scale(.97);filter:brightness(1.5);border-color:#ffd75e}
+/* 銀色直立踏板 */
+.btn.pedal{position:relative;overflow:hidden;isolation:isolate;touch-action:none;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  border-radius:26px 26px 20px 20px;color:#14181f;
+  background:linear-gradient(100deg,#8d95a1 0%,#e8ecf1 18%,#f7f9fb 38%,#c3cad4 62%,#eef1f5 82%,#79828e 100%);
+  border:3px solid #454c57;
+  box-shadow:inset 0 2px 0 #ffffff,inset 0 -10px 18px #5a626e88,inset 6px 0 14px #ffffff55,
+    inset -6px 0 14px #454c5766,0 16px 30px #000c;
+  transform:perspective(700px) rotateX(7deg);transform-origin:50% 100%;
+  transition:transform .06s ease,filter .06s ease,box-shadow .06s ease}
+.btn.pedal:before{content:"";position:absolute;left:0;right:0;top:0;height:12px;z-index:3;
+  background:linear-gradient(180deg,#ff4655,#a30d1e);box-shadow:0 2px 6px #0006}
+.btn.pedal.gas:before{background:linear-gradient(180deg,#37e08b,#0d7a44)}
+.btn.pedal:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,#ffffff40 45%,transparent 60%)}
+.pedal-ribs{position:absolute;inset:20px 12px 58px;z-index:1;border-radius:14px;
+  background:repeating-linear-gradient(180deg,#20242b 0 10px,#4a515c 10px 13px,transparent 13px 24px);
+  box-shadow:inset 0 2px 5px #0008}
+.pedal-face{position:absolute;left:0;right:0;bottom:10px;z-index:2;display:flex;flex-direction:column;
+  align-items:center;gap:0;pointer-events:none}
+.pedal-label{font-size:clamp(22px,2.8cqw,29px);font-weight:1000;letter-spacing:.22em;text-indent:.22em;
+  line-height:1.05;color:#14181f;text-shadow:0 1px 0 #ffffffaa}
+.pedal-en{font-size:11px;font-weight:900;letter-spacing:.42em;text-indent:.42em;color:#5a626e}
+.btn.pedal small{color:#454c57;font-size:11px;font-weight:800;margin-top:2px}
+.btn.pedal.down{transform:perspective(700px) rotateX(-9deg) translateY(7px) scale(.98);
+  filter:brightness(1.14);
+  box-shadow:inset 0 2px 0 #fff,inset 0 -6px 14px #454c57aa,inset 0 14px 26px #0007,0 6px 14px #000c}
+.btn.pedal.brake.down{box-shadow:inset 0 14px 26px #0007,0 0 0 3px #ff4655,0 6px 14px #000c,0 0 30px #ff2a3c88}
+.btn.pedal.gas.down{box-shadow:inset 0 14px 26px #0007,0 0 0 3px #37e08b,0 6px 14px #000c,0 0 30px #37e08b88}
+/* 比賽滿版：底部黑色儀表區佈局 */
+body.race-mode #hudCar,body[data-tab="race"] #hudCar{display:none}
+body.race-mode #msg{top:21%;font-size:clamp(24px,4.6cqw,44px)}
+body.race-mode #raceExit{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;
+  border-radius:8px;padding:9px 13px;background:rgba(5,6,8,.88)}
+body.race-mode .controls{display:flex;align-items:flex-end;gap:12px;pointer-events:none;
+  padding:0 max(14px,env(safe-area-inset-right))
+    calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px)
+    max(14px,env(safe-area-inset-left))}
+body.race-mode .controls .btn{pointer-events:auto}
+body.race-mode .controls .pedal{width:clamp(88px,13cqw,132px);height:clamp(168px,36cqh,262px);
+  min-height:0;padding:0}
+body.race-mode .gearbox{height:clamp(168px,36cqh,262px);width:clamp(86px,12cqw,124px)}
+body.race-mode .gearbox .btn{width:auto;height:auto;min-height:0;padding:8px 4px;
+  font-size:clamp(16px,2.2cqw,22px)}
+body.race-mode .controls .gas{margin-left:auto}
+body.race-mode .dashcluster{left:58%;bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 12px);
+  align-items:flex-end;gap:2px}
+body.race-mode .gauge.tach,body.race-mode .gauge.speedgauge{width:clamp(96px,27cqh,168px)}
+body.race-mode .gauge.boostgauge{width:clamp(66px,17cqh,104px);margin-left:-14px;margin-bottom:0}
+/* 比賽頁預覽（非滿版）：踏板一樣大顆清楚 */
+body[data-tab="race"] .controls{grid-template-columns:auto auto 1fr;align-items:end}
+body[data-tab="race"] .controls .pedal{width:clamp(84px,11cqw,118px);height:158px;padding:0}
+body[data-tab="race"] .gearbox{height:158px;width:104px}
+body[data-tab="race"] .controls .gas{justify-self:end}
+.gauge.speedgauge{width:clamp(92px,15cqw,126px)}
+.dashcluster{gap:2px}
+body.race-mode[data-tab="race"] .stage{left:0;top:0;width:100cqw;height:100cqh;
+  max-height:none;aspect-ratio:auto;border-radius:0}
+body.race-mode[data-tab="race"] .controls{left:0;right:0;bottom:0;width:auto}
+body.race-mode .controls .pedal{flex:0 0 auto}
+body.race-mode .gearbox{flex:0 0 auto}
+body.race-mode .controls .gearbox .btn{width:100%;height:auto;min-height:0}
+@container (max-height:540px){
+  body.race-mode .controls .pedal{height:clamp(132px,36cqh,180px)}
+  body.race-mode .gearbox{height:clamp(132px,36cqh,180px)}
+  .pedal-ribs{inset:20px 11px 56px}
+  .btn.pedal small{display:none}
 }
 </style>
 </head>
@@ -758,6 +839,20 @@ body[data-tab="dyno"][data-screen="app"] .tune-bar{left:24px;right:24px;bottom:2
         <text id="rpmTxt" x="110" y="190" text-anchor="middle" font-size="12">900 轉/分</text>
         <ellipse cx="110" cy="72" rx="82" ry="46" fill="#ffffff" opacity=".055"/>
       </svg>
+      <svg class="gauge speedgauge" viewBox="0 0 220 220" role="img" aria-label="速度錶">
+        <circle cx="110" cy="110" r="106" fill="url(#tachRing)"/>
+        <circle cx="110" cy="110" r="99" fill="url(#tachFace)" stroke="#000" stroke-width="2"/>
+        <circle cx="110" cy="110" r="88" fill="none" stroke="#ffffff14" stroke-width="1"/>
+        <g id="speedTicks"></g>
+        <text x="110" y="66" text-anchor="middle" font-size="10" class="glab">公里/時</text>
+        <g id="speedNeedle" class="needle">
+          <polygon points="110,30 115.5,112 104.5,112" fill="url(#needleGrad)"/>
+          <polygon points="110,30 112.2,112 110,112" fill="#fff" opacity=".55"/>
+        </g>
+        <circle cx="110" cy="110" r="15" fill="#1b2436" stroke="url(#tachRing)" stroke-width="3"/>
+        <text id="speedTxt2" x="110" y="162" text-anchor="middle" font-size="30" fill="#fff" font-weight="1000">0</text>
+        <ellipse cx="110" cy="72" rx="82" ry="46" fill="#ffffff" opacity=".055"/>
+      </svg>
       <svg class="gauge boostgauge" viewBox="0 0 200 200" role="img" aria-label="渦輪壓力錶">
         <defs>
           <radialGradient id="boostFace" cx="50%" cy="42%" r="68%">
@@ -789,9 +884,18 @@ body[data-tab="dyno"][data-screen="app"] .tune-bar{left:24px;right:24px;bottom:2
 
 <button id="raceExit" type="button">離開比賽 ✕</button>
 <div class="controls">
-  <button class="btn pedal brake" id="brakeBtn" type="button"><span class="pedal-ico">🛑</span>煞車<small>按住燒胎／減速</small></button>
-  <button class="btn shift" id="shiftBtn" type="button">換檔 ↑<small>紅區按</small></button>
-  <button class="btn pedal gas" id="gasBtn" type="button"><span class="pedal-ico">🔥</span>油門<small>按住拉轉，綠燈放開起步</small></button>
+  <button class="btn pedal brake" id="brakeBtn" type="button" aria-label="煞車踏板，按住燒胎或減速">
+    <span class="pedal-ribs" aria-hidden="true"></span>
+    <span class="pedal-face"><span class="pedal-label">煞車</span><span class="pedal-en">BRAKE</span><small>按住燒胎／減速</small></span>
+  </button>
+  <div class="gearbox">
+    <button class="btn shift" id="shiftBtn" type="button">GEAR +<small>升檔・紅區按</small></button>
+    <button class="btn shift downshift" id="gearDownBtn" type="button">GEAR −<small>降檔</small></button>
+  </div>
+  <button class="btn pedal gas" id="gasBtn" type="button" aria-label="油門踏板，按住拉轉加速，放開起步或噴火">
+    <span class="pedal-ribs" aria-hidden="true"></span>
+    <span class="pedal-face"><span class="pedal-label">油門</span><span class="pedal-en">GAS</span><small>按住拉轉・放開起步／噴火</small></span>
+  </button>
 </div>
 <div id="resultCard" hidden>
   <div class="result-inner">
@@ -866,7 +970,7 @@ body[data-tab="dyno"][data-screen="app"] .tune-bar{left:24px;right:24px;bottom:2
   </div>
   <div id="modeInfo"></div>
   <div id="oppList"></div>
-  <p class="howto">操作：按住<b>油門</b>拉轉（可同時按住<b>煞車</b>燒胎暖胎）→ 綠燈亮起放開油門或煞車起步 → 起步後按住油門加速、放開噴火滑行 → 轉速進紅區按<b>換檔</b>。太早放開會紅燈犯規。</p>
+  <p class="howto">操作：按住<b>油門</b>拉轉（可同時按住<b>煞車</b>燒胎暖胎）→ 綠燈亮起放開油門或煞車起步 → 起步後按住油門加速、放開噴火滑行 → 轉速進紅區按<b>GEAR +</b> 升檔（<b>GEAR −</b> 降檔）。太早放開會紅燈犯規。</p>
   <h2 style="margin-top:18px">成績單</h2>
   <div id="slip"><p>尚未比賽。</p></div>
 </section>
@@ -911,6 +1015,7 @@ const CARS = [
  {id:"porsche",name:"911 Turbo S",    baseHp:650, capHp:2000, kg:1640, grip:1.62, price:110000, tune:.78, desc:"四驅彈射之王"},
  {id:"gtr",    name:"GT-R R35 Alpha", baseHp:565, capHp:3000, kg:1580, grip:1.58, price:80000,  tune:1.12,desc:"VR38 鍛造全餐，3000 匹路線"},
 ];
+
 
 /* 性能零件：逐件分級購買。tiers 每級 = {name 名稱, price 價格, hp 馬力貢獻, nm 扭力, kg 重量變化, grip 抓地, holds 離合器上限} */
 function T(name,price,hp,nm,kg,grip,extra){ return Object.assign({name,price,hp:hp||0,nm:nm||0,kg:kg||0,grip:grip||0},extra||{}); }
@@ -1536,68 +1641,87 @@ let bgStars=Array.from({length:130},()=>({x:Math.random()*960,y:Math.random()*21
 let particles=[], flames=[];
 function drawScene(now, race){
   const W=960,H=540;
-  /* 天空與遠景 */
-  let sky=ctx.createLinearGradient(0,0,0,360);
-  sky.addColorStop(0,"#060a16"); sky.addColorStop(.55,"#10203d"); sky.addColorStop(.82,"#3a2b4d"); sky.addColorStop(1,"#6b3b3a");
-  ctx.fillStyle=sky; ctx.fillRect(0,0,W,380);
-  ctx.fillStyle="#fff";
-  for(const s of bgStars){ ctx.globalAlpha=.35+.65*Math.abs(Math.sin(now/900+s.x)); ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,7); ctx.fill(); }
-  ctx.globalAlpha=1;
-  /* 月亮 */
-  let mg=ctx.createRadialGradient(828,74,6,828,74,70); mg.addColorStop(0,"#fffbeccc"); mg.addColorStop(.25,"#ffe9a855"); mg.addColorStop(1,"transparent");
-  ctx.fillStyle=mg; ctx.fillRect(740,0,190,170);
-  ctx.fillStyle="#f6ecd2"; ctx.beginPath(); ctx.arc(828,74,24,0,7); ctx.fill();
-  /* 遠山與城市燈火（視差慢速移動） */
-  const par=race? (race.x*2.2)%480 : 0;
-  ctx.fillStyle="#0c1526";
-  ctx.beginPath(); ctx.moveTo(0,330);
-  for(let i=0;i<=12;i++) ctx.lineTo(i*84-((par*.3)%84), 300-((i*53)%64));
-  ctx.lineTo(W,380); ctx.lineTo(0,380); ctx.fill();
-  for(let i=0;i<46;i++){ const bx=((i*97-par)%1020+1020)%1020-30, bh=44+(i*37)%96;
-    ctx.fillStyle="#0a1220"; ctx.fillRect(bx,352-bh,34,bh);
-    ctx.fillStyle=i%3?"#ffd75e99":"#9fd8ff99";
-    for(let wI=0;wI<7;wI++) if((i+wI)%3) ctx.fillRect(bx+5+(wI%3)*10, 360-bh+8+Math.floor(wI/3)*16,4,6);
+  const x=race?race.x:0, oppX=race?race.oppX:0;
+  /* ===== 上方看台（細像素觀眾） ===== */
+  ctx.fillStyle="#14161c"; ctx.fillRect(0,0,W,46);
+  for(let r=0;r<4;r++) for(let i=0;i<120;i++){
+    const px=(i*8+((r*37+i*13)%5))%W, py=4+r*11+((i*7+r)%3);
+    ctx.fillStyle=["#c8b8a8","#8fa8c8","#b85a5a","#d8d8e0","#5a7a9a","#c8a86a"][(i+r*3)%6];
+    ctx.globalAlpha=.75; ctx.fillRect(px,py,4,5);
+    ctx.fillStyle="#2a2e38"; ctx.fillRect(px,py+5,4,4);
   }
-  /* 看台 */
-  const par2=race? (race.x*6)%640:0;
-  for(let k=-1;k<3;k++){ const sx=k*640-(par2%640);
-    ctx.fillStyle="#131d2f"; ctx.fillRect(sx,238,560,112);
-    ctx.fillStyle="#1c2a44"; ctx.beginPath(); ctx.moveTo(sx-14,242); ctx.lineTo(sx+280,206); ctx.lineTo(sx+574,242); ctx.fill();
-    for(let r=0;r<5;r++) for(let c=0;c<44;c++){ ctx.fillStyle=["#c8d4e8","#8fa8c8","#e8c8a8","#a8c8e8"][(r+c)%4]; ctx.globalAlpha=.55;
-      ctx.fillRect(sx+14+c*12.4, 256+r*17+((c*7+r)%3),5,8); }
-    ctx.globalAlpha=1;
-    ctx.fillStyle="#ffb300"; ctx.font="900 19px sans-serif"; ctx.fillText("直線加速賽道",sx+150,232);
+  ctx.globalAlpha=1; ctx.fillStyle="#050607"; ctx.fillRect(0,44,W,4);
+  /* ===== 距離刻度 60' 330' 1/8 1000' 1/4 ===== */
+  ctx.fillStyle="#0b0c0f"; ctx.fillRect(0,48,W,68);
+  const scaleX0=92, scaleX1=792, marks=[[18.288,"60'"],[100.584,"330'"],[201.168,"1/8"],[304.8,"1000'"],[402.336,"1/4"]];
+  const prog=d=>scaleX0+(scaleX1-scaleX0)*Math.sqrt(Math.max(0,Math.min(1,d/402.336)));
+  ctx.strokeStyle="#5a6068"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(scaleX0-14,62); ctx.lineTo(scaleX1+26,62); ctx.stroke();
+  ctx.textAlign="center"; ctx.font="900 19px 'Courier New',monospace";
+  for(const [d,label] of marks){ const mx=prog(d);
+    ctx.strokeStyle=d===402.336?"#ff4655":"#c8ccd4"; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(mx,50); ctx.lineTo(mx,66); ctx.stroke();
+    ctx.fillStyle=d===402.336?"#ff8a96":"#e8ecf2"; ctx.fillText(label,mx,84);
   }
-  /* 燈柱與光暈 */
-  const par3=race? (race.x*14)%420:0;
-  for(let k=-1;k<4;k++){ const lx=k*420-(par3%420)+120;
-    ctx.fillStyle="#2a3648"; ctx.fillRect(lx,120,7,238);
-    let lg=ctx.createRadialGradient(lx+4,112,4,lx+4,112,150); lg.addColorStop(0,"#fff6d8dd"); lg.addColorStop(.18,"#ffe9a866"); lg.addColorStop(1,"transparent");
-    ctx.fillStyle=lg; ctx.fillRect(lx-150,0,310,280);
-    ctx.fillStyle="#fff8e0"; for(let b=0;b<4;b++){ ctx.beginPath(); ctx.arc(lx-16+b*13,110,5,0,7); ctx.fill(); }
+  /* ET / RT */
+  ctx.textAlign="left"; ctx.fillStyle="#050607"; ctx.fillRect(64,88,252,28);
+  ctx.strokeStyle="#3a3f48"; ctx.lineWidth=2; ctx.strokeRect(64,88,252,28);
+  ctx.font="900 19px 'Courier New',monospace"; ctx.fillStyle="#9aa4b4";
+  ctx.fillText("ET",74,108);
+  ctx.fillStyle="#ffb300";
+  ctx.fillText(race&&race.phase!=="idle"?race.t.toFixed(3):"0.000",112,108);
+  ctx.fillStyle="#9aa4b4"; ctx.fillText("RT",196,108);
+  ctx.fillStyle="#e8ecf2";
+  ctx.fillText(race&&race.react>0?race.react.toFixed(3):"--.---",234,108);
+  /* 進度條 + 兩車位置點 */
+  const barX0=338,barX1=792;
+  let bg=ctx.createLinearGradient(barX0,0,barX1,0);
+  bg.addColorStop(0,"#3a3f48"); bg.addColorStop(.45,"#d92b20");
+  bg.addColorStop(.7,"#37e08b"); bg.addColorStop(1,"#ffb300");
+  ctx.fillStyle=bg; ctx.fillRect(barX0,100,barX1-barX0,6);
+  const dot=(d,color,dy)=>{ ctx.fillStyle=color; ctx.beginPath();
+    ctx.arc(barX0+(barX1-barX0)*Math.sqrt(Math.max(0,Math.min(1,d/402.336))),103+dy,5,0,7); ctx.fill();
+    ctx.strokeStyle="#000"; ctx.lineWidth=2; ctx.stroke(); };
+  if(!race||race.mode!=="practice") dot(oppX,"#37e08b",-9);
+  dot(x,"#ffd75e",9);
+  /* ===== 護牆 ===== */
+  ctx.fillStyle="#1c1e24"; ctx.fillRect(0,108,W,44);
+  ctx.fillStyle="#262a32"; ctx.fillRect(0,108,W,6);
+  const wallOff=(x*7.2)%160;
+  ctx.strokeStyle="#101216"; ctx.lineWidth=3;
+  for(let wx=-160;wx<W+160;wx+=160){ ctx.beginPath();
+    ctx.moveTo(wx-wallOff,114); ctx.lineTo(wx-wallOff,152); ctx.stroke(); }
+  ctx.fillStyle="#e8ecf2"; ctx.fillRect(0,150,W,3);
+  /* ===== 兩車道柏油 ===== */
+  let asph=ctx.createLinearGradient(0,152,0,338);
+  asph.addColorStop(0,"#2e323a"); asph.addColorStop(.5,"#22252c"); asph.addColorStop(1,"#14161b");
+  ctx.fillStyle=asph; ctx.fillRect(0,152,W,186);
+  const streak=(x*26)%190;
+  for(let i=0;i<70;i++){ const nx=((i*137-streak)%1010+1010)%1010-25;
+    ctx.fillStyle=i%6?"rgba(255,255,255,.05)":"rgba(255,215,94,.07)";
+    ctx.fillRect(nx,160+(i*29)%168,26+(i%4)*18,3); }
+  /* 車道線：上緣、中線、下緣 */
+  ctx.fillStyle="#eef3fa"; ctx.fillRect(0,238,W,4); ctx.fillRect(0,334,W,4);
+  ctx.globalAlpha=.5; ctx.fillRect(0,196,W,2); ctx.fillRect(0,288,W,2); ctx.globalAlpha=1;
+  /* 起跑線（棋盤柱）隨距離往左移走 */
+  const startX=612-x*7.2;
+  if(startX>-40&&startX<W+40){
+    for(let r=0;r<12;r++) for(let c=0;c<2;c++){
+      ctx.fillStyle=(r+c)%2?"#0b0c0f":"#eef3fa";
+      ctx.fillRect(startX+c*11,152+r*15.5,11,15.5); }
+    ctx.fillStyle="#ffd75e"; ctx.fillRect(startX-3,146,28,8); ctx.fillRect(startX-3,334,28,8);
   }
-  /* 護欄 */
-  ctx.fillStyle="#39465c"; ctx.fillRect(0,350,W,10);
-  ctx.fillStyle="#dfe8f5"; ctx.fillRect(0,350,W,3);
-  const par4=race? (race.x*22)%90:0;
-  ctx.fillStyle="#222e42"; for(let x=-90;x<W+90;x+=90) ctx.fillRect(x-par4,360,10,26);
-  /* 柏油賽道 */
-  let asph=ctx.createLinearGradient(0,380,0,540);
-  asph.addColorStop(0,"#232833"); asph.addColorStop(.35,"#171c26"); asph.addColorStop(1,"#0b0f16");
-  ctx.fillStyle=asph; ctx.fillRect(0,380,W,160);
-  /* 柏油噪點與濕反光 */
-  for(let i=0;i<260;i++){ const nx=(i*173-(race?race.x*30:0))%960; ctx.fillStyle=i%5?"#ffffff10":"#ffd75e14";
-    ctx.fillRect((nx+960)%960, 388+(i*29)%146, 14+(i%4)*10, 2); }
-  let sheen=ctx.createLinearGradient(0,380,0,470); sheen.addColorStop(0,"#ffe9a82e"); sheen.addColorStop(1,"transparent");
-  ctx.fillStyle=sheen; ctx.fillRect(0,380,W,92);
-  /* 車道線（高速流動 = 速度感） */
-  const par5=race? (race.x*46)%160:0;
-  ctx.fillStyle="#f5f8ff"; for(let x=-160;x<W+160;x+=160) ctx.fillRect(x-par5,452,86,7);
-  ctx.fillStyle="#ffb300"; ctx.fillRect(0,388,W,4); ctx.fillRect(0,526,W,5);
-  /* 距離牌 */
-  if(race){ for(const d of [0,100,200,300,402]){ const dx=250+(d-race.x)*7.2;
-    if(dx>-60&&dx<W+60){ ctx.fillStyle="#0d1524"; ctx.fillRect(dx,318,54,32); ctx.strokeStyle="#ffb300"; ctx.strokeRect(dx,318,54,32);
-      ctx.fillStyle="#fff"; ctx.font="900 17px sans-serif"; ctx.textAlign="center"; ctx.fillText(d+" 公尺",dx+27,340); ctx.textAlign="left"; } } }
+  /* 終點線 */
+  const finX=612+(402.336-x)*7.2;
+  if(finX>-40&&finX<W+40&&x>60){
+    for(let r=0;r<12;r++) for(let c=0;c<2;c++){
+      ctx.fillStyle=(r+c)%2?"#0b0c0f":"#eef3fa";
+      ctx.fillRect(finX+c*11,152+r*15.5,11,15.5); }
+  }
+  /* ===== 底部黑色儀表區 ===== */
+  ctx.fillStyle="#050607"; ctx.fillRect(0,338,W,202);
+  ctx.fillStyle="#1c1e24"; ctx.fillRect(0,338,W,3);
+  ctx.fillStyle="rgba(255,42,60,.55)"; ctx.fillRect(0,341,W,2);
 }
 
 const WHEEL_COLORS=["#c9973f","#17181c","#d7dde8","#f2f4f8","#e8b73a","#7CFC00"];
@@ -1710,10 +1834,16 @@ function drawWheel(cx,cy,r,look,spin,g){
     g.beginPath(); g.arc(cx+Math.cos(a)*rimR*.215,cy+Math.sin(a)*rimR*.215,Math.max(1.2,r*.032),0,7); g.fill(); }
   g.restore();
 }
+/* 每台車圖實際輪心（後輪x,前輪x,輪心y,半徑）— 外觀輪框疊圖逐車對齊，不疊影 */
+const CAR_WHEELS={civic:[.175,.805,.785,.215],rx7:[.190,.755,.760,.210],
+ evo:[.195,.820,.790,.215],supra:[.180,.795,.780,.215],mustang:[.210,.830,.790,.215],
+ r34:[.190,.820,.780,.215],demon:[.215,.840,.770,.215],huracan:[.165,.790,.740,.235],
+ porsche:[.200,.815,.780,.215],gtr:[.205,.835,.780,.215]};
 function drawLook(x,y,w,hgt,look,spin,g,opts){ const ctx=g||window.__mainCtx;
-  const rearX=x+w*.175, frontX=x+w*.805, wheelY=y+hgt*.785;
+  const cw=CAR_WHEELS[opts&&opts.carId]||CAR_WHEELS.civic;
+  const rearX=x+w*cw[0], frontX=x+w*cw[1], wheelY=y+hgt*cw[2];
   const sizeF=[.92,1,1.07,1.14][look.wheelSize||1];
-  const r=hgt*.215*sizeF;
+  const r=hgt*cw[3]*sizeF;
   ctx.save();
   /* 拉花 */
   if(look.livery===1){ ctx.globalAlpha=.85; ctx.fillStyle="#ffb300";
@@ -1762,7 +1892,7 @@ function drawLook(x,y,w,hgt,look,spin,g,opts){ const ctx=g||window.__mainCtx;
   ctx.fillStyle="#cfd6e2";
   const pipe=(px,py)=>{ ctx.beginPath(); ctx.ellipse(px,py,w*.016,hgt*.045,0,0,7); ctx.fill();
     ctx.fillStyle="#14181f"; ctx.beginPath(); ctx.ellipse(px,py,w*.010,hgt*.028,0,0,7); ctx.fill(); ctx.fillStyle="#cfd6e2"; };
-  if(look.exhaust===0&&!(opts&&opts.overlay)) pipe(x+w*.012,y+hgt*.90);
+  /* 原廠排氣已畫在車圖上，不再疊小圈 */
   if(look.exhaust===1){ pipe(x+w*.012,y+hgt*.90); pipe(x+w*.045,y+hgt*.90); }
   if(look.exhaust===2){ ctx.fillRect(x+w*.30,y+hgt*.93,w*.20,hgt*.035); pipe(x+w*.505,y+hgt*.947); }
   /* 拖車傘 */
@@ -1783,24 +1913,21 @@ function drawLook(x,y,w,hgt,look,spin,g,opts){ const ctx=g||window.__mainCtx;
   }
   ctx.restore();
 }
-function drawCar(img,x,y,w,flip,hue,alpha,look,spin){
+function drawCar(img,x,y,w,flip,hue,alpha,look,spin,carId){
   ctx.imageSmoothingEnabled=false; /* 像素車：最近鄰縮放，顆粒不糊 */
   const hgt=w*(img.naturalHeight/img.naturalWidth||0.31);
   const heightOff=look?([0,7,13,4][look.height||0]*(w/430)):0;
   y+=heightOff;
   ctx.save(); ctx.globalAlpha=alpha??1;
-  ctx.save(); ctx.translate(x,y+hgt*1.86); ctx.scale(flip?-1:1,-0.55);
-  ctx.globalAlpha=.20; if(hue) ctx.filter=`hue-rotate(${hue}deg) saturate(1.15)`;
-  ctx.drawImage(img,0,-hgt,w,hgt); ctx.restore();
   let sh=ctx.createRadialGradient(x+w/2,y+hgt+8,10,x+w/2,y+hgt+8,w*.52);
   sh.addColorStop(0,"#000c"); sh.addColorStop(1,"transparent"); ctx.fillStyle=sh;
-  ctx.beginPath(); ctx.ellipse(x+w/2,y+hgt+9,w*.52,17,0,0,7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x+w/2,y+hgt+2,w*.50,10,0,0,7); ctx.fill();
   const hueDeg=look?HUE_DEG[look.hue||0]:(hue||0);
   if(hueDeg) ctx.filter=`hue-rotate(${hueDeg}deg) saturate(1.18)`;
   if(flip){ ctx.save(); ctx.translate(x+w,y); ctx.scale(-1,1); ctx.drawImage(img,0,0,w,hgt); ctx.restore(); }
   else ctx.drawImage(img,x,y,w,hgt);
   ctx.filter="none";
-  if(look) drawLook(x,y,w,hgt,look,spin||0);
+  if(look) drawLook(x,y,w,hgt,look,spin||0,null,{carId});
   ctx.restore();
   return hgt;
 }
@@ -1862,6 +1989,16 @@ function buildGaugeTicks(){
         fill:v>=10?"#ff8296":"#c7d3e6"},v); }
   }
   $("tachArc").setAttribute("d",arcPath(110,110,93,0,1));
+  /* 速度錶刻度：0–320 公里/時，每 20 一格 */
+  const st2=$("speedTicks");
+  for(let v=0;v<=320;v+=20){
+    const major=v%40===0, frac=v/320, ang=gaugeAngle(frac);
+    const [x0,y0]=polar(110,110,major?76:81,ang), [x1,y1]=polar(110,110,88,ang);
+    mk(st2,"line",{x1:x0,y1:y0,x2:x1,y2:y1,stroke:v>=240?"#ff8296":"#dbe6f5",
+      "stroke-width":major?3.4:1.6,"stroke-linecap":"round",opacity:major?1:.55});
+    if(major){ const [tx,ty]=polar(110,110,62,ang);
+      mk(st2,"text",{x:tx,y:ty+5,"text-anchor":"middle","font-size":14,class:"ticknum"},v); }
+  }
   /* 渦輪錶刻度：-1 到 4.5 巴，每 0.5 一格 */
   const bt=$("boostTicks"), bFrac=v=>(v+1)/5.5;
   for(let v=-1;v<=4.51;v+=0.5){
@@ -1898,6 +2035,8 @@ function updateGauges(dt){
   $("tachNeedle").setAttribute("transform",`rotate(${gaugeAngle(R.rpm/12000).toFixed(1)} 110 110)`);
   $("boostNeedle").setAttribute("transform",`rotate(${gaugeAngle((GAUGE.boost+1)/5.5).toFixed(1)} 100 100)`);
   $("speed").textContent=Math.round(R.v);
+  $("speedNeedle").setAttribute("transform",`rotate(${gaugeAngle(R.v/320).toFixed(1)} 110 110)`);
+  $("speedTxt2").textContent=Math.round(R.v);
   $("gear").textContent=R.phase==="run"||R.phase==="done"?(R.gear+1):"N";
   $("rpmTxt").textContent=Math.round(R.rpm).toLocaleString()+" 轉/分";
   const bt=$("boostTxt");
@@ -1962,15 +2101,21 @@ function launch(){
   R.t=0; R.throttleGrace=0.7;
   R.launchGrip=R.burnout>=0.8?1.13:1; /* 燒胎暖胎後起步抓地更好 */
   setMsg(R.react<0.12?"完美起步！":(R.burnout>=0.8?"燒胎彈射！":"衝！"),"#37e08b");
-  spawnSmoke(300,478,26,true); spawnFlame(262,462,.8); bang(.8);
+  spawnSmoke(313,326,26,true); spawnFlame(246,318,.8); bang(.8);
   setTimeout(()=>{ if(R.phase==="run") setMsg(""); },900);
 }
 function doShift(){
   if(R.phase!=="run"||R.gear>=4) return;
   const quality=R.rpm>8200&&R.rpm<9500?"完美換檔！":(R.rpm>=9500?"太晚了":"太早了");
   R.gear++; R.shiftCut=stats().shiftTime*(S.tune.alsShift?0.55:1);
-  spawnFlame(262,462,1); bang(1); setMsg(quality,quality==="完美換檔！"?"#37e08b":"#ffd75e");
+  spawnFlame(246,318,1); bang(1); setMsg(quality,quality==="完美換檔！"?"#37e08b":"#ffd75e");
   setTimeout(()=>{ if(R.phase==="run") setMsg(""); },650);
+}
+function doShiftDown(){
+  if(R.phase!=="run"||R.gear<=0) return;
+  R.gear--; R.shiftCut=Math.max(R.shiftCut,0.12);
+  spawnFlame(246,318,.7); bang(.7); setMsg("降檔 "+(R.gear+1)+" 檔","#ffd75e");
+  setTimeout(()=>{ if(R.phase==="run") setMsg(""); },500);
 }
 function finish(){
   R.phase="done";
@@ -2028,7 +2173,7 @@ function loop(ts){
   /* --- 邏輯 --- */
   if(R.phase==="tree"){
     if(R.gas&&R.brake){ R.burnout+=dt;
-      if(Math.random()<.7) spawnSmoke(292,482,2,true);
+      if(Math.random()<.7) spawnSmoke(313,326,2,true);
       if(R.burnout>0.25&&R.lights<3) setMsg("燒胎暖胎中…","#ffb300"); }
     if(R.gas){ R.rpm=Math.min(9800,R.rpm+dt*5200);
       if(R.rpm>S.tune.launch+900) R.rpm=S.tune.launch+Math.sin(ts/28)*260; }
@@ -2042,7 +2187,7 @@ function loop(ts){
       }
     }
   } else if(R.phase==="green"){
-    if(R.gas&&R.brake){ R.burnout+=dt; if(Math.random()<.7) spawnSmoke(292,482,2,true); }
+    if(R.gas&&R.brake){ R.burnout+=dt; if(Math.random()<.7) spawnSmoke(313,326,2,true); }
     R.rpm=S.tune.launch+Math.sin(ts/28)*260;
     if(performance.now()-R.greenAt>3500){ R.phase="idle"; setMsg("太慢了，重新按住油門","#ffd75e"); }
   } else if(R.phase==="run"){
@@ -2051,7 +2196,7 @@ function loop(ts){
     const throttle=R.gas||R.throttleGrace>0;
     if(R.brake){ /* 煞車踏板：強力減速 */
       R.v=Math.max(0,R.v-34*dt); R.slip=0;
-      if(R.v>40&&Math.random()<.5) spawnSmoke(292,482,1,false);
+      if(R.v>40&&Math.random()<.5) spawnSmoke(313,326,1,false);
     }else if(R.shiftCut>0){ R.shiftCut-=dt; }
     else{
       const sim=simulate({gear:R.gear,speedKmh:R.v});
@@ -2059,8 +2204,8 @@ function loop(ts){
       if(!throttle) a*=0.30; /* 放開油門滑行（噴火在放開瞬間） */
       if(R.t<1.2) a*=R.launchGrip;
       R.v=Math.max(0,R.v+a*dt);
-      if(throttle&&R.slip>4&&R.v<130) spawnSmoke(300,482,2,R.slip>16);
-      if(throttle&&dynoTune().rich&&Math.random()<.6) spawnSmoke(256,458,2,false);
+      if(throttle&&R.slip>4&&R.v<130) spawnSmoke(313,326,2,R.slip>16);
+      if(throttle&&dynoTune().rich&&Math.random()<.6) spawnSmoke(248,318,2,false);
     }
     const prevX=R.x;
     R.x+=R.v/3.6*dt; R.wheel+=R.v*dt;
@@ -2068,7 +2213,7 @@ function loop(ts){
     let rpm=2600+(R.v/maxK)*7400+(R.slip>6&&throttle?700:0);
     if(!throttle||R.brake) rpm*=0.74;
     R.rpm=Math.min(S.tune.rev+300,rpm);
-    if(throttle&&R.rpm>S.tune.rev-150&&Math.random()<.3) spawnFlame(262,462,.55);
+    if(throttle&&R.rpm>S.tune.rev-150&&Math.random()<.3) spawnFlame(246,318,.55);
     for(const [d,n] of SPLITS)
       if(!R.splits[n]&&R.x>=d)
         R.splits[n]=R.t-((R.x-d)/Math.max(1,R.v/3.6)); /* 內插分段時間 */
@@ -2098,39 +2243,39 @@ function loop(ts){
   }
   drawScene(ts,R.phase==="idle"?null:R);
   /* 聖誕樹 */
-  if(R.phase==="tree"||R.phase==="green"||R.phase==="foul"){
-    ctx.fillStyle="#0a0f18ee"; ctx.beginPath(); ctx.roundRect(448,54,64,196,14); ctx.fill();
+  if(R.phase==="idle"||R.phase==="tree"||R.phase==="green"||R.phase==="foul"){
+    ctx.fillStyle="#0a0f18ee"; const treeX=640-R.x*7.2; if(treeX>-80&&treeX<980){ ctx.beginPath(); ctx.roundRect(treeX,148,58,186,10); ctx.fill();
     ctx.strokeStyle="#3a4a66"; ctx.stroke();
     for(let i=0;i<3;i++){ ctx.fillStyle=(R.lights>i)?"#ffb300":"#2a2416";
-      ctx.beginPath(); ctx.arc(480,92+i*46,16,0,7); ctx.fill();
-      if(R.lights>i){ let g=ctx.createRadialGradient(480,92+i*46,4,480,92+i*46,44);
+      ctx.beginPath(); ctx.arc(treeX+29,186+i*42,14,0,7); ctx.fill();
+      if(R.lights>i){ let g=ctx.createRadialGradient(treeX+29,186+i*42,4,treeX+29,186+i*42,40);
         g.addColorStop(0,"#ffb30088"); g.addColorStop(1,"transparent"); ctx.fillStyle=g;
-        ctx.beginPath(); ctx.arc(480,92+i*46,44,0,7); ctx.fill(); } }
+        ctx.beginPath(); ctx.arc(treeX+29,186+i*42,40,0,7); ctx.fill(); } }
     ctx.fillStyle=R.phase==="green"?"#37e08b":(R.phase==="foul"?"#ff3b57":"#17301f");
-    ctx.beginPath(); ctx.arc(480,230,16,0,7); ctx.fill();
-    if(R.phase==="green"){ let g=ctx.createRadialGradient(480,230,4,480,230,52);
+    ctx.beginPath(); ctx.arc(treeX+29,312,14,0,7); ctx.fill();
+    if(R.phase==="green"){ let g=ctx.createRadialGradient(treeX+29,312,4,treeX+29,312,46);
       g.addColorStop(0,"#37e08b99"); g.addColorStop(1,"transparent"); ctx.fillStyle=g;
-      ctx.beginPath(); ctx.arc(480,230,52,0,7); ctx.fill(); }
+      ctx.beginPath(); ctx.arc(treeX+29,312,46,0,7); ctx.fill(); } }
   }
   /* 對手車（上車道，大小適中、清楚可見；練習模式無對手） */
   const opp=OPPONENTS[R.phase==="idle"?currentOppIdx():R.oppIdx];
   if((R.phase==="idle"?S.mode:R.mode)!=="practice"){
     const oppX=(R.phase==="idle")?0:R.oppX;
-    const oppScreenX=262+((oppX-R.x)*7.2);
+    const oppScreenX=310+((oppX-R.x)*7.2);
     const oppImg=carImgs[opp.car];
     if(oppImg&&oppImg.naturalWidth&&oppScreenX>-420&&oppScreenX<1100)
-      drawCar(oppImg,oppScreenX,336,312,false,0,.97,
-        {wheel:2,wheelColor:1,wheelSize:1,wide:1,lip:1,skirt:1,spoiler:2,hood:0,bumper:1,inter:1,exhaust:1,height:1,hue:0,livery:0,para:0,tyre:2,caliper:0},
-        oppX*1.4);
+      drawCar(oppImg,oppScreenX,134,300,false,0,.97,
+        {wheel:2,wheelColor:1,wheelSize:1,wide:1,lip:1,skirt:1,spoiler:0,hood:0,bumper:1,inter:1,exhaust:0,height:1,hue:0,livery:0,para:0,tyre:2,caliper:0},
+        oppX*1.4,opp.car);
   }
   /* 玩家車（下車道） */
   const myImg=carImgs[S.car];
   if(myImg&&myImg.naturalWidth){
     if(R.v>90){ ctx.save(); ctx.globalAlpha=.15; ctx.filter="blur(3px)";
-      ctx.drawImage(myImg,232-R.v*.15,398,404,404*(myImg.naturalHeight/myImg.naturalWidth)); ctx.restore(); }
+      ctx.drawImage(myImg,230-R.v*.15,214,360,360*(myImg.naturalHeight/myImg.naturalWidth)); ctx.restore(); }
     const shake=R.phase==="run"&&R.slip>8?(Math.random()-.5)*3:0;
     const lift=R.phase==="run"&&R.t<0.7?-3:0;
-    drawCar(myImg,252,398+shake+lift,404,false,0,1,S.look,R.wheel*.09);
+    drawCar(myImg,250,214+shake+lift,360,false,0,1,S.look,R.wheel*.09,S.car);
   }
   drawParticles(dt);
   updateGauges(dt);
@@ -2174,7 +2319,7 @@ function drawSceneOverlay(){
     c.width=Math.round(w*dpr); c.height=Math.round(h*dpr); }
   const g=c.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
   if(document.body.dataset.screen==="menu") return; /* 主選單展示照片原車 */
-  drawLook(0,0,w,h,S.look,0.6,g,{overlay:true});
+  drawLook(0,0,w,h,S.look,0.6,g,{overlay:true,carId:S.car});
 }
 addEventListener("resize",()=>drawSceneOverlay());
 function refreshAll(){ refreshUI(); renderMaps(); showSuggest(); drawDyno(1); syncTuneSliders(); }
@@ -2415,16 +2560,22 @@ function refreshGarageOnly(){ const st=stats();
 }
 /* 油門 / 煞車踏板 / 換檔（滑鼠＋觸控＋鍵盤） */
 const gas=$("gasBtn"), brake=$("brakeBtn");
+const gasPointers=new Set(), brakePointers=new Set(); /* 多指：各指獨立，放開一指不誤放另一指 */
+const pidOf=e=>e.pointerId!=null?"p"+e.pointerId:"k"+(e.code||"x");
+document.querySelector(".controls").addEventListener("contextmenu",e=>e.preventDefault());
 function pedalAudio(){ initAudio(); if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume(); }
 function gasDown(e){ e.preventDefault(); pedalAudio();
   try{ if(e.pointerId!=null) gas.setPointerCapture(e.pointerId); }catch(err){}
+  gasPointers.add(pidOf(e));
   if(R.gas) return; R.gas=true; gas.classList.add("down");
   if(R.phase==="idle"||R.phase==="done"||R.phase==="foul") startCountdown();
 }
-function gasUp(e){ e.preventDefault(); const was=R.gas; R.gas=false; gas.classList.remove("down");
+function gasUp(e){ e.preventDefault(); gasPointers.delete(pidOf(e));
+  if(gasPointers.size>0) return; /* 還有手指踩著油門 */
+  const was=R.gas; R.gas=false; gas.classList.remove("down");
   if(!was) return;
   if(R.phase==="tree"||R.phase==="green") launch();
-  else if(R.phase==="run"){ spawnFlame(262,462,.9); bang(.9); } /* 放油門噴火 */
+  else if(R.phase==="run"){ spawnFlame(246,318,.9); bang(.9); } /* 放油門噴火 */
 }
 gas.addEventListener("pointerdown",gasDown);
 gas.addEventListener("pointerup",gasUp);
@@ -2435,9 +2586,12 @@ gas.addEventListener("pointerleave",e=>{
 });
 function brakeDown(e){ e.preventDefault(); pedalAudio();
   try{ if(e.pointerId!=null) brake.setPointerCapture(e.pointerId); }catch(err){}
+  brakePointers.add(pidOf(e));
   R.brake=true; brake.classList.add("down");
 }
-function brakeUp(e){ e.preventDefault(); const was=R.brake; R.brake=false; brake.classList.remove("down");
+function brakeUp(e){ e.preventDefault(); brakePointers.delete(pidOf(e));
+  if(brakePointers.size>0) return;
+  const was=R.brake; R.brake=false; brake.classList.remove("down");
   if(!was) return;
   /* 燒胎後放開煞車（油門還踩著）= 彈射起步；綠燈前放開 = 紅燈犯規 */
   if(R.gas&&R.burnout>0.25&&(R.phase==="tree"||R.phase==="green")) launch();
@@ -2450,7 +2604,8 @@ brake.addEventListener("pointerleave",e=>{
 });
 $("raceExit").addEventListener("click",()=>{
   if(R.phase==="tree"||R.phase==="green"||R.phase==="run"){
-    R.phase="idle"; R.gas=false; R.brake=false; R.v=0; R.x=0; R.oppX=0; setMsg("");
+    R.phase="idle"; R.gas=false; R.brake=false; gasPointers.clear(); brakePointers.clear();
+    R.v=0; R.x=0; R.oppX=0; setMsg("");
     gas.classList.remove("down"); brake.classList.remove("down");
   }
   $("resultCard").hidden=true;
@@ -2466,13 +2621,16 @@ $("resultExitBtn").addEventListener("click",()=>{
 });
 $("shiftBtn").addEventListener("pointerdown",e=>{ e.preventDefault(); initAudio();
   $("shiftBtn").classList.add("down"); setTimeout(()=>$("shiftBtn").classList.remove("down"),140); doShift(); });
+$("gearDownBtn").addEventListener("pointerdown",e=>{ e.preventDefault(); initAudio();
+  $("gearDownBtn").classList.add("down"); setTimeout(()=>$("gearDownBtn").classList.remove("down"),140); doShiftDown(); });
 addEventListener("keydown",e=>{ if(e.repeat)return;
   if(e.code==="Space")gasDown(e);
-  if(e.code==="ArrowDown"||e.code==="KeyS")brakeDown(e);
-  if(e.code==="ArrowUp"||e.code==="KeyW")doShift(); });
+  if(e.code==="KeyS")brakeDown(e);
+  if(e.code==="ArrowUp"||e.code==="KeyW"||e.code==="KeyE")doShift();
+  if(e.code==="ArrowDown"||e.code==="KeyQ")doShiftDown(); });
 addEventListener("keyup",e=>{
   if(e.code==="Space")gasUp(e);
-  if(e.code==="ArrowDown"||e.code==="KeyS")brakeUp(e); });
+  if(e.code==="KeyS")brakeUp(e); });
 
 
 /* ---------------- DYNO 馬力機 + 油圖編輯器 + 建議調校 ---------------- */
