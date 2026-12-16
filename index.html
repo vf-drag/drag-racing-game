@@ -1873,7 +1873,7 @@ body[data-screen="app"][data-tab="tune"] .sc-platform{
 </section>
 
 <section class="panel" id="tab-tune">
-  <h2>調校</h2><div class="page-sub">行車電腦 · 齒比 · 增壓 · 胎壓</div><p>齒比越短加速越兇但極速越低；各檔增壓可壓低低檔增壓減少打滑；胎壓太高抓不住、太低拖慢尾速。</p>
+  <h2>調校</h2><div class="page-sub">行車電腦 · 齒比 · 增壓 · 胎壓</div><p>齒比短加速快、極速低；低檔壓增壓防打滑；胎壓適中抓地最好。</p>
   <div id="ecuRow"></div>
   <div id="tuneRows"></div>
   <div id="toggleRows"></div>
@@ -1897,10 +1897,10 @@ body[data-screen="app"][data-tab="tune"] .sc-platform{
       <button class="buy dyno-toggle" id="dynoDrawerToggle" type="button" aria-expanded="false" aria-controls="dynoDrawer">油圖編輯 ▲</button>
     </div>
     <div class="dyno-drawer-body"><div class="dyno-drawer-inner">
-      <p class="dyno-desc">即時馬力／扭力／增壓曲線，灰虛線是上一趟對照線。新手先按「建議調校」一鍵套用，高手自己逐格寫燃料圖／點火圖／增壓圖。太稀會爆震、太濃掉馬力冒黑煙，調過頭引擎會受損。</p>
+      <p class="dyno-desc">灰虛線＝上一趟。新手按「建議調校」；太稀爆震、太濃掉馬力。</p>
       <div id="suggestBox"></div>
       <h2 class="section-title">油圖編輯器</h2>
-      <p>格子 = 轉速（橫）× 負載（直，越下負載越高）。直接點數字改，或用整體加減。</p>
+      <p>橫＝轉速、直＝負載。點數字直接改。</p>
       <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px" id="mapTabs"></div>
       <div id="mapGrid" style="overflow-x:auto"></div>
       <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px">
@@ -5182,7 +5182,7 @@ function refreshUI(){
     const eff=[k.hp?"+"+k.hp+" 匹":"",k.nm?"+"+k.nm+" 牛頓米":"",k.kg?(k.kg>0?"+":"")+k.kg+" 公斤":"",
       k.grip?"抓地 +"+Math.round(k.grip*100)+"%":"",k.look?"含外觀改裝":""].filter(Boolean).join(" · ");
     const btn=superseded?'<b class="good">已被更高階取代</b>'
-      :owned?(k.look?`<button class="buy" data-kitreapply="${i}">已擁有 · 套用外觀</button>`:'<b class="good">✓ 已裝上</b>')
+      :owned?(k.look?`<button class="buy" data-kitreapply="${i}">套用外觀</button>`:'<b class="good">✓ 已裝上</b>')
       :`<button class="buy" data-kitbuy="${i}">${fmt$(k.price)} 購買裝上</button>`;
     return `<div class="opp ${owned?"sel":""}"><div class="kit-ico">${partIcon(k.icon,i+1)}</div><div class="grow"><b>${k.name}</b><small>${k.desc}</small><small class="good">${eff}</small></div><div>${btn}</div></div>`;
   };
@@ -5284,7 +5284,7 @@ function refreshUI(){
     return `<div class="opp ${fitted?"sel":""}"><div class="part-ico">${partIcon(cat.id,i)}</div><div class="grow"><b>${t.name}</b>
       <small class="${fitted?"good":""}">${delta}</small></div>
       <div>
-      ${fitted?'<b class="good">✓ 已裝上</b>':owned?`<button class="buy" data-fit="${cat.id}:${i}">已擁有 · 裝上</button>`
+      ${fitted?'<b class="good">✓ 已裝上</b>':owned?`<button class="buy" data-fit="${cat.id}:${i}">裝上</button>`
         :`<button class="buy" data-buy="${cat.id}:${i}">${fmt$(price)} 購買裝上</button>`}
       </div></div>`;
   }).join("");
@@ -5337,7 +5337,7 @@ function refreshUI(){
   $("ecuRow").innerHTML=`<div class="row"><label>電腦程式</label>
     <select id="ecuSel">${ECU_MAPS.map((m,i)=>`<option value="${i}" ${S.tune.ecu===i?"selected":""}>${ecuOwned(i)?"":"🔒 "}${m.name} · ${m.bar} 巴${ecuOwned(i)?"":" · "+fmt$(m.price)}</option>`).join("")}</select>
     <output>${st.boostBar.toFixed(2)} 巴</output></div>
-    <div class="ecu-chips">${ECU_MAPS.map((m,i)=>`<button type="button" class="ecu-chip ${S.tune.ecu===i?"on":""}${ecuOwned(i)?"":" locked"}" data-ecu="${i}" aria-label="${m.name}${ecuOwned(i)?"":"，未購買，"+fmt$(m.price)}">${partIcon("ecu",i)}<span>${m.name}</span><small>${ecuOwned(i)?(S.tune.ecu===i?"使用中":"已擁有"):"🔒 "+fmt$(m.price)}</small></button>`).join("")}</div>
+    <div class="ecu-chips">${ECU_MAPS.map((m,i)=>`<button type="button" class="ecu-chip ${S.tune.ecu===i?"on":""}${ecuOwned(i)?"":" locked"}" data-ecu="${i}" aria-label="${m.name}${ecuOwned(i)?"":"，未購買，"+fmt$(m.price)}">${partIcon("ecu",i)}<span>${m.name}</span><small>${ecuOwned(i)?(S.tune.ecu===i?"使用中":""):"🔒 "+fmt$(m.price)}</small></button>`).join("")}</div>
     <p class="ecu-note">未購買的程式上鎖，點按即購買並切換（金錢無上限）。</p>`;
   const setEcu=i=>{
     if(!ecuOwned(i)){ (S.ownedEcu=S.ownedEcu||{0:true})[i]=true; sndBuy();
@@ -5709,11 +5709,11 @@ function drawDyno(progress){
   /* 圖表區：左右貼近邊緣，上留標題/圖例，下留軸標籤與抽屜操作列 */
   const narrow=W<720;
   const cx0=W*.085, cx1=W*.505; /* 馬力圖左邊，調校右邊 */
-  const cy1=H*0.52;
-  const legendY=H<500?108:148;
+  const cy1=H<500?H*0.62:H*0.52; /* 左半上移：數據占上半、馬力圖占下半 */
+  const legendY=Math.round(Math.max(84,Math.min(148,H*0.22)));
   /* 曲線玻璃面板（車旁） */
   g.save(); g.fillStyle="rgba(6,12,22,.74)";
-  g.beginPath(); g.roundRect(cx0-48,legendY-34,cx1-cx0+82,cy1-legendY+84,14); g.fill();
+  g.beginPath(); g.roundRect(cx0-48,legendY-30,cx1-cx0+82,cy1-legendY+78,14); g.fill();
   g.strokeStyle="rgba(150,195,255,.20)"; g.lineWidth=1.2; g.stroke(); g.restore();
   const maxV=Math.max(peakHp,peakNm)*1.12;
   const X=rpm=>cx0+(rpm-2500)/(S.tune.rev-2500)*(cx1-cx0);
@@ -5727,10 +5727,10 @@ function drawDyno(progress){
     ["#93a4bc",curCar().name+" · 空燃 "+st.afr.toFixed(1)+" · 爆震 "+st.knock+"% · 健康 "+S.engineHealth+"%"]];
   /* 圖例固定兩行大字：第一行峰值、第二行補充，不擠 */
   g.textAlign="left";
-  g.font="900 16px sans-serif";
+  g.font="900 15px sans-serif";
   let lx=cx0-34;
   for(const [color,text] of legend.slice(0,3)){
-    g.fillStyle=color; g.fillText(text,lx,legendY); lx+=g.measureText(text).width+18; }
+    g.fillStyle=color; g.fillText(text,lx,legendY); lx+=g.measureText(text).width+14; }
   g.font="800 13.5px sans-serif"; g.fillStyle="#a9bcd6";
   g.fillText(legend[3][1],cx0-34,legendY+24);
   g.fillText(legend[4][1],cx0-34,legendY+45);
@@ -5741,7 +5741,7 @@ function drawDyno(progress){
     g.fillStyle=dNm>0?"#37e08b":(dNm<0?"#ff8296":"#a9bcd6");
     g.fillText("扭力 "+(dNm>0?"+":"")+dNm+" Nm",cx1+22,legendY+45);
     g.textAlign="left"; }
-  const cy0=legendY+66;
+  const cy0=legendY+60;
   const Y=v=>cy1-(v/maxV)*(cy1-cy0);
   if(progress&&progress<1&&st.knock>55&&Math.random()<.5){
     g.fillStyle="#ff3b57"; g.font="1000 "+Math.round(26*s)+"px sans-serif";
@@ -8041,16 +8041,16 @@ function shelfItems(){
    const next=d.opts.findIndex((_,i)=>i>0&&!lookOwned(d.key,i));
    return shelfItem({open:"look:"+d.key,sub:grp?grp.name:"外觀",name:d.label,
     art:shopArt(d.key,next<0?cur:next),meta:"目前："+d.opts[cur]+" · "+d.opts.length+" 款",
-    badge:cur>0?"已裝":(next<0?"全擁有":""),badgeOwn:next<0&&cur===0,
-    tag:next<0?"已全擁有":fmt$(lookPrice(d.key,next))+" 起",tagFree:next<0});
+    badge:cur>0?"已裝":"",
+    tag:next<0?"":fmt$(lookPrice(d.key,next))+" 起"});
   }).join("");
  }
  if(shopCat==="kits"){
   const kits=CAR_KITS[S.car]||[];
   return kits.map((k,i)=>shelfItem({open:"kit:"+i,sub:curCar().name+" 專屬",name:k.name,
    art:shopArt(k.icon,i+1,k.name),meta:kitEffect(k).split(" · ").slice(0,2).join(" · "),
-   badge:kitSuperseded(i)?"已取代":(kitOwned(i)?"已裝上":""),
-   tag:kitOwned(i)?"已擁有":fmt$(k.price),tagFree:kitOwned(i)})).join("");
+   badge:kitOwned(i)&&!kitSuperseded(i)?"已裝上":"",
+   tag:kitOwned(i)?"":fmt$(k.price)})).join("");
  }
  if(shopCat==="cars"){
   return CARS.map(c=>{
@@ -8058,8 +8058,8 @@ function shelfItems(){
    return shelfItem({open:"car:"+c.id,wide:true,sub:"車輛",name:c.name,
     art:'<img src="'+CAR_IMGS[c.id]+'" alt="'+esc(c.name)+'">',
     meta:c.baseHp+" → "+c.capHp+" 匹 · "+c.kg+" 公斤",
-    badge:cur?"使用中":(owned?"已擁有":""),badgeOwn:owned&&!cur,
-    tag:cur?"使用中":(owned?"已擁有 · 換車":fmt$(c.price)),tagFree:owned});
+    badge:cur?"使用中":"",
+    tag:cur?"使用中":(owned?"換車":fmt$(c.price)),tagFree:owned&&!cur});
   }).join("");
  }
  const group=PART_GROUPS.find(x=>x.id===shopCat)||PART_GROUPS[0];
@@ -8147,7 +8147,7 @@ function renderShop(){
  document.getElementById("shopRail").innerHTML=
   '<div class="shop-rec"><h3>推薦下一件</h3>'
   +(rec?'<div class="rec-main"><span class="rec-art">'+rec.art+'</span><span><b>'+esc(rec.name)+'</b>'
-    +'<small>'+esc(rec.why)+' · '+(rec.price?fmt$(rec.price):"已擁有")+'</small>'
+    +'<small>'+esc(rec.why)+' · '+(rec.price?fmt$(rec.price):"免費裝上")+'</small>'
     +'<small class="rec-gain">'+esc(rec.gain)+'</small></span></div>'
     +'<button type="button" id="shopRecBtn">查看並安裝 ›</button>'
     :'<small>這台車已改到頂，去買下一台車吧。</small>')
@@ -8166,7 +8166,7 @@ function detailOptions(){
    desc:"目前裝上："+p.tiers[lv].name+"。買過的永久擁有，可自由換回。",
    opts:p.tiers.map((t,i)=>({i,name:t.name,delta:tierDelta(key,i),
     price:partOwned(key,i)?0:Math.round(t.price*CONFIG.priceMultiplier),
-    state:i===lv?"fit":(partOwned(key,i)?"own":""),stateText:i===lv?"已裝上":(partOwned(key,i)?"已擁有":""),
+    state:i===lv?"fit":(partOwned(key,i)?"own":""),stateText:i===lv?"已裝上":"",
     et:etWithPart(key,i)}))};
  }
  if(kind==="look"){
@@ -8177,7 +8177,7 @@ function detailOptions(){
    desc:"目前裝上："+d.opts[cur]+"。點已裝的款式可卸下換回原廠，即時反映在車上。",
    opts:d.opts.map((o,i)=>({i,name:o,delta:i===cur?"目前裝上":"外觀不影響成績",
     price:lookOwned(key,i)?0:lookPrice(key,i),
-    state:i===cur?"fit":(lookOwned(key,i)?"own":""),stateText:i===cur?"已裝上":(lookOwned(key,i)?"已擁有":""),
+    state:i===cur?"fit":(lookOwned(key,i)?"own":""),stateText:i===cur?"已裝上":"",
     et:curET}))};
  }
  if(kind==="kit"){
@@ -8188,7 +8188,7 @@ function detailOptions(){
    opts:group.map(([o,i])=>({i,name:o.name,delta:o.desc+" · "+kitEffect(o),
     price:kitOwned(i)?0:o.price,
     state:kitSuperseded(i)?"own":(kitOwned(i)?"fit":""),
-    stateText:kitSuperseded(i)?"已取代":(kitOwned(i)?"已裝上":""),
+    stateText:kitOwned(i)&&!kitSuperseded(i)?"已裝上":"",
     et:etWithKit(i)}))};
  }
  const c=CARS.find(x=>x.id===key), owned=CONFIG.unlockAllCars||S.owned[c.id], cur=c.id===S.car;
@@ -8196,9 +8196,9 @@ function detailOptions(){
   art:'<img src="'+CAR_IMGS[c.id]+'" alt="'+esc(c.name)+'">',
   desc:"原廠 "+c.baseHp+" 匹 → 改裝上限 "+c.capHp+" 匹 · "+c.kg+" 公斤 · 抓地 "+c.grip.toFixed(2)
    +"。每台車的零件、調校、外觀分開保存。",
-  opts:[{i:0,name:c.name,delta:cur?"目前使用中":(owned?"已擁有，點確認換車":"購買後直接換上這台車"),
+  opts:[{i:0,name:c.name,delta:cur?"目前使用中":(owned?"點確認換車":"購買後直接換上這台車"),
    price:owned?0:c.price,state:cur?"fit":(owned?"own":""),
-   stateText:cur?"使用中":(owned?"已擁有":""),et:etWithCar(c.id)}]};
+   stateText:cur?"使用中":"",et:etWithCar(c.id)}]};
 }
 function confirmLabel(d,opt){
  if(d.kind==="part") return opt.state==="fit"?"已裝上":(opt.price?"購買並安裝":"裝上這件");
@@ -8208,7 +8208,7 @@ function confirmLabel(d,opt){
   return opt.price?"購買並裝上":"裝上這款";
  }
  if(d.kind==="kit"){
-  if(kitSuperseded(opt.i)) return "已被更高階取代";
+  if(kitSuperseded(opt.i)) return "更高階已裝上";
   if(kitOwned(opt.i)){ const k=(CAR_KITS[S.car]||[])[opt.i]; return k&&k.look?"套用外觀":"已裝上"; }
   return "購買並安裝";
  }
@@ -8232,13 +8232,13 @@ function renderShopDetail(){
  if(d.kind==="car"){
   const c=CARS.find(x=>x.id===d.key), owned=CONFIG.unlockAllCars||S.owned[c.id], cur=c.id===S.car;
   const specs=[[c.baseHp+" 匹","原廠馬力"],[c.capHp+" 匹","改裝上限"],[c.kg.toLocaleString()+" 公斤","車重"],
-   [c.grip.toFixed(2),"抓地力"],[opt.et.toFixed(2)+" 秒","原廠 402 公尺預估"],[owned?"已擁有":fmt$(c.price),"價格"]];
+   [c.grip.toFixed(2),"抓地力"],[opt.et.toFixed(2)+" 秒","原廠 402 公尺預估"],[fmt$(c.price),"價格"]];
   box.innerHTML='<div class="sd-panel sd-car"><div class="sd-show">'
    +'<div class="sd-show-head"><div><h3>'+esc(c.name)+'</h3><p>'+esc(c.desc)+' · 每台車零件、調校、外觀分開保存</p></div>'
    +'<button type="button" class="sd-close" id="sdClose">關閉 ✕</button></div>'
    +'<div class="sd-stage"><span class="sd-art">'+d.art+'</span><span class="sd-plank"></span></div>'
    +'<div class="sd-specs">'+specs.map(x=>'<div><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>').join("")+'</div>'
-   +'<div class="sd-foot"><div class="sd-total"><b>'+(cur?"目前使用中":owned?"已擁有 · 直接換車":"總價 "+fmt$(c.price)+" · 餘額 $∞")+'</b>'
+   +'<div class="sd-foot"><div class="sd-total"><b>'+(cur?"目前使用中":owned?"直接換車":"總價 "+fmt$(c.price)+" · 餘額 $∞")+'</b>'
    +'<small>'+esc(gainText(curET,opt.et))+'（402 公尺預估 '+opt.et.toFixed(2)+' 秒）</small></div>'
    +'<button type="button" class="sd-confirm" id="sdConfirm"'+(confirmDisabled(d,opt)?" disabled":"")+'>'
    +esc(confirmLabel(d,opt))+'</button></div></div></div>';
@@ -10679,7 +10679,7 @@ body[data-tab="custom"] #sceneCarWrap,body[data-tab="custom"] .sc-platform{opaci
       return '<div class="cu-group"><h3>'+d.label+'</h3><div class="cu-opts">'
         +d.opts.map(function(o,i){
           var sel=(preview[key]||0)===i, fit=(normLook()[key]||0)===i, owned=fit||lookOwned(key,i);
-          var state=fit?"已裝上":(owned?"已擁有":fmt$(lookPrice(key,i)));
+          var state=fit?"已裝上":(owned?"":fmt$(lookPrice(key,i)));
           return '<button type="button" class="cu-opt'+(sel?" sel":"")+(fit?" fit":"")+'" data-cuopt="'+key+":"+i+'">'
             +lookIcon(key,i)+'<span><b>'+o+'</b><small>'+state+'</small></span></button>';
         }).join("")+'</div></div>';
@@ -10693,7 +10693,7 @@ body[data-tab="custom"] #sceneCarWrap,body[data-tab="custom"] .sc-platform{opaci
     var total=diffs.reduce(function(n,k){
       return n+(lookOwned(k,preview[k])?0:lookPrice(k,preview[k])); },0);
     document.getElementById("cuDiff").textContent=diffs.length
-      ?("預覽變更 "+diffs.length+" 項"+(total?" · 合計 "+fmt$(total):" · 已擁有免費套用"))
+      ?("預覽變更 "+diffs.length+" 項"+(total?" · 合計 "+fmt$(total):" · 免費套用"))
       :"目前與車上相同，點選項預覽";
     var ap=document.getElementById("cuApply");
     ap.disabled=!diffs.length;
@@ -10713,6 +10713,7 @@ body[data-tab="custom"] #sceneCarWrap,body[data-tab="custom"] .sc-platform{opaci
     render();
     showToast("客製化已套用並保存："+diffs.length+" 項變更");
   };
+  window.__cuRedraw=drawPreview; /* 轉向重算層呼叫：旋轉穩定後重畫預覽，車不壓扁 */
   addEventListener("resize",function(){
     if(document.body.dataset.tab==="custom") drawPreview(); });
   /* 導覽對應：調校歸馬力機、比賽不佔底部（主畫面大鈕唯一入口） */
@@ -10920,5 +10921,116 @@ body.race-mode .dashcluster{left:41%}
   .shop-item .si-art img{transform:scale(1.16)}
 }
 </style>
+
+<style>
+/* ===== 轉向防壓扁：畫布比例與 CSS 盒子不一致時等比置中，不拉伸變形 =====
+   手機旋轉動畫中 iOS 先送 resize、版面後穩定，舊畫布 backing 尺寸
+   與新盒子比例不同時，width/height:100% 會把車壓扁。object-fit:contain
+   讓過渡瞬間只等比縮放；下方重算層在穩定後重畫回滿版。 */
+#cv,#dynoCv,#spRoamCv,#sceneOverlay,#cuCv,.mu-car canvas{object-fit:contain}
+.carcard img,.shop-item .si-art img,.sd-stage .sd-art img,.sd-left .sd-art img,
+.shop-rec .rec-art img{object-fit:contain}
+#sceneCar,.mu-car img{height:auto}
+/* 馬力機標題上移，不壓上移後的數據第一行 */
+.dyno-head{top:10px!important;left:16px!important}
+/* 馬力機/調校分段：移到聲音鈕左邊的空位（原置中紅框→右側綠框） */
+#dynoSeg{left:auto!important;right:212px;transform:none;top:8px}
+#dynoSeg button{padding:8px 20px}
+@media (max-width:760px){#dynoSeg{right:196px}#dynoSeg button{padding:8px 14px}}
+/* ===== 全站質感升級：光影 / 厚度 / 毛玻璃 / 字體 / 車影 ===== */
+/* 場景光影：頂部光錐 + 四角暗角，壓在牆面、車身之下 */
+#scene:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:
+   radial-gradient(58% 42% at 50% -6%,rgba(190,220,255,.20),transparent 70%),
+   radial-gradient(34% 30% at 86% 4%,rgba(255,138,61,.12),transparent 72%),
+   radial-gradient(120% 96% at 50% 44%,transparent 58%,rgba(0,0,0,.52) 100%)}
+/* 面板毛玻璃 */
+.panel,.cu-side,.shop-rail,.dyno-drawer,.mu-plate,.mu-board,#dynoSeg{
+  backdrop-filter:blur(14px) saturate(1.35);
+  -webkit-backdrop-filter:blur(14px) saturate(1.35)}
+body.race-mode .panel,body.race-mode #dynoSeg{backdrop-filter:none;-webkit-backdrop-filter:none}
+/* 按鈕厚度：上緣高光 + 下緣實邊 + 落影，按下沉降 */
+#uniNav button.on,#dynoSeg button.on,.cu-apply,.mu-race,.sp-actions .sp-race,
+.tune-bar button.on,.btn{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.28),
+   0 4px 0 rgba(70,28,0,.55),0 14px 28px rgba(232,93,12,.35)}
+#uniNav button,.cu-cats button,.shop-topnav button,#shopCats button,.tune-bar button{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -2px 0 rgba(0,0,0,.35),
+   0 6px 16px rgba(0,0,0,.4)}
+#uniNav button:active,#dynoSeg button:active,.cu-apply:active,.tune-bar button:active{
+  transform:translateY(2px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.3),
+   0 1px 0 rgba(70,28,0,.55),0 6px 14px rgba(0,0,0,.4)}
+/* 字體排版 */
+.panel h2,.cu-head h2,.dyno-head h2,.shop-shelfhead b{
+  letter-spacing:.08em;text-shadow:0 2px 0 rgba(0,0,0,.45),0 10px 24px rgba(0,0,0,.55)}
+.page-sub{letter-spacing:.22em}
+#uniNav button,#dynoSeg button,.cu-cats button{letter-spacing:.14em}
+/* 車輛陰影與反光 */
+#sceneCarWrap{filter:drop-shadow(0 24px 22px rgba(0,0,0,.55))}
+#cuCv,.mu-car canvas{filter:drop-shadow(0 16px 16px rgba(0,0,0,.5))}
+.cu-preview:after{content:"";position:absolute;left:6%;right:6%;bottom:7%;height:12%;
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(50% 100% at 50% 50%,rgba(140,200,255,.20),transparent 72%)}
+/* 價格只留數字：拿掉白色背景板與圓點，紅字加陰影壓在貨架上 */
+.shop-item .si-tag{background:none!important;box-shadow:none!important;border:0!important;
+  padding:0 2px!important;color:#ff7a6b!important;font-size:16px!important;font-weight:1000!important;
+  letter-spacing:.02em;text-shadow:0 2px 8px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.65)}
+.shop-item .si-tag:before{display:none!important}
+.shop-item .si-tag.free{background:none!important;color:#5eeaa0!important}
+/* 底部導覽貼到最底部：背景到邊，按鈕留安全區不被 home 條擋 */
+#uniNav{left:0!important;right:0!important;bottom:0!important;
+  border-radius:16px 16px 0 0!important;
+  height:calc(52px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
+  padding:5px 12px calc(5px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+</style>
+<script>
+/* ===== 轉向 / resize 重算層 =====
+   問題：各頁畫布只在單次 resize 時量 clientWidth/Height 重畫。iOS 旋轉
+   動畫中量到的是中間尺寸，穩定後不再觸發，backing 比例與 CSS 盒子
+   不符，車就被壓扁（轉幾次累積必現，客製化頁最明顯）。
+   修法：resize / orientationchange / visualViewport / 螢幕方向 /
+   全螢幕 / 回前景時，在 rAF 與 60–900ms 多個時間點重算全部畫布，
+   最後一次必在旋轉穩定後；另以 ResizeObserver 盯 #gameRoot 實際
+   尺寸變化（工具列收合、dvh 改變也涵蓋）。 */
+(function(){
+  var timers=[], rafId=0, lastW=0, lastH=0;
+  function redraw(){
+    try{ if(typeof resizeStageCanvas==="function") resizeStageCanvas(); }catch(e){}
+    try{ if(typeof drawSceneOverlay==="function") drawSceneOverlay(); }catch(e){}
+    try{ if(typeof drawMuOverlay==="function") drawMuOverlay(); }catch(e){}
+    var tab=document.body&&document.body.dataset?document.body.dataset.tab:"";
+    try{ if((tab==="dyno"||tab==="tune")&&typeof drawDyno==="function") drawDyno(1); }catch(e){}
+    try{ if(tab==="custom"&&window.__cuRedraw) window.__cuRedraw(); }catch(e){}
+    /* 漫遊畫布每幀依 gameRoot 尺寸重設、比賽主迴圈每幀重繪，
+       resizeStageCanvas 更新尺寸後即自動等比，不需額外處理。 */
+  }
+  function schedule(){
+    timers.forEach(clearTimeout); timers=[];
+    if(rafId) cancelAnimationFrame(rafId);
+    rafId=requestAnimationFrame(function(){ rafId=0; redraw(); });
+    [60,160,320,560,900].forEach(function(ms){
+      timers.push(setTimeout(redraw,ms)); });
+  }
+  addEventListener("resize",schedule);
+  addEventListener("orientationchange",schedule);
+  if(window.visualViewport) visualViewport.addEventListener("resize",schedule);
+  if(window.screen&&screen.orientation&&screen.orientation.addEventListener)
+    screen.orientation.addEventListener("change",schedule);
+  document.addEventListener("fullscreenchange",schedule);
+  addEventListener("pageshow",schedule);
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden) schedule(); });
+  var root=document.getElementById("gameRoot");
+  if(root&&window.ResizeObserver){
+    new ResizeObserver(function(entries){
+      var r=entries[0].contentRect;
+      if(Math.abs(r.width-lastW)<1&&Math.abs(r.height-lastH)<1) return;
+      lastW=r.width; lastH=r.height; schedule();
+    }).observe(root);
+  }
+  window.__orientationRedraw=schedule;
+})();
+</script>
 </body>
 </html>
