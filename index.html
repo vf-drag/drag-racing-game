@@ -3730,7 +3730,7 @@ function startCountdown(){
     treeAt:performance.now(),burnout:0,launchGrip:1,throttleGrace:0,startType:S.startType});
   $("resultCard").hidden=true;
   setMsg(roll?"滾動中 60 公里/時 · 二檔，按住油門等綠燈…":
-    (R.mode==="practice"?"練習：按住油門拉轉…":"按住油門拉轉…"),"#ffd75e");
+    (window.__autoClutch?"按住煞車＋油門預壓（或離合＋油門）…":"按住離合＋油門拉轉…"),"#ffd75e");
   switchTab("race"); setRaceMode(true);
 }
 function launch(){
@@ -3741,7 +3741,7 @@ function launch(){
     return;
   }
   if(R.phase!=="green") return;
-  if(R.startType!=="roll"&&R.rpm<1900&&(R.gasAmt==null||R.gasAmt<0.3)){ /* 轉速太低又沒油門才熄火 */
+  if(R.startType!=="roll"&&!window.__autoClutch&&R.rpm<1600&&(R.gasAmt==null||R.gasAmt<0.25)){ /* 轉速太低又沒油門才熄火；自動離合會打滑保護不熄火 */
     R.stall=true; R.stallT=0; setMsg("熄火了！按住油門就會重新發動","#ff3b57"); sndStall(); return; }
   R.phase="run";
   R.react=Math.max(0,(performance.now()-R.greenAt)/1000); /* 真實反應時間：綠燈到放開 */
@@ -3764,7 +3764,9 @@ function doShift(){
   else if(R.rpm<rev-1700){ quality="太早了，轉速還沒到"; factor=1.2; }
   else { quality="太晚了，撞斷油"; factor=1.35; }
   const noClutch=engage>0.9;
-  if(noClutch){ quality="沒踩離合，換檔卡頓"; factor*=1.9; }
+  if(noClutch&&window.__autoClutch){ quality+="（自動離合）"; factor*=1.12;
+    if(window.__autoClutchDip) window.__autoClutchDip(); }
+  else if(noClutch){ quality="沒踩離合，換檔卡頓"; factor*=1.9; }
   else if(engage>0.45){ quality+="（半離合）"; factor*=1.15; }
   if(quality==="完美換檔！"){ if(window.__onPerfectShift) window.__onPerfectShift();
     R.v+=1.4; spawnFlame(204,332,1.5); }
@@ -3849,9 +3851,10 @@ function loop(ts){
         if(Math.random()<.7) spawnSmoke(268,348,2,true);
         if(R.burnout>0.25&&R.lights<3) setMsg("燒胎暖胎中…","#ffb300"); }
       { const gA=R.gasAmt!=null?R.gasAmt:(R.gas?1:0);
-        const tgt=900+gA*((R.clutch?S.tune.launch:S.tune.launch+800)-900);
+        const locked=(R.engage!=null&&R.engage<0.15&&gA>0.5)||(R.brakeAmt>0.4&&gA>0.5&&R.engage>0.8);
+        const tgt=locked?S.tune.launch:900+gA*((R.clutch?S.tune.launch:S.tune.launch+800)-900);
         R.rpm+=(tgt-R.rpm)*Math.min(1,dt*10);
-        if(R.clutch&&gA>0.5) R.rpm+=Math.sin(ts/22)*70; /* 2-step 限轉抖動 */
+        if(locked) R.rpm+=Math.sin(ts/22)*70; /* 2-step 限轉抖動 */
         if(!R.gas) R.rpm=Math.max(900,R.rpm-dt*4200); }
     }
     if(R.gas||roll){ /* 靜止起步按住油門才亮燈；滾動起步車在滾、燈自己跑 */
@@ -3873,9 +3876,10 @@ function loop(ts){
     }else{
       if(R.gas&&R.brake){ R.burnout+=dt; if(Math.random()<.7) spawnSmoke(268,348,2,true); }
       { const gA=R.gasAmt!=null?R.gasAmt:(R.gas?1:0);
-        if(!R.stall){ const tgt=900+gA*((R.clutch?S.tune.launch:S.tune.launch+800)-900);
+        if(!R.stall){ const locked=(R.engage!=null&&R.engage<0.15&&gA>0.5)||(R.brakeAmt>0.4&&gA>0.5&&R.engage>0.8);
+        const tgt=locked?S.tune.launch:900+gA*((R.clutch?S.tune.launch:S.tune.launch+800)-900);
           R.rpm+=(tgt-R.rpm)*Math.min(1,dt*10);
-          if(R.clutch&&gA>0.5) R.rpm+=Math.sin(ts/22)*70;
+          if(locked) R.rpm+=Math.sin(ts/22)*70;
           if(!R.gas) R.rpm=Math.max(900,R.rpm-dt*4200); } }
       if(!R.stall&&performance.now()-R.greenAt>6000){ R.phase="idle"; setMsg("太慢了，重新按住油門","#ffd75e"); }
     }
@@ -4369,7 +4373,7 @@ function brakeUp(e){ e.preventDefault(); brakePointers.delete(pidOf(e));
   const was=R.brake; R.brake=false; brake.classList.remove("down");
   if(!was) return;
   /* 燒胎後放開煞車（油門還踩著）= 彈射起步；綠燈前放開 = 紅燈犯規 */
-  if(R.gas&&!R.clutch&&R.burnout>0.25&&R.phase==="green") launch();
+  if(R.gas&&!R.clutch&&R.phase==="green"&&(R.burnout>0.25||(R.preloadT||0)>0.25)) launch(); /* 燒胎或煞車預壓後放煞車起步 */
 }
 brake.addEventListener("pointerdown",brakeDown);
 brake.addEventListener("pointerup",brakeUp);
@@ -5243,7 +5247,7 @@ startCountdown=function(){
   R.ghostSamples=[]; R.lastSampleT=-1; R.nitroCounted=false;
   _startCountdown();
   if(S.startType!=="roll")
-    setMsg("按住離合＋油門拉轉（2-step），綠燈放離合起步","#ffd75e");
+    setMsg(window.__autoClutch?"按住煞車＋油門預壓，綠燈放煞車起步":"按住離合＋油門拉轉（2-step），綠燈放離合起步","#ffd75e");
   updateNitroBar();
 };
 /* 包裝 finish：任務/紀錄/幽靈存檔 */
@@ -7808,7 +7812,8 @@ const pedalState={gas:{el:document.getElementById("gasBtn"),amt:0,pointers:new M
 function pedalAmtFromEvent(el,e){
   const r=el.getBoundingClientRect();
   const f=(e.clientY-r.top)/Math.max(1,r.height);
-  return Math.max(0.18,Math.min(1,0.22+f*0.95)); /* 踩越下面越深 */
+  const lin=Math.max(0,Math.min(1,(f-0.03)/0.94)); /* 近線性：頂部 3% 小死區、97% 全開，整段都有反應 */
+  return Math.pow(lin,0.92); /* 踩越下面越深，深度跟手指位置走 */
 }
 function setPedal(name,amt){
   const p=pedalState[name];
@@ -8016,6 +8021,283 @@ const _refreshUIMeta=refreshUI;
 refreshUI=function(){ _refreshUIMeta(); updateMetaChips(); updatePassDot(); };
 document.getElementById("spRoamExit").onclick=()=>closeRoam();
 updateMetaChips(); updatePassDot();
+</script>
+
+<!-- ===== 控制改好層（原創）：踏板深度填充/咬合區/換檔指示/2-step鎖定/起步教練/自動離合預壓 ===== -->
+<style>
+/* 踏板深度：填充高度 + 百分比 + 踩深角度連續變化 */
+.btn.pedal{--press:0}
+body.race-mode .btn.pedal,.btn.pedal{
+  transform:perspective(700px) rotateX(calc(6deg - var(--press,0)*15deg))
+    translateY(calc(var(--press,0)*6px))}
+.pedal-fill{position:absolute;left:0;right:0;bottom:0;height:100%;z-index:1;pointer-events:none;
+  transform-origin:50% 100%;transform:scaleY(0);will-change:transform}
+#gasBtn .pedal-fill{background:linear-gradient(180deg,rgba(125,240,178,.85),rgba(29,158,95,.45));
+  box-shadow:inset 0 3px 0 #7df0b2}
+#brakeBtn .pedal-fill{background:linear-gradient(180deg,rgba(255,138,150,.9),rgba(255,42,60,.45));
+  box-shadow:inset 0 3px 0 #ffb3ba}
+#clutchBtn .pedal-fill{background:linear-gradient(180deg,rgba(170,220,255,.9),rgba(42,110,168,.5));
+  box-shadow:inset 0 3px 0 #cfeaff}
+.pedal-face{z-index:3}
+#clutchBtn small{display:none}
+.pedal-pct{position:absolute;top:15px;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;
+  min-width:46px;padding:2px 7px;border-radius:99px;background:rgba(4,8,16,.82);
+  border:1px solid rgba(255,255,255,.35);color:#fff;font-size:13px;font-weight:1000;
+  letter-spacing:.04em;text-align:center;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 4px #000;opacity:.55;transition:opacity .12s}
+.btn.pedal.down .pedal-pct{opacity:1}
+/* 離合咬合區：踏板深度 28%–62% 黃帶，進帶發光 */
+.bite-band{position:absolute;left:5px;right:5px;bottom:28%;height:34%;z-index:2;pointer-events:none;
+  border:2px dashed rgba(255,198,26,.95);border-radius:8px;
+  background:repeating-linear-gradient(45deg,rgba(255,198,26,.20) 0 8px,rgba(255,198,26,.05) 8px 16px);
+  transition:background .1s,box-shadow .1s}
+.bite-lab{position:absolute;left:50%;bottom:calc(62% - 11px);transform:translateX(-50%);z-index:4;
+  pointer-events:none;padding:1px 8px;border-radius:99px;background:rgba(60,42,0,.88);
+  border:1px solid #ffc61a;color:#ffd75e;font-size:11px;font-weight:1000;letter-spacing:.14em;
+  white-space:nowrap}
+#clutchBtn.bite .bite-band{background:rgba(255,198,26,.5);
+  box-shadow:0 0 0 2px #ffc61a,0 0 26px rgba(255,198,26,.85)}
+#clutchBtn.bite .bite-lab{background:#ffc61a;color:#2a1a00}
+#clutchBtn.stall-warn{animation:stallPulse .32s ease-in-out infinite alternate}
+@keyframes stallPulse{from{box-shadow:0 0 0 2px #ff3b57,0 10px 24px #000a}
+  to{box-shadow:0 0 0 5px #ff3b57,0 0 34px rgba(255,59,87,.95),0 10px 24px #000a}}
+/* 換檔指示：綠黃紅三燈 + 按鈕狀態 */
+.shift-lights{display:flex;gap:6px;justify-content:center;margin-bottom:3px;pointer-events:none}
+.shift-lights i{width:13px;height:13px;border-radius:50%;background:#10151f;
+  border:1px solid rgba(255,255,255,.4);opacity:.35}
+.shift-lights i.y{background:#ffc61a}.shift-lights i.g{background:#37e08b}.shift-lights i.r{background:#ff3b57}
+#shiftBtn.zone-yellow{border-color:#ffc61a!important;box-shadow:0 0 0 2px #ffc61a,0 0 24px rgba(255,198,26,.65)!important}
+#shiftBtn.zone-yellow .shift-lights i.y{opacity:1;box-shadow:0 0 12px #ffc61a}
+#shiftBtn.zone-green{background:linear-gradient(180deg,#37e08b,#0d7a44)!important;
+  border-color:#b8ffd9!important;animation:shiftFlash .22s ease-in-out infinite alternate}
+#shiftBtn.zone-green .shift-lights i.y,#shiftBtn.zone-green .shift-lights i.g{opacity:1}
+#shiftBtn.zone-green .shift-lights i.g{box-shadow:0 0 14px #37e08b}
+#shiftBtn.zone-red{background:linear-gradient(180deg,#ff4655,#a30d1e)!important;
+  border-color:#ffc2c9!important;animation:shiftFlash .14s ease-in-out infinite alternate}
+#shiftBtn.zone-red .shift-lights i{opacity:1}
+#shiftBtn.zone-red .shift-lights i.r{box-shadow:0 0 14px #ff3b57}
+@keyframes shiftFlash{from{filter:brightness(1)}to{filter:brightness(1.45)}}
+/* 起步教練提示 + 2-step 鎖定徽章 + 離合模式開關（只在比賽中） */
+#coach,#twoStepBadge,#clutchModeBtn{display:none}
+body.race-mode #coach{display:flex;position:absolute;left:50%;top:18.5%;transform:translateX(-50%);
+  z-index:45;pointer-events:none;align-items:center;gap:10px;max-width:94%;
+  padding:7px 14px 7px 10px;border-radius:99px;background:rgba(5,9,17,.86);
+  border:1px solid rgba(150,195,255,.45);box-shadow:0 12px 30px #000a,inset 0 1px 0 #ffffff2a;
+  color:#eef4fc;font-size:clamp(13px,1.7cqw,16px);font-weight:900;letter-spacing:.03em;
+  white-space:nowrap}
+#coach .coach-steps{display:flex;gap:5px;flex:0 0 auto}
+#coach .coach-steps i{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;
+  font-style:normal;font-size:12px;font-weight:1000;background:#16263e;color:#8fa8c8;
+  border:1px solid rgba(150,195,255,.4)}
+#coach .coach-steps i.on{background:#ff8a3d;color:#fff;border-color:#ffb37a;
+  box-shadow:0 0 12px rgba(255,122,47,.8)}
+#coach .coach-steps i.done{background:#0d7a44;color:#d9ffe9;border-color:#37e08b}
+#coach.warn{border-color:#ff3b57;background:rgba(46,6,14,.92);color:#ffd9de}
+#coach.go{border-color:#37e08b;background:rgba(4,42,24,.92);color:#d9ffe9}
+#coach b{color:#ffd75e}#coach.go b{color:#7df0b2}#coach.warn b{color:#ffb3ba}
+body.race-mode #twoStepBadge{display:none;position:absolute;left:44.5%;
+  bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translateX(-50%);z-index:45;pointer-events:none;padding:5px 14px;border-radius:99px;
+  background:rgba(4,26,44,.92);border:1px solid #37c8ff;color:#c9f1ff;
+  font-size:clamp(12px,1.6cqw,15px);font-weight:1000;letter-spacing:.06em;white-space:nowrap;
+  box-shadow:0 0 22px rgba(55,200,255,.5),0 10px 24px #000a}
+body.race-mode #twoStepBadge.show{display:block}
+#twoStepBadge b{color:#fff;font-variant-numeric:tabular-nums}
+body.race-mode #clutchModeBtn{display:block;position:absolute;left:max(12px,env(safe-area-inset-left));
+  top:118px;z-index:46;padding:9px 13px;border-radius:8px;cursor:pointer;
+  background:rgba(8,14,24,.92);border:1px solid rgba(150,195,255,.45);color:#dbe8f8;
+  font-size:13px;font-weight:1000;letter-spacing:.08em;box-shadow:0 10px 24px #000a}
+#clutchModeBtn b{color:#7df0b2}
+#clutchModeBtn.manual b{color:#ffd75e}
+@media (max-aspect-ratio:1/1){
+  body.race-mode #coach{top:15.5%;font-size:13px;padding:6px 11px 6px 8px;gap:7px}
+  body.race-mode #twoStepBadge{left:50%;bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .pedal-pct{font-size:12px;min-width:42px}
+}
+@media (prefers-reduced-motion:reduce){
+  #shiftBtn.zone-green,#shiftBtn.zone-red,#clutchBtn.stall-warn{animation:none}
+}
+</style>
+<script>
+"use strict";
+/* ---------- 控制改好：深度回饋 / 咬合區 / 換檔指示 / 2-step / 教練 / 自動離合預壓 ---------- */
+(function(){
+  const stage=document.querySelector(".stage");
+  const pedals={gas:document.getElementById("gasBtn"),brake:document.getElementById("brakeBtn"),
+    clutch:document.getElementById("clutchBtn")};
+  const fills={},pcts={};
+  for(const name in pedals){
+    const el=pedals[name]; if(!el) continue;
+    const fill=document.createElement("span"); fill.className="pedal-fill"; fill.setAttribute("aria-hidden","true");
+    const pct=document.createElement("span"); pct.className="pedal-pct"; pct.textContent="0%";
+    el.appendChild(fill); el.appendChild(pct); fills[name]=fill; pcts[name]=pct;
+  }
+  /* 離合咬合區黃帶（深度 28%–62%） */
+  let biteLab=null;
+  if(pedals.clutch){
+    const band=document.createElement("span"); band.className="bite-band"; band.setAttribute("aria-hidden","true");
+    biteLab=document.createElement("span"); biteLab.className="bite-lab"; biteLab.textContent="咬合區";
+    pedals.clutch.appendChild(band); pedals.clutch.appendChild(biteLab);
+    const sm=pedals.clutch.querySelector("small"); if(sm) sm.textContent="黃帶＝咬合區";
+  }
+  const gasSmall=pedals.gas&&pedals.gas.querySelector("small");
+  if(gasSmall) gasSmall.textContent="往下滑踩越深";
+  const brakeSmall=pedals.brake&&pedals.brake.querySelector("small");
+  if(brakeSmall) brakeSmall.textContent="按住預壓／燒胎";
+  /* 換檔三燈 */
+  const shiftBtn=document.getElementById("shiftBtn");
+  let shiftSmall=null;
+  if(shiftBtn){
+    const lights=document.createElement("span"); lights.className="shift-lights";
+    lights.setAttribute("aria-hidden","true");
+    lights.innerHTML='<i class="y"></i><i class="g"></i><i class="r"></i>';
+    shiftBtn.insertBefore(lights,shiftBtn.firstChild);
+    shiftSmall=shiftBtn.querySelector("small");
+  }
+  /* 教練提示 / 2-step 徽章 / 離合模式開關 */
+  const coach=document.createElement("div"); coach.id="coach"; coach.setAttribute("role","status");
+  coach.innerHTML='<span class="coach-steps"><i>1</i><i>2</i><i>3</i></span><span id="coachTxt"></span>';
+  stage.appendChild(coach);
+  const coachTxt=coach.querySelector("#coachTxt"), coachDots=coach.querySelectorAll(".coach-steps i");
+  const badge=document.createElement("div"); badge.id="twoStepBadge"; stage.appendChild(badge);
+  const modeBtn=document.createElement("button"); modeBtn.id="clutchModeBtn"; modeBtn.type="button";
+  stage.appendChild(modeBtn);
+  let autoClutch=true;
+  try{ autoClutch=localStorage.getItem("dragAutoClutch")!=="0"; }catch(e){}
+  function syncMode(){
+    window.__autoClutch=autoClutch;
+    modeBtn.innerHTML="離合 <b>"+(autoClutch?"自動":"手動")+"</b>";
+    modeBtn.classList.toggle("manual",!autoClutch);
+    modeBtn.setAttribute("aria-label",autoClutch
+      ?"離合自動模式：煞車預壓起步、換檔自動切離合。點按改手動"
+      :"離合手動模式：踩離合拉轉、放離合起步。點按改自動");
+  }
+  modeBtn.addEventListener("click",()=>{
+    autoClutch=!autoClutch;
+    try{ localStorage.setItem("dragAutoClutch",autoClutch?"1":"0"); }catch(e){}
+    syncMode();
+    showToast(autoClutch?"自動離合：煞車＋油門預壓，綠燈放煞車起步；換檔不用踩離合"
+      :"手動離合：踩離合＋油門鎖定轉速，綠燈放離合起步");
+  });
+  syncMode();
+  /* 自動離合換檔時，離合踏板視覺自動踩一下 */
+  let dipUntil=0;
+  window.__autoClutchDip=function(){ dipUntil=performance.now()+190; };
+
+  const cache={};
+  function setTxt(el,key,txt){ if(cache[key]!==txt){ cache[key]=txt; el.textContent=txt; } }
+  function setHtml(el,key,html){ if(cache[key]!==html){ cache[key]=html; el.innerHTML=html; } }
+  let lastT=performance.now();
+  function ctrlWatch(now){
+    const dt=Math.min(.05,(now-lastT)/1000); lastT=now;
+    const racing=document.body.classList.contains("race-mode");
+    /* 踏板深度填充 + 百分比 */
+    const dip=now<dipUntil?1:0;
+    const amts={gas:R.gasAmt||0,brake:R.brakeAmt||0,clutch:Math.max(R.clutchAmt||0,dip)};
+    for(const name in pedals){
+      if(!pedals[name]) continue;
+      const a=Math.max(0,Math.min(1,amts[name]));
+      fills[name].style.transform="scaleY("+a.toFixed(3)+")";
+      setTxt(pcts[name],"pct"+name,Math.round(a*100)+"%");
+      pedals[name].style.setProperty("--press",a.toFixed(3));
+    }
+    /* 咬合區狀態 */
+    const c=R.clutchAmt||0, engage=R.engage!=null?R.engage:1;
+    const inBite=c>=0.28&&c<=0.62;
+    if(pedals.clutch){
+      pedals.clutch.classList.toggle("bite",inBite);
+      setTxt(biteLab,"bite",inBite?"咬合中 "+Math.round(engage*100)+"%":"咬合區");
+    }
+    /* 煞車預壓計時（自動離合起步） */
+    const preLaunch=(R.phase==="tree"||R.phase==="green")&&R.startType!=="roll"&&!R.stall;
+    const preloading=preLaunch&&(R.brakeAmt||0)>0.4&&(R.gasAmt||0)>0.5&&engage>0.8;
+    if(preloading) R.preloadT=(R.preloadT||0)+dt;
+    else if(R.phase!=="green") R.preloadT=0;
+    const twoStep=preLaunch&&engage<0.15&&(R.gasAmt||0)>0.5;
+    const locked=twoStep||preloading;
+    /* 熄火前警告：咬合漸深但轉速/油門不足 */
+    const stallWarn=preLaunch&&!autoClutch&&engage>0.3&&engage<0.97
+      &&R.rpm<2600&&(R.gasAmt||0)<0.4&&c<0.62;
+    if(pedals.clutch) pedals.clutch.classList.toggle("stall-warn",!!stallWarn);
+    /* 2-step / 預壓鎖定徽章 */
+    if(racing&&locked){
+      badge.classList.add("show");
+      setHtml(badge,"badge",(twoStep?"2-STEP 鎖定 <b>":"預壓鎖定 <b>")
+        +S.tune.launch.toLocaleString()+" 轉</b> · "+(twoStep?"放離合解除":"放煞車起步"));
+    }else badge.classList.remove("show");
+    /* 換檔指示：黃準備 / 綠完美 / 紅撞斷油 */
+    let zone="",zoneTxt="升檔・紅區按";
+    if(R.phase==="run"&&R.gear<4){
+      const rev=S.tune.rev;
+      const ratio=S.tune.gears[R.gear+1]/S.tune.gears[R.gear];
+      const after=Math.round((2600+(R.rpm-2600)*ratio)/100)*100;
+      if(R.rpm>=rev-150){ zone="zone-red"; zoneTxt="撞斷油，快換！"; }
+      else if(R.rpm>=rev-950){ zone="zone-green"; zoneTxt="現在換檔！完美區"; }
+      else if(R.rpm>=rev-1700){ zone="zone-yellow"; zoneTxt="準備…升檔後約 "+after.toLocaleString()+" 轉"; }
+      else zoneTxt="太早升檔掉到約 "+after.toLocaleString()+" 轉";
+    }else if(R.phase==="run") zoneTxt="最高檔，全油門衝";
+    if(shiftBtn){
+      const zc="shift "+zone;
+      if(cache.shiftZone!==zc){ cache.shiftZone=zc;
+        shiftBtn.classList.remove("zone-yellow","zone-green","zone-red");
+        if(zone) shiftBtn.classList.add(zone); }
+      if(shiftSmall) setTxt(shiftSmall,"shiftTxt",zoneTxt);
+    }
+    const sl=document.getElementById("shiftLight");
+    if(sl&&R.phase==="run"){
+      const col=zone==="zone-green"?"#37e08b":zone==="zone-yellow"?"#ffc61a"
+        :zone==="zone-red"?"#ff3b57":"#ff3b57";
+      const op=zone==="zone-red"?(Math.floor(now/90)%2?"1":".3")
+        :zone==="zone-green"?"1":zone==="zone-yellow"?".9":".14";
+      if(cache.sl!==col+op){ cache.sl=col+op;
+        sl.setAttribute("fill",col); sl.setAttribute("opacity",op); }
+    }
+    /* 起步教練：一步一步帶 */
+    if(racing){
+      let step=1,cls="",html="";
+      const launchRpm=S.tune.launch.toLocaleString();
+      if(R.stall){ step=1; cls="warn"; html="熄火了 — <b>按住油門</b>半秒重新發動"; }
+      else if(stallWarn){ step=3; cls="warn";
+        html="⚠ 轉速太低會熄火 — <b>補油門</b>或踩回離合"; }
+      else if(R.phase==="idle"){ step=1;
+        html=autoClutch?"按住<b>煞車＋油門</b>預壓（或離合＋油門），燈就會亮"
+          :"按住<b>離合＋油門</b>往下滑踩深，燈就會亮"; }
+      else if(R.phase==="tree"||R.phase==="green"){
+        const green=R.phase==="green";
+        if(locked){ step=green?3:2; cls=green?"go":"";
+          html=green?(twoStep?"綠燈！<b>放離合起步！</b>":"綠燈！<b>放煞車起步！</b>")
+            :(twoStep?"2-step 鎖定 <b>"+launchRpm+" 轉</b>，等綠燈放離合"
+              :"預壓中 <b>"+launchRpm+" 轉</b>，等綠燈放煞車"); }
+        else if((R.gasAmt||0)<=0.05){ step=1;
+          html="踩<b>油門</b>拉轉，手指往下滑踩越深"; }
+        else if(c>0.12&&(R.gasAmt||0)<=0.5){ step=1;
+          html="油門再踩深一點（現在 "+Math.round((R.gasAmt||0)*100)+"%），過 <b>50%</b> 鎖定 "+launchRpm+" 轉"; }
+        else if(green){ step=3; cls="go"; html="綠燈！<b>放開起步！</b>"; }
+        else{ step=2;
+          html=autoClutch?"按住<b>煞車</b>預壓鎖定 "+launchRpm+" 轉，等綠燈"
+            :"按住<b>離合</b>啟動 2-step 鎖定 "+launchRpm+" 轉"; }
+      }
+      else if(R.phase==="run"){
+        step=3;
+        if(zone==="zone-green"){ cls="go"; html="<b>現在換檔！</b>完美區間"; }
+        else if(zone==="zone-red"){ cls="warn"; html="<b>撞斷油了，快換檔！</b>"; }
+        else if(zone==="zone-yellow"){ html="準備換檔…"+(autoClutch?"不用踩離合":"踩離合再按 GEAR +"); }
+        else if(R.gear>=4) html="最高檔 — 全油門，按住<b>氮氣</b>衝線";
+        else if(R.t<1.6) html="起步成功 — 油門踩到底，看換檔燈";
+        else html="油門踩到底，<b>黃燈</b>準備、<b>綠燈</b>換檔";
+      }
+      else if(R.phase==="foul"){ step=1; cls="warn"; html="太早放開了 — 等<b>綠燈</b>再放"; }
+      else if(R.phase==="done"){ step=3; html="衝線！看成績單"; }
+      coach.className=cls; coach.id="coach";
+      coachDots.forEach((d,i)=>{
+        d.className=i+1<step?"done":i+1===step?"on":"";
+      });
+      setHtml(coachTxt,"coach",html);
+    }
+    requestAnimationFrame(ctrlWatch);
+  }
+  requestAnimationFrame(ctrlWatch);
+})();
 </script>
 
 </div>
