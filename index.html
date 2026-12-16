@@ -1637,6 +1637,37 @@ body{background:#050506;margin:0;overscroll-behavior:none}
   .mu-car.me{left:4cqw}.mu-car.rival{right:4cqw}
   .mu-vs{bottom:clamp(18px,6.5cqh,44px);font-size:clamp(28px,8.6cqh,54px)}
 }
+
+/* ============================================================
+   外觀頁對齊修正（直式旋轉橫式 / 橫式共用同一套幾何）
+   車與展台同一條中心線（面板左側空區正中），展台中心
+   對齊車輪下緣：車高約車寬/3.6，半高 ≈ 4.4cqw（上限 56px），
+   不再用固定百分比 top 硬湊，任何尺寸都不懸空、不錯位。
+   零件/調校共用同一場景，一併對齊。
+   ============================================================ */
+body[data-screen="app"][data-tab="parts"] #sceneCarWrap,
+body[data-screen="app"][data-tab="look"] #sceneCarWrap,
+body[data-screen="app"][data-tab="tune"] #sceneCarWrap{
+  left:calc((100cqw - var(--panelw) - 12px)/2);top:42cqh;bottom:auto;
+  width:min(34cqw,calc(100cqw - var(--panelw) - 72px),450px);
+  transform:translate(-50%,-50%)}
+body[data-screen="app"][data-tab="parts"] .sc-platform,
+body[data-screen="app"][data-tab="look"] .sc-platform,
+body[data-screen="app"][data-tab="tune"] .sc-platform{
+  opacity:1;left:calc((100cqw - var(--panelw) - 12px)/2);
+  top:calc(42cqh + min(4.4cqw,56px));bottom:auto;
+  width:min(40cqw,calc(100cqw - var(--panelw) - 48px),540px);height:15cqh;
+  transform:translate(-50%,-50%)}
+/* 底部數據條：只佔面板左側空區，數字長（1580 公斤）也縮得下，不壓面板 */
+.parts-bar{left:14px;width:calc(100cqw - var(--panelw) - 40px);max-width:none;gap:8px}
+.parts-bar .stats{flex:1 1 auto;min-width:0}
+.parts-bar .stats div{flex:1 1 0;min-width:0;padding:0 4px}
+.parts-bar .stats b{font-size:clamp(13px,1.7cqw,20px);white-space:nowrap}
+.parts-bar .testdrive{flex:0 0 auto;padding:0 16px}
+/* 外觀面板選項卡：三張一排完整顯示，不被面板邊緣裁掉 */
+#tab-look .look-btn{flex:1 1 82px;min-width:0;padding:8px 6px!important}
+#tab-look .look-btn svg{width:min(64px,100%);height:auto}
+#tab-look .look-btn span{overflow-wrap:anywhere;line-height:1.35}
 </style>
 </head>
 <body data-screen="menu" data-tab="garage">
@@ -2674,6 +2705,8 @@ function drawScene(now, race, view){
   const W=960,H=540;
   const vx0=view?view.x0:0, vx1=view?view.x1:W, vw=vx1-vx0;
   const x=race?race.x:0, oppX=race?race.oppX:0;
+  /* 滾動起步等燈時計時距離還是 0，但背景要以 60 公里/時往後流 */
+  const visX=x+((race&&race.startType==="roll"&&(race.phase==="tree"||race.phase==="green"))?(race.rollX||0):0);
   /* ===== 上方看台（細像素觀眾，預繪快取，每幀只貼一張圖） ===== */
   for(let cx=Math.floor(vx0/960)*960;cx<vx1;cx+=960) ctx.drawImage(crowdCanvas(),cx,0);
   /* ===== 距離刻度 60' 330' 1/8 1000' 1/4 ===== */
@@ -2712,7 +2745,7 @@ function drawScene(now, race, view){
   /* ===== 護牆 ===== */
   ctx.fillStyle="#1c1e24"; ctx.fillRect(vx0,108,vw,44);
   ctx.fillStyle="#262a32"; ctx.fillRect(vx0,108,vw,6);
-  const wallOff=(x*7.2)%160;
+  const wallOff=(visX*7.2)%160;
   ctx.strokeStyle="#101216"; ctx.lineWidth=3;
   for(let wx=Math.floor((vx0-160)/160)*160;wx<vx1+160;wx+=160){ ctx.beginPath();
     ctx.moveTo(wx-wallOff,114); ctx.lineTo(wx-wallOff,152); ctx.stroke(); }
@@ -2721,7 +2754,7 @@ function drawScene(now, race, view){
   if(!_asphGrad){ _asphGrad=ctx.createLinearGradient(0,152,0,356);
     _asphGrad.addColorStop(0,"#2e323a"); _asphGrad.addColorStop(.5,"#22252c"); _asphGrad.addColorStop(1,"#14161b"); }
   ctx.fillStyle=_asphGrad; ctx.fillRect(vx0,152,vw,204);
-  const streak=(x*26)%190;
+  const streak=(visX*26)%190;
   for(let i=0;i<70;i++){ const span=vw+50, nx=vx0-25+(((i*137-streak)%span)+span)%span;
     ctx.fillStyle=i%6?"rgba(255,255,255,.05)":"rgba(255,215,94,.07)";
     ctx.fillRect(nx,160+(i*29)%186,26+(i%4)*18,3); }
@@ -2885,7 +2918,7 @@ function drawWheel(cx,cy,r,look,spin,g){
   g.restore();
 }
 /* 每台照片像素車原廠輪實際位置（後輪x,前輪x,輪心y,原廠胎半徑/車高）— 換改裝輪時先遮原輪再貼改裝輪 */
-const CAR_WHEELS={civic:[.168,.818,.786,.179],rx7:[.235,.825,.732,.233],evo:[.19,.812,.766,.199],supra:[.225,.78,.74,.225],mustang:[.218,.82,.735,.23],r34:[.205,.815,.725,.24],demon:[.232,.848,.742,.223],huracan:[.17,.792,.682,.283],porsche:[.222,.77,.718,.247],gtr:[.21,.822,.729,.236]};
+const CAR_WHEELS={civic:[.168,.818,.784,.182],rx7:[.23,.845,.725,.232],evo:[.19,.81,.765,.2],supra:[.195,.792,.735,.218],mustang:[.215,.818,.742,.227],r34:[.202,.812,.73,.23],demon:[.21,.84,.74,.22],huracan:[.158,.79,.678,.275],porsche:[.22,.77,.712,.242],gtr:[.172,.826,.73,.24]};
 /* 每台車配件錨點（依車圖輪廓逐台校準，x/y 皆為車寬/車高比例）：
    trunk=尾翼支架落點, hood=引擎蓋上緣折線, inter=中冷器[x,y,w,h],
    skirtY=側裙上緣, lipY=前下巴, exhY=排氣管, paraY=拖車傘中心 */
@@ -2989,11 +3022,11 @@ function drawLook(x,y,w,hgt,look,spin,g,opts){ const ctx=g||window.__mainCtx;
     const frontR=Math.min(look.wheel===5?r*.80:r,stockR*1.15);
     const rearCY=baseWheelY-(rearR-stockR)*.75;
     const frontCY=baseWheelY-(frontR-stockR)*.75;
-    for(const wx of [rearX,frontX]){
+    for(const wx of [rearX,frontX]){ /* 橢圓遮罩：原廠胎在圖上略寬於高，左右多蓋一點才不露原框 */
       ctx.fillStyle="#050607";
-      ctx.beginPath(); ctx.arc(wx,baseWheelY,stockR*1.045,0,7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(wx,baseWheelY,stockR*1.17,stockR*1.045,0,0,7); ctx.fill();
       ctx.strokeStyle="rgba(255,255,255,.10)"; ctx.lineWidth=Math.max(1,hgt*.008);
-      ctx.beginPath(); ctx.arc(wx,baseWheelY,stockR*1.045,Math.PI*1.08,Math.PI*1.92); ctx.stroke(); }
+      ctx.beginPath(); ctx.ellipse(wx,baseWheelY,stockR*1.17,stockR*1.045,0,Math.PI*1.08,Math.PI*1.92); ctx.stroke(); }
     drawWheel(rearX,rearCY,rearR,look,spin,ctx);
     drawWheel(frontX,frontCY,frontR,look,spin,ctx);
   }
@@ -3138,7 +3171,7 @@ function updateGauges(dt){
   E.speedN.setAttribute("transform",`rotate(${gaugeAngle(R.v/320).toFixed(1)} 110 110)`);
   const spd=String(Math.round(R.v));
   setT(E.speed,"spd",spd); setT(E.speed2,"spd2",spd);
-  setT(E.gear,"gear",String(R.phase==="run"||R.phase==="done"?(R.gear+1):"N"));
+  setT(E.gear,"gear",String((R.phase==="run"||R.phase==="done"||(R.startType==="roll"&&(R.phase==="tree"||R.phase==="green")))?(R.gear+1):"N"));
   setT(E.rpm,"rpm",(Math.round(R.rpm/10)*10).toLocaleString()+" 轉/分");
   setT(E.boost,"boost",GAUGE.boost.toFixed(2));
   const bf=GAUGE.boost<0?"#37c8ff":(GAUGE.boost>=3.5?"#ff8296":"#37e08b");
@@ -3153,8 +3186,19 @@ buildGaugeTicks();
 /* ---------------- 比賽狀態機 ---------------- */
 const R={phase:"idle",x:0,v:0,gear:0,rpm:900,t:0,react:0,oppX:0,lights:0,lightT:0,gas:false,brake:false,
   splits:{},shiftCut:0,slip:0,wheel:0,mode:"race",oppIdx:1,oppEt:13.2,oppName:"",greenAt:0,treeAt:0,
-  burnout:0,launchGrip:1,throttleGrace:0,startType:"drag"};
+  burnout:0,launchGrip:1,throttleGrace:0,startType:"drag",rollX:0};
 const OPP_REACT=0.18; /* 對手固定反應時間，預估秒數固定不變 */
+const ROLL_SPEED=60; /* 滾動起步速度 公里/時，雙方同步 */
+function oppDistance(t){
+  const L=CONFIG.trackLength, p=Math.max(0,Math.min(1,t/R.oppEt));
+  const shape=Math.pow(p,1.72)*(1.72-0.72*p); /* 靜止起步形狀：初速 0、終點 L */
+  if(R.startType!=="roll") return L*shape;
+  /* 滾動起步：初速就是 60 公里/時，線性項給初速、形狀項給加速，終點仍在 oppEt 到達 */
+  const v0n=(ROLL_SPEED/3.6)*R.oppEt/L;
+  return L*(v0n*p+(1-v0n)*shape);
+}
+function rollRpm(){ /* 60 公里/時掛二檔的轉速，跟行進中同一條映射 */
+  return Math.round(2600+(ROLL_SPEED/gearMaxKmh(1))*7400); }
 const SPLITS=[[18.288,"60 英尺"],[100.584,"330 英尺"],[201.168,"八分之一英里"],[304.8,"1000 英尺"],[402.336,"四分之一英里"]];
 let audioCtx=null,osc=null,osc2=null,gainNode=null;
 function initAudio(){ if(audioCtx) return; try{
@@ -3182,11 +3226,12 @@ function setMsg(t,color){ const m=$("msg"); m.textContent=t; m.style.color=color
 function startCountdown(){
   const oppIdx=currentOppIdx(), opp=OPPONENTS[oppIdx];
   const roll=S.startType==="roll";
-  Object.assign(R,{phase:"tree",x:0,v:roll?60:0,gear:roll?1:0,t:0,react:0,oppX:0,lights:0,lightT:0,splits:{},
+  Object.assign(R,{phase:"tree",x:0,v:roll?ROLL_SPEED:0,gear:roll?1:0,rpm:roll?rollRpm():900,
+    t:0,react:0,oppX:0,rollX:0,lights:0,lightT:0,splits:{},
     shiftCut:0,mode:S.mode,oppIdx,oppEt:roll?opp.et*0.84:opp.et,oppName:opp.name,greenAt:0,
     treeAt:performance.now(),burnout:0,launchGrip:1,throttleGrace:0,startType:S.startType});
   $("resultCard").hidden=true;
-  setMsg(roll?"滾動起步：按住油門，綠燈放開全油門…":
+  setMsg(roll?"滾動中 60 公里/時 · 二檔，按住油門等綠燈…":
     (R.mode==="practice"?"練習：按住油門拉轉…":"按住油門拉轉…"),"#ffd75e");
   switchTab("race"); setRaceMode(true);
 }
@@ -3201,11 +3246,12 @@ function launch(){
   R.phase="run";
   R.react=Math.max(0,(performance.now()-R.greenAt)/1000); /* 真實反應時間：綠燈到放開 */
   R.t=0; R.throttleGrace=0.7;
-  if(R.startType==="roll"){ R.v=60; R.gear=1; } /* 滾動起步：60 公里/時、二檔出發 */
-  R.launchGrip=R.burnout>=0.8?1.13:1; /* 燒胎暖胎後起步抓地更好 */
+  if(R.startType==="roll"){ R.v=ROLL_SPEED; R.gear=1; R.rpm=rollRpm(); } /* 滾動起步：60 公里/時、二檔出發 */
+  R.launchGrip=R.startType==="roll"?1:(R.burnout>=0.8?1.13:1); /* 燒胎暖胎後起步抓地更好（滾動不燒胎） */
   setMsg(R.startType==="roll"?"滾動起步，衝！":
     (R.react<0.12?"完美起步！":(R.burnout>=0.8?"燒胎彈射！":"衝！")),"#37e08b");
-  spawnSmoke(388,343,26,true); spawnFlame(340,337,.8); bang(.8);
+  if(R.startType!=="roll") spawnSmoke(388,343,26,true);
+  spawnFlame(340,337,.8); bang(.8);
   setTimeout(()=>{ if(R.phase==="run") setMsg(""); },900);
 }
 function doShift(){
@@ -3278,24 +3324,39 @@ function loop(ts){
   }
   /* --- 邏輯 --- */
   if(R.phase==="tree"){
-    if(R.gas&&R.brake){ R.burnout+=dt;
-      if(Math.random()<.7) spawnSmoke(388,343,2,true);
-      if(R.burnout>0.25&&R.lights<3) setMsg("燒胎暖胎中…","#ffb300"); }
-    if(R.gas){ R.rpm=Math.min(9800,R.rpm+dt*5200);
-      if(R.rpm>S.tune.launch+900) R.rpm=S.tune.launch+Math.sin(ts/28)*260; }
-    else R.rpm=Math.max(900,R.rpm-dt*4200);
-    if(R.gas){ /* 按住油門才開始亮燈 */
+    const roll=R.startType==="roll";
+    if(roll){ /* 滾動中：背景與輪胎真的在動，速度維持 60、二檔轉速 */
+      R.v=ROLL_SPEED; R.gear=1; R.rollX+=ROLL_SPEED/3.6*dt; R.wheel+=ROLL_SPEED*dt;
+      R.rpm=rollRpm()+(R.gas?Math.sin(ts/28)*180:0);
+    }else{
+      if(R.gas&&R.brake){ R.burnout+=dt;
+        if(Math.random()<.7) spawnSmoke(388,343,2,true);
+        if(R.burnout>0.25&&R.lights<3) setMsg("燒胎暖胎中…","#ffb300"); }
+      if(R.gas){ R.rpm=Math.min(9800,R.rpm+dt*5200);
+        if(R.rpm>S.tune.launch+900) R.rpm=S.tune.launch+Math.sin(ts/28)*260; }
+      else R.rpm=Math.max(900,R.rpm-dt*4200);
+    }
+    if(R.gas||roll){ /* 靜止起步按住油門才亮燈；滾動起步車在滾、燈自己跑 */
       R.lightT+=dt;
       if(R.lightT>0.55){ R.lightT=0; R.lights++;
         if(R.lights===3) setMsg("預備…","#ffd75e");
         if(R.lights>=4){ R.lights=3; R.phase="green"; R.greenAt=performance.now();
-          setMsg("綠燈！放開起步！","#37e08b"); }
+          setMsg(roll?"綠燈！全油門衝！":"綠燈！放開起步！","#37e08b"); }
       }
     }
   } else if(R.phase==="green"){
-    if(R.gas&&R.brake){ R.burnout+=dt; if(Math.random()<.7) spawnSmoke(388,343,2,true); }
-    R.rpm=S.tune.launch+Math.sin(ts/28)*260;
-    if(performance.now()-R.greenAt>3500){ R.phase="idle"; setMsg("太慢了，重新按住油門","#ffd75e"); }
+    if(R.startType==="roll"){
+      R.v=ROLL_SPEED; R.gear=1; R.rollX+=ROLL_SPEED/3.6*dt; R.wheel+=ROLL_SPEED*dt;
+      R.rpm=rollRpm()+(R.gas?Math.sin(ts/28)*180:0);
+      /* 按住油門不放開也直接衝（反應時間照算 0.35 秒起跳），放開起步反應更快 */
+      if(R.gas&&performance.now()-R.greenAt>350) launch();
+      else if(performance.now()-R.greenAt>3500){ R.phase="idle"; R.v=0;
+        setMsg("太慢了，重新開始比賽","#ffd75e"); }
+    }else{
+      if(R.gas&&R.brake){ R.burnout+=dt; if(Math.random()<.7) spawnSmoke(388,343,2,true); }
+      R.rpm=S.tune.launch+Math.sin(ts/28)*260;
+      if(performance.now()-R.greenAt>3500){ R.phase="idle"; setMsg("太慢了，重新按住油門","#ffd75e"); }
+    }
   } else if(R.phase==="run"){
     R.t+=dt;
     if(R.throttleGrace>0) R.throttleGrace-=dt;
@@ -3323,11 +3384,8 @@ function loop(ts){
     for(const [d,n] of SPLITS)
       if(!R.splits[n]&&R.x>=d)
         R.splits[n]=R.t-((R.x-d)/Math.max(1,R.v/3.6)); /* 內插分段時間 */
-    if(R.mode!=="practice"){
-      const p=Math.min(1,(R.t)/R.oppEt);
-      R.oppX=Math.min(CONFIG.trackLength,
-        CONFIG.trackLength*Math.pow(p,1.72)*(1.72-0.72*p));
-    }else R.oppX=0;
+    if(R.mode!=="practice") R.oppX=oppDistance(R.t); /* 對手同步：滾動時初速也是 60 */
+    else R.oppX=0;
     if(R.x>=CONFIG.trackLength) finish();
   } else {
     R.rpm=Math.max(900,R.rpm-dt*3000); R.v=Math.max(0,R.v-dt*(R.brake?40:26));
@@ -3377,7 +3435,7 @@ function loop(ts){
     if(oppImg&&oppImg.naturalWidth&&oppScreenX>-420&&oppScreenX<1100)
       drawCar(oppImg,oppScreenX,203-(oppW*oppImg.naturalHeight/oppImg.naturalWidth)/2,oppW,false,0,.97,
         {wheel:2,wheelColor:1,wheelSize:1,wide:1,lip:1,skirt:1,spoiler:0,hood:0,bumper:1,inter:1,exhaust:0,height:1,hue:0,livery:0,para:0,tyre:2,caliper:0},
-        oppX*1.4,opp.car);
+        (oppX+((R.startType==="roll"&&(R.phase==="tree"||R.phase==="green"))?R.rollX:0))*1.4,opp.car);
   }
   /* 玩家車（下車道正中心 y=303、畫面水平正中心 x=480，不偏左不偏下） */
   const myImg=carImgs[S.car];
@@ -3755,7 +3813,7 @@ $("raceExit").addEventListener("click",()=>{
 });
 $("againBtn").addEventListener("click",()=>{
   $("resultCard").hidden=true; R.phase="idle"; R.v=0; R.x=0; R.oppX=0;
-  startCountdown(); showToast("按住油門拉轉，綠燈放開起步");
+  startCountdown(); showToast(S.startType==="roll"?"滾動中 60 公里/時 · 二檔，按住油門等綠燈衝":"按住油門拉轉，綠燈放開起步");
 });
 $("resultExitBtn").addEventListener("click",()=>{
   $("resultCard").hidden=true; R.phase="idle"; R.v=0; R.x=0; R.oppX=0; setMsg("");
@@ -4129,7 +4187,9 @@ function renderMatchup(st,et){
   root.classList.toggle("practice",practice);
   $("muTitle").textContent=practice?"自由練習":(champ?"錦標賽":"比賽");
   document.querySelectorAll("[data-mumode]").forEach(b=>b.classList.toggle("on",b.dataset.mumode===S.mode));
-  document.querySelectorAll("[data-starttype]").forEach(b=>b.classList.toggle("on",b.dataset.starttype===S.startType));
+  document.querySelectorAll("[data-starttype]").forEach(b=>{
+    b.classList.toggle("on",b.dataset.starttype===S.startType);
+    b.setAttribute("aria-pressed",b.dataset.starttype===S.startType?"true":"false"); });
   /* 個人最佳看板 */
   $("muPb").textContent=S.best?S.best.toFixed(3):"--.---";
   $("muPbSub").textContent=roll?"滾動不計最佳":(S.best?"秒":"還沒跑出成績");
@@ -4199,7 +4259,7 @@ function renderMatchup(st,et){
   body+=`<h3>成績單</h3><div id="muSlip">${$("slip").innerHTML}</div>
     <h3>操作說明</h3>
     <p>按「開始比賽」後，按住<b>油門</b>拉轉（可同時按住<b>煞車</b>燒胎暖胎），聖誕樹綠燈亮起放開起步；太早放開會紅燈犯規。起步後按住油門加速、放開噴火滑行，轉速進紅區按<b>升檔</b>。</p>
-    <p><b>靜止起步</b>：原地彈射，成績計入個人最佳。<b>滾動起步</b>：以 60 公里/時、二檔滾動出發，對手秒數同步縮短，成績不計個人最佳。</p>`;
+    <p><b>靜止起步</b>：原地彈射，成績計入個人最佳。<b>滾動起步</b>：雙方以 60 公里/時、二檔滾動中出發，按住油門等綠燈全油門衝（放開起步反應更快），對手同步滾動、秒數同步縮短，成績不計個人最佳。</p>`;
   $("muDrawerBody").innerHTML=body;
   document.querySelectorAll("[data-muopp]").forEach(el=>el.onclick=()=>{
     S.opp=+el.dataset.muopp; $("muDrawer").hidden=true; refreshUI();
@@ -4221,7 +4281,7 @@ $("muRace").onclick=e=>{
   initAudio(); if(audioCtx&&audioCtx.state==="suspended") audioCtx.resume();
   $("muDrawer").hidden=true;
   startCountdown();
-  showToast(S.startType==="roll"?"滾動起步：按住油門，綠燈放開全油門":"按住油門拉轉，綠燈放開起步");
+  showToast(S.startType==="roll"?"滾動中 60 公里/時 · 二檔，按住油門等綠燈衝":"按住油門拉轉，綠燈放開起步");
 };
 $("muDice").onclick=e=>{
   const btn=e.currentTarget; btn.blur();
@@ -4241,8 +4301,13 @@ document.querySelectorAll("[data-mumode]").forEach(b=>b.onclick=()=>{
   S.mode=b.dataset.mumode; refreshUI();
 });
 document.querySelectorAll("[data-starttype]").forEach(b=>b.onclick=()=>{
-  S.startType=b.dataset.starttype; refreshUI();
-  showToast(S.startType==="roll"?"滾動起步：60 公里/時出發，不計個人最佳":"靜止起步：原地彈射，計入個人最佳");
+  S.startType=b.dataset.starttype;
+  /* 先立刻切換按鈕亮燈，再刷新數據，點下去馬上有反應 */
+  document.querySelectorAll("[data-starttype]").forEach(x=>{
+    x.classList.toggle("on",x.dataset.starttype===S.startType);
+    x.setAttribute("aria-pressed",x.dataset.starttype===S.startType?"true":"false"); });
+  refreshUI(); queueSave();
+  showToast(S.startType==="roll"?"滾動起步：60 公里/時、二檔出發，不計個人最佳":"靜止起步：原地彈射，計入個人最佳");
 });
 
 
