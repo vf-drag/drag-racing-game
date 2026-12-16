@@ -1974,7 +1974,7 @@ body[data-screen="app"][data-tab="tune"] .sc-platform{
     </div>
     <div class="mu-stats rival" id="muOppStats" aria-label="對手數據"></div>
     <button class="mu-garage" id="muGarage" type="button">
-      <b>車庫調校 <em>›</em></b><small>比賽前先調好車</small>
+      <b>商店改裝 <em>›</em></b><small>比賽前先改好車</small>
     </button>
     <div class="mu-trackinfo"><b>賽道</b><span>四分之一英里 · 402 公尺</span>
       <div class="mu-minitrack" aria-hidden="true"><i></i></div>
@@ -2595,7 +2595,7 @@ function wheelSVG(styleIdx,colorIdx,tyreIdx,caliperIdx,scale){
 }
 /* 外觀圖示：每件外觀選項一張小圖 */
 function lookIcon(key,idx){
-  const c=idx===0?"#8fa0b8":"#ff2a3c",m="#c7d3e6",d="#46536b",k="#141a26";
+  const c=idx===0?"#8fa0b8":"#ff7a2f",m="#c7d3e6",d="#46536b",k="#141a26";
   const car=(extra,dy)=>`<path d="M5 36 L11 27 Q23 19 36 21 L48 27 L59 31 L60 38 L53 38 A7 7 0 0 0 39 38 L27 38 A7 7 0 0 0 13 38 L5 38 Z" fill="${d}" transform="translate(0 ${dy||0})"/><circle cx="20" cy="${38+(dy||0)}" r="6" fill="${k}" stroke="${m}" stroke-width="2"/><circle cx="46" cy="${38+(dy||0)}" r="6" fill="${k}" stroke="${m}" stroke-width="2"/>${extra||""}`;
   const wheel=(color,n,r)=>`<circle cx="32" cy="24" r="${r||17}" fill="${k}"/><circle cx="32" cy="24" r="${(r||17)-3}" fill="none" stroke="${color}" stroke-width="3.5"/>${spokes(32,24,(r||17)-5,n||5,color,4)}<circle cx="32" cy="24" r="4" fill="${m}"/>`;
   let body="";
@@ -3878,10 +3878,10 @@ function drawDyno(progress){
   const s=Math.max(.72,Math.min(1.3,Math.min(W/980,H/520)));
   /* 全幅背景：深色漸層 + 頂部微光，無外框、無內框 */
   let bg=g.createLinearGradient(0,0,0,H);
-  bg.addColorStop(0,"#141a28"); bg.addColorStop(.55,"#0a0e17"); bg.addColorStop(1,"#05070c");
+  bg.addColorStop(0,"#122036"); bg.addColorStop(.55,"#0a1626"); bg.addColorStop(1,"#060d18");
   g.fillStyle=bg; g.fillRect(0,0,W,H);
   let glow=g.createRadialGradient(W*.5,-H*.25,0,W*.5,-H*.25,W*.75);
-  glow.addColorStop(0,"rgba(255,42,60,.14)"); glow.addColorStop(1,"rgba(255,42,60,0)");
+  glow.addColorStop(0,"rgba(255,122,47,.16)"); glow.addColorStop(1,"rgba(255,122,47,0)");
   g.fillStyle=glow; g.fillRect(0,0,W,H);
   /* 圖表區：左右貼近邊緣，上留標題/圖例，下留軸標籤與抽屜操作列 */
   const cx0=Math.max(58,Math.min(92,W*.065)), cx1=W-Math.max(22,Math.min(44,W*.03));
@@ -4584,7 +4584,7 @@ body.race-mode .gauge.boostgauge{width:clamp(60px,16cqh,92px);margin-left:-12px}
     </button>
     <button type="button" class="sp-roam" id="spRoamBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 21L9.5 3"/><path d="M18 21L14.5 3"/><path d="M12 18v-2.5M12 12V9.5M12 6V3.5"/></svg>
-      <span><b>自由漫遊</b><small>白天城市街道 · 里程獎勵</small></span>
+      <span><b>自由漫遊</b><small>夜間雨天城市 · 里程獎勵</small></span>
     </button>
   </div>
 </div>
@@ -5114,17 +5114,18 @@ function roamLoop(now){
   }
   ROAM.ai=ROAM.ai.filter(a=>a.z>-14);
   engineSound(1100+ROAM.v*26,ROAM.gas||ROAM.v>5);
-  /* ---------- 繪圖：白天城市 ---------- */
+  /* ---------- 繪圖：夜間雨天城市 ---------- */
   const horizon=H*.40, cx=W/2;
   const shakeX=ROAM.shake?(Math.random()-.5)*10*ROAM.shake:0;
   const shakeY=ROAM.shake?(Math.random()-.5)*7*ROAM.shake:0;
   rg.save(); rg.translate(shakeX,shakeY);
   const sky=rg.createLinearGradient(0,0,0,horizon);
-  sky.addColorStop(0,"#6fb3e8"); sky.addColorStop(.65,"#a8d2f2"); sky.addColorStop(1,"#dceefb");
+  sky.addColorStop(0,"#081426"); sky.addColorStop(.65,"#10233c"); sky.addColorStop(1,"#1b3552");
   rg.fillStyle=sky; rg.fillRect(-12,-12,W+24,horizon+12);
-  /* 太陽與雲 */
-  rg.fillStyle="#fff3b0"; rg.beginPath(); rg.arc(W*.84,H*.13,26,0,7); rg.fill();
-  rg.fillStyle="rgba(255,255,255,.92)";
+  /* 月亮、霓虹光暈與雨雲 */
+  rg.fillStyle="rgba(255,122,47,.10)"; rg.beginPath(); rg.arc(W*.84,H*.13,42,0,7); rg.fill();
+  rg.fillStyle="#e8f1fc"; rg.beginPath(); rg.arc(W*.84,H*.13,22,0,7); rg.fill();
+  rg.fillStyle="rgba(16,30,48,.88)";
   for(let i=0;i<5;i++){
     const cloudX=((i*271-ROAM.dist*1.5)%(W+260)+(W+260))%(W+260)-130;
     const cloudY=26+(i%3)*30;
@@ -5135,7 +5136,7 @@ function roamLoop(now){
     rg.fill();
   }
   /* 遠山 */
-  rg.fillStyle="#7fa8c9";
+  rg.fillStyle="#14263e";
   rg.beginPath(); rg.moveTo(0,horizon);
   for(let x=0;x<=W;x+=40) rg.lineTo(x,horizon-26-Math.abs(Math.sin(x*.011+2))*44);
   rg.lineTo(W,horizon); rg.closePath(); rg.fill();
@@ -5149,10 +5150,10 @@ function roamLoop(now){
       const bw=34+t*150, bh=(46+((i*67)%70))*(.35+t*1.15);
       const bx=cx+side*(roadHalfTop+(roadHalfBot-roadHalfTop)*t+10+t*26)-(side<0?bw:0);
       const by=horizon+(H-horizon)*Math.pow(t,1.7);
-      const cols=["#c9d4e2","#b7c6da","#d8c9b8","#a9bcd2","#c4b2c9"];
+      const cols=["#16263e","#1b2f4a","#122238","#1e344e","#152a44"];
       rg.fillStyle=cols[(i+(side>0?2:0))%cols.length];
       rg.fillRect(bx,by-bh,bw,bh);
-      rg.fillStyle="rgba(40,60,90,.55)";
+      rg.fillStyle="rgba(255,190,110,.72)";
       const winW=Math.max(3,bw*.13), winH=Math.max(4,bh*.09);
       for(let wy=by-bh+8;wy<by-8;wy+=winH+6)
         for(let wx=bx+6;wx<bx+bw-8;wx+=winW+6)
@@ -5160,19 +5161,30 @@ function roamLoop(now){
     }
   }
   /* 路面 */
-  rg.fillStyle="#7d9b6a"; rg.fillRect(-12,horizon,W+24,H-horizon+12);
+  rg.fillStyle="#0c1a28"; rg.fillRect(-12,horizon,W+24,H-horizon+12);
   rg.beginPath();
   rg.moveTo(cx-roadHalfTop-16,horizon); rg.lineTo(cx+roadHalfTop+16,horizon);
   rg.lineTo(cx+roadHalfBot+74,H+10); rg.lineTo(cx-roadHalfBot-74,H+10);
-  rg.closePath(); rg.fillStyle="#b9c2cc"; rg.fill();
+  rg.closePath(); rg.fillStyle="#22344a"; rg.fill();
   rg.beginPath();
   rg.moveTo(cx-roadHalfTop,horizon); rg.lineTo(cx+roadHalfTop,horizon);
   rg.lineTo(cx+roadHalfBot,H+10); rg.lineTo(cx-roadHalfBot,H+10);
   rg.closePath();
   const asph=rg.createLinearGradient(0,horizon,0,H);
-  asph.addColorStop(0,"#4a505c"); asph.addColorStop(1,"#2e333c");
+  asph.addColorStop(0,"#16263a"); asph.addColorStop(1,"#0a141f");
   rg.fillStyle=asph; rg.fill();
-  /* 路肩紅白 */
+  /* 濕地反光：橘色與藍色光暈拉長在路面 */
+  for(const [rx,rc] of [[.30,"rgba(255,122,47,.16)"],[.70,"rgba(90,170,255,.15)"],[.5,"rgba(255,198,26,.10)"]]){
+    const rgrad=rg.createLinearGradient(0,horizon,0,H);
+    rgrad.addColorStop(0,"rgba(0,0,0,0)"); rgrad.addColorStop(1,rc);
+    rg.fillStyle=rgrad; rg.beginPath();
+    rg.moveTo(cx+(rx-.5)*roadHalfTop*1.4,horizon);
+    rg.lineTo(cx+(rx-.5)*roadHalfTop*1.4+8,horizon);
+    rg.lineTo(cx+(rx-.5)*roadHalfBot*1.7+34,H);
+    rg.lineTo(cx+(rx-.5)*roadHalfBot*1.7-34,H);
+    rg.closePath(); rg.fill();
+  }
+  /* 路肩橘白 */
   for(const side of[-1,1]){
     for(let i=0;i<14;i++){
       const seg=((i*12-(ROAM.dist%12))+168)%168;
@@ -5181,7 +5193,7 @@ function roamLoop(now){
       const y1=horizon+(H-horizon)*Math.pow(t1,1.7);
       const x0=cx+side*(roadHalfTop+(roadHalfBot-roadHalfTop)*t0);
       const x1=cx+side*(roadHalfTop+(roadHalfBot-roadHalfTop)*t1);
-      rg.strokeStyle=i%2?"#e8ecf2":"#c94f4f";
+      rg.strokeStyle=i%2?"rgba(190,220,255,.85)":"#ff7a2f";
       rg.lineWidth=2+t0*7;
       rg.beginPath(); rg.moveTo(x0,y0); rg.lineTo(x1,y1); rg.stroke();
     }
@@ -5195,7 +5207,7 @@ function roamLoop(now){
       const y1=horizon+(H-horizon)*Math.pow(t1,1.7);
       const x0=cx+lx*2*(roadHalfTop+(roadHalfBot-roadHalfTop)*t0)*.62;
       const x1=cx+lx*2*(roadHalfTop+(roadHalfBot-roadHalfTop)*t1)*.62;
-      rg.strokeStyle="rgba(255,255,255,.9)";
+      rg.strokeStyle="rgba(190,220,255,.85)";
       rg.lineWidth=1.5+t0*5;
       rg.beginPath(); rg.moveTo(x0,y0); rg.lineTo(x1,y1); rg.stroke();
     }
@@ -5224,6 +5236,13 @@ function roamLoop(now){
     {spoiler:(S.look.spoiler||0)>=2,brake:ROAM.brake,plate:"VF-402"});
   rg.restore();
   rg.restore();
+  /* 雨絲 */
+  rg.strokeStyle="rgba(174,216,255,.34)"; rg.lineWidth=1.2; rg.beginPath();
+  for(let i=0;i<90;i++){
+    const rx=((i*97+now*.28)%(W+80))-40, ry=((i*61+now*.55)%(H+60))-30;
+    rg.moveTo(rx,ry); rg.lineTo(rx-5,ry+17);
+  }
+  rg.stroke();
   /* HUD */
   document.getElementById("spRoamSpeed").textContent=Math.round(ROAM.v);
   document.getElementById("spRoamDist").textContent=
@@ -5294,6 +5313,806 @@ body[data-screen="menu"] .sp-neon{display:block;position:absolute;left:30.5%;top
   .mu-tree-lights{top:clamp(46px,11.5cqh,96px)}
 }
 </style>
+<!-- ===== 貨架式商店 + 全站夜間雨天車庫深藍橘色統一（原創疊加層） ===== -->
+<style>
+:root{--acc:#ff7a2f;--acc2:#e85d0c;--line:rgba(150,195,255,.25);--mut2:#9fb8d8}
+html,body,#gameRoot{background:#070d16;color:#eef4fc;
+  font-family:"Segoe UI",system-ui,-apple-system,"Microsoft JhengHei",sans-serif}
+button,.btn,.buy,select,input{font-family:inherit}
+h1,h2,h3,.panel h2,.mu-title,.sp-name{font-style:italic}
+::selection{background:#ff7a2f;color:#fff}
+
+/* ---- 夜間雨天車庫場景（所有頁面同一場景） ---- */
+#scene{background:linear-gradient(180deg,#0a1220 0,#0d1626 55%,#070b13 100%)}
+.sc-wood,.sc-partswall,.sc-dynowall,.sc-hex,.sc-cabinet,.sc-shelf,.sc-tires,
+.sc-neon,.sc-turbo-neon,.sc-dynoscreen,.sc-rollers,.sp-neon{display:none!important}
+.sc-garagewall{opacity:1!important;inset:0 0 22% 0;
+  background:
+   radial-gradient(560px 200px at 50% 0%,rgba(140,190,255,.16),transparent 65%),
+   radial-gradient(420px 180px at 88% 18%,rgba(255,122,47,.12),transparent 70%),
+   repeating-linear-gradient(0deg,rgba(0,0,0,.42) 0 2px,transparent 2px 26px),
+   repeating-linear-gradient(90deg,rgba(0,0,0,.30) 0 2px,transparent 2px 64px),
+   linear-gradient(180deg,#223146,#16222f 58%,#101a26);
+  box-shadow:inset 0 -60px 80px rgba(0,0,0,.65)}
+.sc-garagewall:before{left:39%;top:17%;width:34%;height:83%;opacity:1;border:3px solid #0a111c;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 22%),
+   repeating-linear-gradient(0deg,#33445c 0 17px,#1c2939 17px 20px);
+  box-shadow:inset 0 0 70px rgba(0,0,0,.75),0 0 0 2px rgba(160,200,255,.08)}
+.sc-garagewall:after{display:none!important}
+#scene .floor{height:24%;
+  background:
+   radial-gradient(420px 70px at 36% 12%,rgba(255,122,47,.20),transparent 70%),
+   radial-gradient(520px 80px at 72% 8%,rgba(90,170,255,.16),transparent 70%),
+   repeating-linear-gradient(90deg,transparent 0 90px,rgba(170,215,255,.05) 90px 92px),
+   linear-gradient(180deg,#1b2739,#0d1521 45%,#05080f);
+  box-shadow:inset 0 2px 0 rgba(170,215,255,.28),inset 0 34px 44px rgba(140,190,255,.07)}
+#scene .floor:after{background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(170,215,255,.05) 118px 120px),
+  repeating-linear-gradient(0deg,transparent 0 54px,rgba(170,215,255,.04) 54px 56px)}
+.sc-platform{border:0!important;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 50%,rgba(255,140,60,.26) 0,rgba(90,170,255,.13) 46%,transparent 72%)!important;
+  box-shadow:none!important}
+.sc-platform:after{content:none!important}
+.sp-rain{opacity:.5}
+body[data-screen="menu"] .sp-rain{opacity:1}
+body[data-tab="dyno"] .sp-rain,body[data-tab="race"] .sp-rain{opacity:0}
+body.race-mode .sp-rain{display:none}
+
+/* ---- 通用面板 / 按鈕：深藍 + 橘 ---- */
+.panel{background:linear-gradient(180deg,rgba(16,26,42,.96),rgba(8,14,24,.96))!important;
+  border:1px solid rgba(150,195,255,.28)!important;border-radius:16px!important;
+  box-shadow:0 24px 54px rgba(0,0,0,.6),inset 0 1px 0 rgba(170,215,255,.12)!important;
+  scrollbar-color:#ff7a2f #101a2a}
+.panel h2{color:#f2f6fc}
+.page-sub{color:#ff9a55!important}
+.page-sub:before{background:linear-gradient(90deg,#ff7a2f,#ffc61a)!important;box-shadow:0 0 10px rgba(255,122,47,.55)!important}
+.panel p{color:#a9c0dc}
+.btn{border:1px solid rgba(255,180,120,.65)!important;border-radius:13px;
+  background:linear-gradient(180deg,#ff8a3d,#e85d0c)!important;color:#fff!important;
+  box-shadow:0 12px 26px rgba(232,93,12,.35),inset 0 1px 0 rgba(255,255,255,.45)!important}
+.btn.shift{background:linear-gradient(180deg,#22344e,#121e30)!important;
+  border:1px solid rgba(150,195,255,.35)!important;box-shadow:0 12px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(170,215,255,.2)!important}
+.buy{border:1px solid rgba(150,195,255,.3)!important;border-radius:12px;
+  background:linear-gradient(180deg,#22344e,#141f31)!important;color:#eef4fc!important;
+  box-shadow:0 8px 20px rgba(0,0,0,.42),inset 0 1px 0 rgba(170,215,255,.16)!important}
+.buy:hover{border-color:rgba(255,154,85,.8)!important;filter:brightness(1.14)}
+.card,.opp,.carcard,.kit{background:linear-gradient(180deg,rgba(22,36,56,.92),rgba(12,20,34,.92))!important;
+  border:1px solid rgba(150,195,255,.22)!important;border-radius:14px!important}
+.opp.sel,.carcard.sel,.kit.sel{border-color:rgba(255,138,61,.85)!important;
+  box-shadow:0 0 0 1px rgba(255,138,61,.5),0 10px 24px rgba(0,0,0,.45)!important}
+.card .d,.opp small,.carcard small{color:#9fb8d8!important}
+.good{color:#5eeaa0!important}.warn{color:#ffc61a!important}
+.group-head,.sub-head{color:#f2f6fc!important}
+.group-head:before,.sub-head:before{background:linear-gradient(180deg,#ff8a3d,#e85d0c)!important;box-shadow:0 0 10px rgba(255,122,47,.55)!important}
+.sub-head:after{background:linear-gradient(90deg,rgba(255,122,47,.5),transparent)!important}
+.gh-count{color:#bcd6f2!important;border-color:rgba(150,195,255,.3)!important;background:rgba(20,34,54,.8)!important}
+select{background:#101c2e!important;border:1px solid rgba(150,195,255,.35)!important;color:#eef4fc!important}
+input[type=range]{accent-color:#ff7a2f}
+.row{border-bottom:1px dashed rgba(150,195,255,.18)!important}
+.row output{color:#ffb37a!important}
+.moneybox{background:linear-gradient(180deg,rgba(16,26,42,.95),rgba(8,14,24,.95))!important;
+  border:1px solid rgba(255,154,85,.55)!important;border-radius:999px!important;color:#5eeaa0!important;
+  box-shadow:0 14px 30px rgba(0,0,0,.5)!important}
+#toast{background:rgba(10,18,30,.95)!important;border:1px solid rgba(255,154,85,.6)!important;color:#fff!important}
+.tabs{display:none!important}
+.garage-cards,.parts-bar{display:none!important}
+.tune-bar{bottom:70px!important}
+.tune-bar button{background:linear-gradient(180deg,rgba(22,36,56,.95),rgba(12,20,34,.95))!important;
+  border:1px solid rgba(150,195,255,.3)!important;color:#c9d8ec!important;border-radius:12px!important}
+.tune-bar button.on{background:linear-gradient(180deg,#ff8a3d,#e85d0c)!important;color:#fff!important;
+  border-color:rgba(255,180,120,.7)!important;box-shadow:0 10px 24px rgba(232,93,12,.35)!important}
+body[data-screen="app"] .panel{top:54px;bottom:70px}
+body[data-screen="app"][data-tab="tune"] #sceneCarWrap{top:40%}
+.ecu-chip{background:linear-gradient(180deg,#1a2a44,#101c2e)!important;border:1px solid rgba(150,195,255,.3)!important;color:#dbe8f8!important}
+.ecu-chip.on{border-color:#ff8a3d!important;box-shadow:0 0 0 1px rgba(255,138,61,.55),0 10px 24px rgba(0,0,0,.45)!important}
+
+/* ---- 主選單 ---- */
+.sp-bottomnav{display:none!important}
+.sp-actions{bottom:70px!important}
+.sp-actions .sp-roam small{color:#9fd8a8!important}
+body[data-screen="menu"] #sceneCarWrap{bottom:92px}
+body[data-screen="menu"] .sc-platform{bottom:66px}
+#spPlate{border-left-color:#ff7a2f!important}
+
+/* ---- 統一底部導覽 ---- */
+#uniNav{position:absolute;left:10px;right:10px;z-index:35;height:52px;
+  bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:5px;
+  background:linear-gradient(180deg,rgba(16,26,42,.96),rgba(8,14,24,.96));
+  border:1px solid rgba(150,195,255,.28);border-radius:15px;
+  box-shadow:0 -12px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(170,215,255,.14);backdrop-filter:blur(10px)}
+#uniNav button{border:0;border-radius:10px;background:transparent;color:#b9cee8;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;
+  font-size:15px;font-weight:1000;font-style:italic;letter-spacing:.14em}
+#uniNav button svg{width:19px;height:19px;flex:0 0 auto}
+#uniNav button.on{background:linear-gradient(180deg,#ff8a3d,#e85d0c);color:#fff;
+  box-shadow:0 8px 20px rgba(232,93,12,.4),inset 0 1px 0 rgba(255,255,255,.45)}
+#uniNav button:active{transform:translateY(1px)}
+body.race-mode #uniNav{display:none!important}
+body[data-screen="app"][data-tab="race"]:not(.race-mode) #uniNav{display:none!important}
+#spRoam.open ~ #uniNav{display:none!important}
+
+/* ---- 貨架式商店 ---- */
+#shop{position:absolute;inset:0;z-index:18;display:none;flex-direction:column;
+  padding:6px 12px calc(64px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body[data-screen="app"][data-tab="shop"] #shop{display:flex}
+body[data-tab="shop"] #sceneCarWrap,body[data-tab="shop"] .sc-platform{opacity:0!important}
+.shop-head{flex:0 0 auto;display:flex;align-items:center;gap:14px;min-height:44px;padding-right:132px}
+.shop-title{display:flex;align-items:baseline;gap:10px;min-width:0}
+.shop-title h2{margin:0;font-size:27px;font-weight:1000;letter-spacing:.12em;color:#fff;
+  text-shadow:0 2px 0 rgba(90,108,132,.8),0 8px 20px rgba(0,0,0,.7)}
+.shop-title h2 span{color:#ff7a2f}
+.shop-title small{font-size:12.5px;font-weight:900;letter-spacing:.1em;color:#9fb8d8;white-space:nowrap}
+.shop-stats{margin-left:auto;display:flex;gap:6px}
+.shop-stats div{background:rgba(10,18,30,.85);border:1px solid rgba(150,195,255,.25);border-radius:10px;
+  padding:4px 11px;text-align:center;min-width:64px}
+.shop-stats b{display:block;font-size:15px;font-weight:1000;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.shop-stats span{display:block;font-size:9.5px;font-weight:900;letter-spacing:.18em;color:#8fa8c8}
+.shop-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:118px minmax(0,1fr) 200px;gap:10px;margin-top:6px}
+#shopCats{display:flex;flex-direction:column;gap:6px;min-height:0}
+#shopCats button{flex:1 1 0;min-height:38px;border:1px solid rgba(150,195,255,.25);border-radius:12px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(20,32,50,.94),rgba(10,18,30,.94));color:#c9d8ec;
+  display:flex;align-items:center;gap:8px;padding:5px 10px;text-align:left;
+  box-shadow:0 10px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(170,215,255,.12)}
+#shopCats button svg{width:20px;height:20px;flex:0 0 auto;color:#ffb37a}
+#shopCats button b{display:block;font-size:16px;font-weight:1000;font-style:italic;letter-spacing:.14em;line-height:1.1}
+#shopCats button small{display:block;font-size:10.5px;font-weight:800;color:#8fa8c8;letter-spacing:.06em}
+#shopCats button.on{background:linear-gradient(180deg,#ff8a3d,#e85d0c);color:#fff;border-color:rgba(255,180,120,.75);
+  box-shadow:0 12px 26px rgba(232,93,12,.4),inset 0 1px 0 rgba(255,255,255,.45)}
+#shopCats button.on svg{color:#fff}#shopCats button.on small{color:#ffe3cf}
+.shop-shelfwrap{min-width:0;min-height:0;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,rgba(13,22,37,.88),rgba(8,14,24,.9));
+  border:1px solid rgba(150,195,255,.22);border-radius:16px;padding:8px 10px 4px;
+  box-shadow:0 24px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(170,215,255,.1)}
+.shop-shelfhead{flex:0 0 auto;display:flex;align-items:baseline;gap:10px;min-height:22px}
+.shop-shelfhead b{font-size:16px;font-weight:1000;font-style:italic;letter-spacing:.12em;color:#fff}
+.shop-shelfhead span{font-size:11.5px;font-weight:800;color:#9fb8d8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shop-shelfhead em{margin-left:auto;font-style:normal;font-size:11px;font-weight:900;letter-spacing:.1em;color:#ffb37a;white-space:nowrap}
+.shop-scroll{flex:1 1 auto;min-height:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#ff7a2f #101a2a;padding:2px 1px 6px;scroll-snap-type:x proximity}
+.shop-scroll::-webkit-scrollbar{height:6px}
+.shop-scroll::-webkit-scrollbar-thumb{background:#ff7a2f;border-radius:99px}
+.shop-scroll::-webkit-scrollbar-track{background:#101a2a;border-radius:99px}
+.shop-shelves{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,minmax(0,1fr));
+  gap:10px;height:100%;width:max-content}
+.shop-item{position:relative;width:140px;scroll-snap-align:start;cursor:pointer;color:#eef4fc;text-align:center;
+  border:1px solid rgba(150,195,255,.2);border-radius:12px;padding:13px 7px 4px;
+  display:flex;flex-direction:column;align-items:center;min-height:0;
+  background:
+   radial-gradient(circle,rgba(170,215,255,.16) 1.2px,transparent 1.7px) 0 0/14px 14px,
+   linear-gradient(180deg,rgba(34,50,74,.92),rgba(16,27,44,.94));
+  box-shadow:inset 0 1px 0 rgba(170,215,255,.14),inset 0 -18px 26px rgba(0,0,0,.4),0 12px 24px rgba(0,0,0,.4)}
+.shop-item.wide{width:198px}
+.shop-item:active{transform:translateY(1px)}
+.shop-item .si-sub{position:absolute;left:8px;top:5px;font-size:9.5px;font-weight:900;letter-spacing:.14em;color:#8fa8c8}
+.shop-item .si-badge{position:absolute;right:7px;top:5px;font-size:9.5px;font-weight:1000;letter-spacing:.06em;
+  color:#0d2b1a;background:linear-gradient(180deg,#7df0b2,#37c878);border-radius:99px;padding:1px 7px}
+.shop-item .si-badge.own{color:#3a2400;background:linear-gradient(180deg,#ffd75e,#ffb300)}
+.shop-item .si-art{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;width:100%;
+  filter:drop-shadow(0 10px 10px rgba(0,0,0,.65))}
+.shop-item .si-art svg{height:100%;width:auto;max-width:112px;transform:scale(1.35)}
+.shop-item .si-art img{height:100%;width:auto;max-width:100%;object-fit:contain}
+.shop-item .si-name{flex:0 0 auto;display:block;margin-top:2px;font-size:14.5px;font-weight:1000;font-style:italic;letter-spacing:.04em;
+  line-height:1.15;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.shop-item .si-meta{flex:0 0 auto;display:block;font-size:10.5px;font-weight:800;color:#9fb8d8;line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.shop-item .si-plank{flex:0 0 auto;display:block;width:calc(100% + 8px);height:9px;margin-top:3px;border-radius:2px;position:relative;
+  background:linear-gradient(180deg,#a9743f 0,#7d5227 45%,#54371a 100%);
+  box-shadow:0 4px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,220,170,.55)}
+.shop-item .si-plank:before,.shop-item .si-plank:after{content:"";position:absolute;top:9px;width:7px;height:8px;
+  background:linear-gradient(180deg,#5b6b82,#2c3a4f);clip-path:polygon(0 0,100% 0,100% 100%)}
+.shop-item .si-plank:before{left:10px}.shop-item .si-plank:after{right:10px;transform:scaleX(-1)}
+.shop-item .si-tag{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;margin-top:3px;transform:rotate(-2.5deg);
+  background:linear-gradient(180deg,#ffb37a,#ff7a2f);color:#2a1400;border-radius:4px 9px 9px 4px;
+  padding:1px 9px 1px 7px;font-size:12.5px;font-weight:1000;font-variant-numeric:tabular-nums;white-space:nowrap;
+  box-shadow:0 5px 10px rgba(0,0,0,.45)}
+.shop-item .si-tag:before{content:"";width:6px;height:6px;border-radius:50%;background:#101c2e;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.65)}
+.shop-item .si-tag.free{background:linear-gradient(180deg,#7df0b2,#37c878);color:#0d2b1a}
+.shop-rail{min-height:0;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.shop-plan{flex:1 1 auto;display:flex;flex-direction:column}
+.shop-plan .plan-row{flex:1 1 auto;align-content:center}
+.shop-rec,.shop-plan{background:linear-gradient(180deg,rgba(20,32,50,.95),rgba(10,18,30,.95));
+  border:1px solid rgba(150,195,255,.25);border-radius:14px;padding:8px 10px;
+  box-shadow:0 16px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(170,215,255,.12)}
+.shop-rec h3,.shop-plan h3{margin:0 0 4px;font-size:13px;font-weight:1000;letter-spacing:.2em;color:#ffb37a}
+.shop-rec .rec-main{display:flex;gap:9px;align-items:center}
+.shop-rec .rec-art{flex:0 0 auto;width:52px;height:52px;display:grid;place-items:center;
+  background:radial-gradient(circle,rgba(170,215,255,.14) 1.2px,transparent 1.7px) 0 0/12px 12px,rgba(10,18,30,.8);
+  border:1px solid rgba(150,195,255,.22);border-radius:10px}
+.shop-rec .rec-art svg{width:44px;height:44px}
+.shop-rec b{display:block;font-size:13.5px;font-weight:1000;font-style:italic;line-height:1.2;color:#fff}
+.shop-rec small{display:block;margin-top:1px;font-size:11px;font-weight:800;color:#9fb8d8;line-height:1.3}
+.shop-rec .rec-gain{color:#5eeaa0;font-weight:1000}
+.shop-rec button{width:100%;margin-top:6px;border:0;border-radius:10px;cursor:pointer;padding:8px;
+  background:linear-gradient(180deg,#ff8a3d,#e85d0c);color:#fff;font-size:13.5px;font-weight:1000;font-style:italic;letter-spacing:.1em;
+  box-shadow:0 10px 22px rgba(232,93,12,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+.shop-plan .plan-row{display:grid;grid-template-columns:52px 1fr 44px;align-items:center;gap:7px;margin-top:4px;
+  font-size:11px;font-weight:900;color:#b9cee8}
+.shop-plan .plan-bar{height:7px;border-radius:99px;background:#0a1422;overflow:hidden}
+.shop-plan .plan-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff7a2f,#ffc61a)}
+.shop-plan .plan-row output{text-align:right;color:#ffb37a;font-variant-numeric:tabular-nums}
+.shop-try{flex:0 0 auto;border:1px solid rgba(150,195,255,.35);border-radius:12px;cursor:pointer;padding:8px;
+  background:linear-gradient(180deg,#22344e,#121e30);color:#fff;font-size:16px;font-weight:1000;font-style:italic;letter-spacing:.16em;
+  box-shadow:0 12px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(170,215,255,.2)}
+
+/* ---- 商店詳情 ---- */
+#shopDetail{position:absolute;inset:0;z-index:30;display:grid;place-items:center;
+  padding:14px 14px calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:rgba(4,8,15,.66);backdrop-filter:blur(3px)}
+#shopDetail[hidden]{display:none!important}
+.sd-panel{width:min(660px,94cqw);height:min(316px,100%);display:grid;grid-template-columns:216px minmax(0,1fr);gap:0;
+  background:linear-gradient(180deg,#16263e,#0a1422);border:1px solid rgba(255,154,85,.5);border-radius:16px;overflow:hidden;
+  box-shadow:0 30px 70px rgba(0,0,0,.7),inset 0 1px 0 rgba(170,215,255,.16)}
+.sd-left{padding:14px;display:flex;flex-direction:column;align-items:center;text-align:center;min-height:0;
+  background:radial-gradient(circle,rgba(170,215,255,.13) 1.2px,transparent 1.7px) 0 0/14px 14px,
+   linear-gradient(180deg,rgba(34,50,74,.9),rgba(14,24,40,.95));
+  border-right:1px solid rgba(150,195,255,.2)}
+.sd-left .sd-art{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;width:100%;
+  filter:drop-shadow(0 14px 14px rgba(0,0,0,.65))}
+.sd-left .sd-art svg{width:112px;height:112px;max-height:100%}
+.sd-left .sd-art img{max-width:100%;max-height:104px;object-fit:contain}
+.sd-left h3{margin:4px 0 2px;font-size:19px;font-weight:1000;letter-spacing:.06em;color:#fff}
+.sd-left p{margin:0;font-size:11.5px;font-weight:700;line-height:1.5;color:#9fb8d8}
+.sd-left .sd-plank{width:100%;height:10px;margin-top:8px;border-radius:2px;
+  background:linear-gradient(180deg,#a9743f,#7d5227 45%,#54371a);box-shadow:0 5px 10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,220,170,.55)}
+.sd-right{display:flex;flex-direction:column;min-height:0;padding:12px 14px}
+.sd-head{display:flex;align-items:center;gap:10px}
+.sd-head b{font-size:15px;font-weight:1000;font-style:italic;letter-spacing:.12em;color:#ffb37a}
+.sd-head span{font-size:11.5px;font-weight:800;color:#8fa8c8}
+.sd-close{margin-left:auto;border:1px solid rgba(150,195,255,.4);border-radius:999px;cursor:pointer;
+  background:#101c2e;color:#fff;font-weight:900;padding:6px 13px}
+.sd-opts{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:9px;
+  display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;scrollbar-color:#ff7a2f #101a2a;padding-right:2px}
+.sd-opt{display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;color:#eef4fc;
+  border:1px solid rgba(150,195,255,.25);border-radius:11px;padding:8px 11px;min-height:46px;
+  background:linear-gradient(180deg,rgba(26,42,64,.92),rgba(14,24,40,.92))}
+.sd-opt.sel{border-color:#ff8a3d;box-shadow:0 0 0 1px rgba(255,138,61,.6),0 10px 22px rgba(0,0,0,.4)}
+.sd-opt .so-grow{flex:1;min-width:0}
+.sd-opt b{display:block;font-size:14.5px;font-weight:1000;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sd-opt small{display:block;margin-top:1px;font-size:11.5px;font-weight:800;color:#9fb8d8;line-height:1.35}
+.sd-opt .so-state{flex:0 0 auto;font-size:11px;font-weight:1000;letter-spacing:.05em;border-radius:99px;padding:2px 9px;
+  color:#bcd6f2;background:rgba(20,34,54,.9);border:1px solid rgba(150,195,255,.3);white-space:nowrap}
+.sd-opt .so-state.fit{color:#0d2b1a;background:linear-gradient(180deg,#7df0b2,#37c878);border:0}
+.sd-opt .so-state.own{color:#3a2400;background:linear-gradient(180deg,#ffd75e,#ffb300);border:0}
+.sd-opt .so-price{flex:0 0 auto;font-size:14px;font-weight:1000;color:#ffb37a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sd-foot{flex:0 0 auto;display:flex;align-items:center;gap:12px;margin-top:10px;padding-top:10px;
+  border-top:1px solid rgba(150,195,255,.2)}
+.sd-total{min-width:0}
+.sd-total b{display:block;font-size:17px;font-weight:1000;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sd-total small{display:block;font-size:11.5px;font-weight:900;color:#5eeaa0;white-space:nowrap}
+.sd-confirm{margin-left:auto;flex:0 0 auto;border:0;border-radius:12px;cursor:pointer;padding:12px 22px;
+  background:linear-gradient(180deg,#ff8a3d,#e85d0c);color:#fff;font-size:16px;font-weight:1000;font-style:italic;letter-spacing:.1em;
+  box-shadow:0 12px 26px rgba(232,93,12,.4),inset 0 1px 0 rgba(255,255,255,.45)}
+.sd-confirm:disabled{opacity:.45;cursor:default;box-shadow:none}
+
+/* ---- 馬力機 ---- */
+body[data-tab="dyno"][data-screen="app"] #tab-dyno{background:#081120!important}
+.dyno-drawer{background:linear-gradient(180deg,rgba(20,32,50,.96),rgba(8,14,24,.97))!important;
+  border:1px solid rgba(255,154,85,.45)!important;bottom:70px!important}
+.dyno-info{background:rgba(10,18,30,.92)!important;border:1px solid rgba(150,195,255,.3)!important;
+  bottom:calc(152px + var(--dyno-safe,0px))!important}
+.dyno-drawer-bar .dyno-toggle{border-color:rgba(255,154,85,.6)!important;color:#ffb37a!important}
+.dyno-drawer.open .dyno-toggle{background:linear-gradient(180deg,#ff8a3d,#e85d0c)!important;color:#fff!important}
+#mapGrid th{color:#9fb8d8!important}
+#mapGrid td{border-bottom:1px solid rgba(150,195,255,.12)!important}
+#mapGrid input{background:#101c2e!important;color:#eef4fc!important;border:1px solid rgba(150,195,255,.25)!important}
+#mapGrid input:focus{outline:2px solid #ff7a2f!important;background:#16263e!important}
+
+/* ---- 對戰頁：夜間濕地賽道 ---- */
+#matchup{background:#081120!important}
+.mu-stage{background:
+  radial-gradient(620px 200px at 50% -6%,rgba(140,190,255,.2),transparent 65%),
+  radial-gradient(420px 160px at 90% 12%,rgba(255,122,47,.16),transparent 70%),
+  linear-gradient(180deg,#0d1a2e 0,#14263f 30%,#1a2f47 46%,#101e30 60%,#0a141f 100%)!important}
+.mu-crowd{filter:brightness(.5) saturate(.65)}
+.mu-stands{background:repeating-linear-gradient(180deg,#1c2f47 0 13px,#122238 13px 15px,#243a56 15px 28px,#122238 28px 30px)!important}
+.mu-building{background:linear-gradient(90deg,#16263e,#22344e 30%,#182a42)!important}
+.mu-building:before{background:repeating-linear-gradient(0deg,rgba(255,190,110,.5) 0 7px,transparent 7px 24px),
+  repeating-linear-gradient(90deg,transparent 0 16px,rgba(0,0,0,.35) 16px 18px)!important}
+.mu-tree{background:radial-gradient(circle at 38% 32%,#1d3a34,#10241f 62%,#0a1814)!important}
+.mu-fence{border-top-color:rgba(190,220,255,.7)!important;border-bottom-color:rgba(190,220,255,.5)!important;opacity:.55!important}
+.mu-wall{background:linear-gradient(180deg,#2a3e58,#1a2a42 70%,#122036)!important}
+.mu-wall:before{background:#ff7a2f!important}
+.mu-track{background:
+  radial-gradient(460px 60px at 28% 30%,rgba(255,122,47,.18),transparent 70%),
+  radial-gradient(460px 60px at 74% 30%,rgba(90,170,255,.16),transparent 70%),
+  repeating-linear-gradient(90deg,transparent 0 90px,rgba(170,215,255,.05) 90px 92px),
+  linear-gradient(180deg,#1b2a3e,#101c2c 40%,#0a141f)!important}
+.mu-back{background:linear-gradient(180deg,#22344e,#121e30)!important;border:1px solid rgba(150,195,255,.45)!important;
+  border-radius:11px!important;font-style:italic}
+.mu-title{color:#fff!important;font-style:italic;text-shadow:0 2px 0 rgba(90,108,132,.8),0 8px 20px rgba(0,0,0,.7)!important}
+.mu-title:after{content:"";display:block;height:4px;border-radius:99px;margin-top:2px;
+  background:linear-gradient(90deg,#ff7a2f,#ffc61a);box-shadow:0 0 12px rgba(255,122,47,.6)}
+.mu-starttype{border:1px solid rgba(150,195,255,.4)!important;border-radius:11px!important}
+.mu-starttype button{background:linear-gradient(180deg,#22344e,#121e30)!important;color:#c9d8ec!important;font-style:italic}
+.mu-starttype button.on,.mu-modes button.on{background:linear-gradient(180deg,#ff8a3d,#e85d0c)!important;color:#fff!important;
+  border-color:rgba(255,180,120,.75)!important}
+.mu-modes button{background:rgba(10,18,30,.85)!important;border:1px solid rgba(150,195,255,.4)!important;font-style:italic}
+.mu-board{background-color:rgba(8,14,24,.92)!important;border:1px solid rgba(150,195,255,.4)!important;outline:0!important;border-radius:12px!important}
+.mu-board b{color:#ffb37a!important;text-shadow:0 0 10px rgba(255,122,47,.55)!important;font-family:inherit!important;font-style:italic}
+.mu-plate .mu-plate-name{background:rgba(8,14,24,.92)!important;border:1px solid rgba(150,195,255,.4)!important;
+  border-radius:10px!important;color:#ffb37a!important;text-shadow:none!important;font-style:italic}
+.mu-plate.me .mu-plate-name{color:#fff!important}
+.mu-plate button{background:rgba(8,14,24,.92)!important;border:1px solid rgba(255,154,85,.55)!important;
+  border-radius:10px!important;color:#ffb37a!important}
+.mu-tree-lights{background:#0c1624!important;border:1px solid rgba(150,195,255,.4)!important;border-radius:12px!important}
+.mu-vs{color:#fff!important;font-style:italic;text-shadow:3px 3px 0 #e85d0c,6px 6px 0 rgba(0,0,0,.65),0 0 24px rgba(255,122,47,.5)!important}
+.mu-car .mu-carname{background:rgba(8,14,24,.88)!important;border:1px solid rgba(150,195,255,.35)!important}
+.mu-bottom{background:linear-gradient(180deg,#122036,#0a1422 45%,#070e18)!important;
+  box-shadow:inset 0 2px 0 rgba(170,215,255,.18),inset 0 14px 24px rgba(0,0,0,.6)!important}
+.mu-stats{background-color:rgba(8,14,24,.92)!important;border:1px solid rgba(150,195,255,.35)!important;outline:0!important;border-radius:12px!important}
+.mu-stats>div+div{border-left:1px solid rgba(150,195,255,.2)!important}
+.mu-stats b{color:#ffb37a!important;text-shadow:0 0 8px rgba(255,122,47,.45)!important;font-family:inherit!important;font-style:italic}
+.mu-stats b small{color:#ff9a55!important}
+.mu-stats span{color:#8fa8c8!important}
+.mu-dice{background:linear-gradient(145deg,#2a4060,#16263e)!important;border:1px solid rgba(150,195,255,.45)!important;
+  box-shadow:0 8px 18px rgba(0,0,0,.55),inset 0 1px 0 rgba(170,215,255,.3)!important}
+.mu-dice i.on{background:radial-gradient(circle at 38% 34%,#ffc61a,#ff7a2f 70%)!important;box-shadow:0 0 8px rgba(255,122,47,.6)!important}
+.mu-garage,.mu-trackinfo{background:linear-gradient(180deg,rgba(20,32,50,.95),rgba(10,18,30,.95))!important;
+  border:1px solid rgba(150,195,255,.35)!important;border-radius:12px!important}
+.mu-garage b{font-style:italic}.mu-garage b em{color:#ff8a3d!important}
+.mu-trackinfo b{font-style:italic}.mu-trackinfo span{color:#ffb37a!important}
+.mu-minitrack{border-color:rgba(150,195,255,.35)!important;background:repeating-linear-gradient(90deg,#22344e 0 26px,#16263e 26px 52px)!important}
+.mu-minitrack i{background:#ff7a2f!important;box-shadow:0 0 8px rgba(255,122,47,.7)!important}
+.mu-race{background:linear-gradient(180deg,#ff8a3d,#e85d0c)!important;border:1px solid rgba(255,180,120,.75)!important;
+  border-radius:13px!important;font-style:italic;box-shadow:0 14px 30px rgba(232,93,12,.4),inset 0 1px 0 rgba(255,255,255,.45)!important}
+#muDrawer{background:linear-gradient(180deg,rgba(18,30,48,.98),rgba(8,14,24,.98))!important;
+  border-left:1px solid rgba(255,154,85,.5)!important}
+.mu-drawer-head button{background:#101c2e!important;border:1px solid rgba(150,195,255,.4)!important}
+#muDrawerBody h3{color:#ffb37a!important;font-style:italic}
+.mu-opp-row{background:linear-gradient(180deg,rgba(26,42,64,.92),rgba(14,24,40,.92))!important;
+  border:1px solid rgba(150,195,255,.28)!important;border-radius:12px!important}
+.mu-opp-row.sel{border-color:#ff8a3d!important;box-shadow:0 0 0 1px rgba(255,138,61,.55)!important}
+.mu-opp-row .reward{color:#ffb37a!important}
+.sp-seg{border-color:rgba(150,195,255,.4)!important}
+.sp-seg button{background:#101c2e!important;color:#c9d8ec!important}
+.sp-seg button.on{background:linear-gradient(180deg,#ff8a3d,#e85d0c)!important;color:#fff!important}
+.sp-ghost{border-color:rgba(255,154,85,.6)!important;color:#ffb37a!important;background:#16263e!important}
+
+/* ---- 比賽中 / 成績 ---- */
+.chip{background:rgba(8,14,24,.9)!important;border:1px solid rgba(150,195,255,.35)!important}
+#msg{text-shadow:0 4px 24px #000,0 0 34px rgba(255,122,47,.55)!important;font-style:italic}
+.btn.pedal{background:linear-gradient(180deg,#2a4060,#142238)!important;border:1px solid rgba(150,195,255,.45)!important;color:#fff!important}
+.btn.pedal.gas{background:linear-gradient(180deg,#ff8a3d,#e85d0c)!important;border-color:rgba(255,180,120,.7)!important}
+.pedal-label{color:#fff!important;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.pedal-en{color:rgba(220,235,255,.8)!important}
+.btn.pedal:before{background:linear-gradient(180deg,#7fd0ff,#2a6ea8)!important}
+.btn.pedal.brake:before{background:linear-gradient(180deg,#ffb37a,#e85d0c)!important}
+.btn.pedal.gas:before{background:linear-gradient(180deg,#7df0b2,#1d9e5f)!important}
+.btn.pedal small{color:rgba(220,235,255,.8)!important}
+.btn.pedal.brake.down{box-shadow:inset 0 14px 26px rgba(0,0,0,.45),0 0 0 3px #ff8a3d,0 6px 14px rgba(0,0,0,.6),0 0 30px rgba(255,122,47,.55)!important}
+.sp-nitrostack button{background:linear-gradient(180deg,#22344e,#121e30)!important;border:1px solid rgba(127,208,255,.55)!important}
+.sp-nitrostack #spPurgeBtn{background:linear-gradient(180deg,#ff8a3d,#e85d0c)!important;border-color:rgba(255,180,120,.7)!important;color:#fff!important}
+.sp-nitrostack #spPurgeBtn small{color:#ffe3cf!important}
+#spNitroBar{background:rgba(8,14,24,.9)!important;border:1px solid rgba(150,195,255,.35)!important}
+.result-inner{background:linear-gradient(180deg,#16263e,#0a1422)!important;border:1px solid rgba(255,154,85,.55)!important;
+  border-radius:16px!important;color:#eef4fc!important}
+.result-inner h2{font-style:italic;color:#fff!important}
+#resultSlip td:first-child{color:#9fb8d8!important}
+#raceExit{background:rgba(8,14,24,.92)!important;border:1px solid rgba(255,154,85,.6)!important;font-style:italic}
+
+/* ---- 任務 / 排行榜 / 自由漫遊 ---- */
+.sp-drawer-panel{background:linear-gradient(180deg,rgba(18,30,48,.97),rgba(8,14,24,.97))!important;
+  border:1px solid rgba(255,154,85,.5)!important}
+.sp-drawer-head h2{font-style:italic}
+.sp-drawer-head button{background:#101c2e!important;border:1px solid rgba(150,195,255,.4)!important}
+.sp-drawer-body h3{color:#ffb37a!important;font-style:italic}
+.sp-task,.sp-rank-row{background:linear-gradient(180deg,rgba(26,42,64,.92),rgba(14,24,40,.92))!important;
+  border:1px solid rgba(150,195,255,.25)!important}
+.sp-task small,.sp-rank-row small{color:#9fb8d8!important}
+.sp-task .sp-claim{background:linear-gradient(180deg,#ff8a3d,#e85d0c)!important;color:#fff!important}
+.sp-rank-row .sp-ret{color:#ffb37a!important}
+.sp-roam-chip{background:rgba(8,14,24,.88)!important;border:1px solid rgba(150,195,255,.4)!important}
+#spRoamExit{background:rgba(8,14,24,.9)!important;border:1px solid rgba(255,154,85,.6)!important;font-style:italic}
+#spRoamMsg{font-style:italic;text-shadow:0 3px 16px #000,0 0 26px rgba(255,122,47,.45)!important}
+.sp-roam-ctl button{background:linear-gradient(180deg,rgba(34,52,78,.94),rgba(16,28,46,.94))!important;
+  border:1px solid rgba(150,195,255,.45)!important;color:#fff!important}
+.sp-roam-ctl .sp-rgas{background:linear-gradient(180deg,#ff8a3d,#e85d0c)!important;border-color:rgba(255,180,120,.7)!important}
+
+@container (max-height:430px){
+  .shop-head{min-height:38px;padding-right:118px}
+  .shop-title h2{font-size:23px}
+  .shop-stats div{min-width:56px;padding:3px 8px}
+  .shop-stats b{font-size:13.5px}
+  .shop-body{grid-template-columns:108px minmax(0,1fr) 188px;gap:8px}
+  #shopCats button b{font-size:15px}
+  .shop-item{width:132px;padding-top:14px}
+  .shop-item.wide{width:186px}
+  .shop-item .si-art svg{max-height:48px}
+  .shop-item .si-art img{max-height:46px}
+  .shop-item .si-name{font-size:13.5px}
+  .shop-rec .rec-art{width:44px;height:44px}
+  .shop-rec .rec-art svg{width:37px;height:37px}
+  .sd-panel{grid-template-columns:192px minmax(0,1fr)}
+  #uniNav{height:48px}
+  #uniNav button{font-size:14px;min-height:36px}
+  body[data-screen="app"] .panel{bottom:64px}
+  .tune-bar{bottom:64px!important}
+  .dyno-drawer{bottom:64px!important}
+  .sp-actions{bottom:64px!important}
+}
+@container (max-width:640px){
+  .shop-stats div:nth-child(3),.shop-stats div:nth-child(4){display:none}
+  .shop-body{grid-template-columns:96px minmax(0,1fr) 168px}
+  .sd-panel{grid-template-columns:164px minmax(0,1fr)}
+  #uniNav button{font-size:13px;gap:4px;letter-spacing:.06em}
+  #uniNav button svg{display:none}
+}
+</style>
+
+<section id="shop" aria-label="商店">
+  <div class="shop-head">
+    <div class="shop-title"><h2>商<span>店</span></h2><small id="shopCarName">—</small></div>
+    <div class="shop-stats" id="shopStats"></div>
+  </div>
+  <div class="shop-body">
+    <nav id="shopCats" aria-label="商店分類"></nav>
+    <div class="shop-shelfwrap">
+      <div class="shop-shelfhead" id="shopShelfHead"></div>
+      <div class="shop-scroll" id="shopScroll"><div class="shop-shelves" id="shopShelves"></div></div>
+    </div>
+    <aside class="shop-rail" id="shopRail"></aside>
+  </div>
+  <div id="shopDetail" hidden role="dialog" aria-modal="true" aria-label="商品詳情"></div>
+</section>
+
+<nav id="uniNav" aria-label="主導覽">
+  <button type="button" data-uni="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></svg>主選單</button>
+  <button type="button" data-uni="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M8.5 8V6.5a3.5 3.5 0 0 1 7 0V8"/></svg>商店</button>
+  <button type="button" data-uni="tune"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg>調校</button>
+  <button type="button" data-uni="dyno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19a9 9 0 1 1 16 0"/><path d="M12 15l4.5-5.5"/><circle cx="12" cy="15" r="1.6"/></svg>馬力機</button>
+  <button type="button" data-uni="race"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4.5c4-2.2 7 2 12 0v8c-5 2-8-2.2-12 0"/></svg>比賽</button>
+</nav>
+
+<script>
+"use strict";
+/* ============================================================
+   貨架式商店（原創）：左分類、中央木金屬貨架橫向捲動、
+   零件立架上 + 價格牌、右推薦下一件 + 改裝計畫進度。
+   整合零件 / 外觀 / 專屬 / 買車；沿用既有價格、存檔、$∞。
+   ============================================================ */
+const SHOP_ICONS={
+ power:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3-2 4.5-2 7a4 4 0 0 0 8 0c0-1.5-.5-2.5-1.2-3.8C15.6 7.6 15 9 14 9.5c.3-2.3-.6-4.8-2-6.5Z"/><path d="M6.5 13.5A6 6 0 1 0 18 16"/></svg>',
+ drive:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>',
+ chassis:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3.5v6M12 14.5v6M3.5 12h6M14.5 12h6"/></svg>',
+ look:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1Z"/><path d="M14.5 6.5l3 3"/></svg>',
+ kits:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5Z"/></svg>',
+ cars:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16l1.6-5.2A2 2 0 0 1 6.5 9.4h11a2 2 0 0 1 1.9 1.4L21 16"/><path d="M3 16h18v3h-2.2M3 19h2.2"/><circle cx="7.5" cy="19" r="1.8"/><circle cx="16.5" cy="19" r="1.8"/><path d="M9.3 19h5.4"/></svg>'};
+const SHOP_CATS=[
+ {id:"power",name:"動力",desc:"渦輪 · 引擎 · 排氣 · 氮氣"},
+ {id:"drive",name:"傳動",desc:"離合器、變速箱與傳動"},
+ {id:"chassis",name:"底盤",desc:"輪胎、避震、煞車與輕量化"},
+ {id:"look",name:"外觀",desc:"輪框 · 寬體 · 塗裝"},
+ {id:"kits",name:"專屬",desc:"這台車專屬套件"},
+ {id:"cars",name:"買車",desc:"買了永久擁有"}];
+let shopCat="power", shopDetail=null, shopSel=0, shopPreselect=null;
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const bareIcon=svg=>svg.replace(/<rect[^>]*\/>/,"").replace(/<circle cx="32" cy="32" r="25"[^>]*\/>/,"");
+function shopCatCount(id){
+ if(id==="look") return LOOK_DEFS.length;
+ if(id==="kits") return (CAR_KITS[S.car]||[]).length;
+ if(id==="cars") return CARS.length;
+ const g=PART_GROUPS.find(x=>x.id===id); return g?g.parts.length:0;
+}
+function partOwned(id,i){ return i===0||!!(S.ownedParts[id]&&S.ownedParts[id][i]); }
+function kitOwned(i){ return !!S.ownedKits[S.car+":"+i]; }
+function kitSuperseded(i){ const kits=CAR_KITS[S.car]||[],k=kits[i];
+ return !!(k&&k.group&&kits.some((o,j)=>o.group===k.group&&o.hp>k.hp&&kitOwned(j))); }
+function etWithPart(id,idx){ const old=S.lv[id]; S.lv[id]=idx; const et=estimateET(); S.lv[id]=old; return et; }
+function etWithKit(i){ const key=S.car+":"+i, had=!!S.ownedKits[key];
+ S.ownedKits[key]=true; const et=estimateET(); if(!had) delete S.ownedKits[key]; return et; }
+function etWithCar(id){ if(id===S.car) return estimateET();
+ const cur=S.car; bindCar(id); const et=estimateET(); bindCar(cur); return et; }
+function gainText(curET,newET){
+ const d=curET-newET;
+ if(d>0.005) return "預估快 "+d.toFixed(2)+" 秒";
+ if(d<-0.005) return "預估慢 "+Math.abs(d).toFixed(2)+" 秒";
+ return "預估成績不變";
+}
+function tierDelta(id,i){
+ const st=stats(), cat=PARTS.find(x=>x.id===id), cur=cat.tiers[S.lv[id]||0], t=cat.tiers[i];
+ if(i===(S.lv[id]||0)) return "目前裝上";
+ const w=hpWith(id,i), dHp=w.hp-st.hp, dNm=w.nm-st.nm, dKg=t.kg-cur.kg, dGrip=t.grip-cur.grip;
+ return [dHp?(dHp>0?"+":"")+dHp+" 匹":"",dNm?(dNm>0?"+":"")+dNm+" 牛頓米":"",
+  dKg?(dKg>0?"+":"")+dKg+" 公斤":"",dGrip?"抓地 "+(dGrip>0?"+":"")+Math.round(dGrip*100)+"%":"",
+  t.holds?"離合器上限 "+t.holds+" 牛頓米":"",t.bar?"增壓上限 "+t.bar+" 巴":"",
+  t.shift?"換檔 "+t.shift+" 秒":""].filter(Boolean).join(" · ")||"無變化";
+}
+function kitEffect(k){
+ return [k.hp?"+"+k.hp+" 匹":"",k.nm?"+"+k.nm+" 牛頓米":"",k.kg?(k.kg>0?"+":"")+k.kg+" 公斤":"",
+  k.grip?"抓地 +"+Math.round(k.grip*100)+"%":"",k.look?"含外觀改裝":""].filter(Boolean).join(" · ")||"外觀套件";
+}
+function shelfItem(o){
+ return '<button type="button" class="shop-item'+(o.wide?" wide":"")+'" data-open="'+o.open+'" aria-label="'+esc(o.name)+'">'
+  +'<span class="si-sub">'+esc(o.sub)+'</span>'
+  +(o.badge?'<span class="si-badge'+(o.badgeOwn?" own":"")+'">'+esc(o.badge)+'</span>':"")
+  +'<span class="si-art">'+o.art+'</span>'
+  +'<span class="si-name">'+esc(o.name)+'</span>'
+  +'<span class="si-meta">'+esc(o.meta)+'</span>'
+  +'<span class="si-plank"></span>'
+  +'<span class="si-tag'+(o.tagFree?" free":"")+'">'+esc(o.tag)+'</span></button>';
+}
+function shelfItems(){
+ if(shopCat==="look"){
+  return LOOK_DEFS.map(d=>{
+   const grp=LOOK_GROUPS.find(g=>g.keys.includes(d.key));
+   const cur=S.look[d.key]||0;
+   const next=d.opts.findIndex((_,i)=>i>0&&!lookOwned(d.key,i));
+   return shelfItem({open:"look:"+d.key,sub:grp?grp.name:"外觀",name:d.label,
+    art:bareIcon(lookIcon(d.key,cur)),meta:"目前："+d.opts[cur]+" · "+d.opts.length+" 款",
+    badge:cur>0?"已裝":(next<0?"全擁有":""),badgeOwn:next<0&&cur===0,
+    tag:next<0?"已全擁有":fmt$(lookPrice(d.key,next))+" 起",tagFree:next<0});
+  }).join("");
+ }
+ if(shopCat==="kits"){
+  const kits=CAR_KITS[S.car]||[];
+  return kits.map((k,i)=>shelfItem({open:"kit:"+i,sub:curCar().name+" 專屬",name:k.name,
+   art:bareIcon(partIcon(k.icon,i+1)),meta:kitEffect(k).split(" · ").slice(0,2).join(" · "),
+   badge:kitSuperseded(i)?"已取代":(kitOwned(i)?"已裝上":""),
+   tag:kitOwned(i)?"已擁有":fmt$(k.price),tagFree:kitOwned(i)})).join("");
+ }
+ if(shopCat==="cars"){
+  return CARS.map(c=>{
+   const owned=CONFIG.unlockAllCars||S.owned[c.id], cur=c.id===S.car;
+   return shelfItem({open:"car:"+c.id,wide:true,sub:"車輛",name:c.name,
+    art:'<img src="'+CAR_IMGS[c.id]+'" alt="'+esc(c.name)+'">',
+    meta:c.baseHp+" → "+c.capHp+" 匹 · "+c.kg+" 公斤",
+    badge:cur?"使用中":(owned?"已擁有":""),badgeOwn:owned&&!cur,
+    tag:cur?"使用中":(owned?"已擁有 · 換車":fmt$(c.price)),tagFree:owned});
+  }).join("");
+ }
+ const group=PART_GROUPS.find(x=>x.id===shopCat)||PART_GROUPS[0];
+ return group.subs.flatMap(sub=>sub.parts.map(id=>{
+  const p=PARTS.find(x=>x.id===id), lv=S.lv[id]||0, max=p.tiers.length-1;
+  const next=lv<max?lv+1:-1;
+  return shelfItem({open:"part:"+id,sub:sub.name,name:p.name,
+   art:bareIcon(partIcon(id,lv)),meta:"已裝 "+p.tiers[lv].name+" · 共 "+max+" 階",
+   badge:lv>=max?"最高階":(lv>0?"Lv."+lv:""),
+   tag:next<0?"已裝最高階":fmt$(Math.round(p.tiers[next].price*CONFIG.priceMultiplier))+" 起",
+   tagFree:next<0});
+ })).join("");
+}
+function recommendNext(){
+ const st=stats(), curET=estimateET();
+ if(st.clutchSlip>0&&(S.lv.clutch||0)<PARTS.find(p=>p.id==="clutch").tiers.length-1){
+  const i=(S.lv.clutch||0)+1, p=PARTS.find(x=>x.id==="clutch");
+  return {open:"part:clutch",sel:i,art:bareIcon(partIcon("clutch",i)),name:p.tiers[i].name,
+   why:"離合器打滑，先換它",gain:gainText(curET,etWithPart("clutch",i)),
+   price:partOwned("clutch",i)?0:Math.round(p.tiers[i].price*CONFIG.priceMultiplier)};
+ }
+ let best=null;
+ for(const p of PARTS){
+  const lv=S.lv[p.id]||0; if(lv>=p.tiers.length-1) continue;
+  const i=lv+1, gain=curET-etWithPart(p.id,i);
+  if(!best||gain>best.gain) best={open:"part:"+p.id,sel:i,art:bareIcon(partIcon(p.id,i)),
+   name:p.tiers[i].name,why:p.name+"下一階",gain,gainText:gainText(curET,curET-gain),
+   price:partOwned(p.id,i)?0:Math.round(p.tiers[i].price*CONFIG.priceMultiplier)};
+ }
+ const kits=CAR_KITS[S.car]||[];
+ kits.forEach((k,i)=>{ if(kitOwned(i)||kitSuperseded(i)) return;
+  const gain=curET-etWithKit(i);
+  if(!best||gain>best.gain) best={open:"kit:"+i,sel:i,art:bareIcon(partIcon(k.icon,i+1)),
+   name:k.name,why:"專屬套件",gain,gainText:gainText(curET,curET-gain),price:k.price};
+ });
+ if(!best||best.gain<=0.005) return null;
+ return {open:best.open,sel:best.sel,art:best.art,name:best.name,why:best.why,
+  gain:best.gainText,price:best.price};
+}
+function planProgress(){
+ const lvSum=PARTS.reduce((n,p)=>n+(S.lv[p.id]||0),0);
+ const lvMax=PARTS.reduce((n,p)=>n+p.tiers.length-1,0);
+ let lookOwn=0,lookMax=0;
+ for(const d of LOOK_DEFS){ lookMax+=d.opts.length-1;
+  for(let i=1;i<d.opts.length;i++) if(lookOwned(d.key,i)) lookOwn++; }
+ const kits=CAR_KITS[S.car]||[], kitOwn=kits.filter((_,i)=>kitOwned(i)).length;
+ const carOwn=CARS.filter(c=>CONFIG.unlockAllCars||S.owned[c.id]).length;
+ return [["性能零件",lvSum,lvMax],["外觀",lookOwn,lookMax],
+  ["專屬套件",kitOwn,kits.length],["擁有車輛",carOwn,CARS.length]];
+}
+function renderShop(){
+ const shop=document.getElementById("shop"); if(!shop) return;
+ const st=stats(), et=estimateET();
+ document.getElementById("shopCarName").textContent=curCar().name+" · 預估 "+et.toFixed(2)+" 秒";
+ document.getElementById("shopStats").innerHTML=
+  [[st.hp+" 匹","馬力"],[st.nm+" 牛頓米","扭力"],[st.kg+" 公斤","車重"],[st.grip.toFixed(2),"抓地"]]
+  .map(([v,k])=>"<div><b>"+v+"</b><span>"+k+"</span></div>").join("");
+ document.getElementById("shopCats").innerHTML=SHOP_CATS.map(c=>
+  '<button type="button" data-shopcat="'+c.id+'" class="'+(shopCat===c.id?"on":"")+'">'
+  +SHOP_ICONS[c.id]+'<span><b>'+c.name+'</b><small>'+shopCatCount(c.id)+' 件</small></span></button>').join("");
+ document.querySelectorAll("[data-shopcat]").forEach(b=>b.onclick=()=>{
+  shopCat=b.dataset.shopcat; renderShop();
+  document.getElementById("shopScroll").scrollLeft=0; });
+ const cat=SHOP_CATS.find(c=>c.id===shopCat);
+ document.getElementById("shopShelfHead").innerHTML="<b>"+cat.name+"貨架</b><span>"+esc(cat.desc)
+  +" · 點零件看詳情</span><em>左右滑動 ›</em>";
+ const sc=document.getElementById("shopScroll"), keep=sc.scrollLeft;
+ document.getElementById("shopShelves").innerHTML=shelfItems();
+ sc.scrollLeft=keep;
+ document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openShopDetail(b.dataset.open));
+ const rec=recommendNext();
+ const plan=planProgress().map(([k,v,m])=>{
+  const pct=m?Math.round(v/m*100):0;
+  return '<div class="plan-row"><span>'+k+'</span><span class="plan-bar"><i style="width:'+pct+'%"></i></span>'
+   +'<output>'+v+"/"+m+'</output></div>'; }).join("");
+ document.getElementById("shopRail").innerHTML=
+  '<div class="shop-rec"><h3>推薦下一件</h3>'
+  +(rec?'<div class="rec-main"><span class="rec-art">'+rec.art+'</span><span><b>'+esc(rec.name)+'</b>'
+    +'<small>'+esc(rec.why)+' · '+(rec.price?fmt$(rec.price):"已擁有")+'</small>'
+    +'<small class="rec-gain">'+esc(rec.gain)+'</small></span></div>'
+    +'<button type="button" id="shopRecBtn">查看並安裝 ›</button>'
+    :'<small>這台車已改到頂，去買下一台車吧。</small>')
+  +'</div><div class="shop-plan"><h3>改裝計畫進度</h3>'+plan+'</div>';
+ const rb=document.getElementById("shopRecBtn");
+ if(rb) rb.onclick=()=>{ shopPreselect=rec.sel; openShopDetail(rec.open); };
+ if(shopDetail) renderShopDetail();
+}
+function detailOptions(){
+ const [kind,key]=shopDetail.split(":");
+ const curET=estimateET();
+ if(kind==="part"){
+  const p=PARTS.find(x=>x.id===key), lv=S.lv[key]||0;
+  return {kind,key,title:p.name,sub:"共 "+(p.tiers.length-1)+" 階 · 目前 "+p.tiers[lv].name,
+   art:bareIcon(partIcon(key,shopSel)),
+   desc:"目前裝上："+p.tiers[lv].name+"。買過的永久擁有，可自由換回。",
+   opts:p.tiers.map((t,i)=>({i,name:t.name,delta:tierDelta(key,i),
+    price:partOwned(key,i)?0:Math.round(t.price*CONFIG.priceMultiplier),
+    state:i===lv?"fit":(partOwned(key,i)?"own":""),stateText:i===lv?"已裝上":(partOwned(key,i)?"已擁有":""),
+    et:etWithPart(key,i)}))};
+ }
+ if(kind==="look"){
+  const d=LOOK_DEFS.find(x=>x.key===key), cur=S.look[key]||0;
+  const grp=LOOK_GROUPS.find(g=>g.keys.includes(key));
+  return {kind,key,title:d.label,sub:(grp?grp.name+" · ":"")+d.opts.length+" 款 · 目前 "+d.opts[cur],
+   art:bareIcon(lookIcon(key,shopSel)),
+   desc:"目前裝上："+d.opts[cur]+"。點已裝的款式可卸下換回原廠，即時反映在車上。",
+   opts:d.opts.map((o,i)=>({i,name:o,delta:i===cur?"目前裝上":"外觀不影響成績",
+    price:lookOwned(key,i)?0:lookPrice(key,i),
+    state:i===cur?"fit":(lookOwned(key,i)?"own":""),stateText:i===cur?"已裝上":(lookOwned(key,i)?"已擁有":""),
+    et:curET}))};
+ }
+ if(kind==="kit"){
+  const kits=CAR_KITS[S.car]||[], k=kits[+key];
+  const group=k.group?kits.map((o,i)=>[o,i]).filter(([o])=>o.group===k.group):[[k,+key]];
+  return {kind,key,title:k.name,sub:curCar().name+" 專屬套件",
+   art:bareIcon(partIcon(k.icon,shopSel+1)),desc:k.desc+"。"+kitEffect(k)+"。",
+   opts:group.map(([o,i])=>({i,name:o.name,delta:o.desc+" · "+kitEffect(o),
+    price:kitOwned(i)?0:o.price,
+    state:kitSuperseded(i)?"own":(kitOwned(i)?"fit":""),
+    stateText:kitSuperseded(i)?"已取代":(kitOwned(i)?"已裝上":""),
+    et:etWithKit(i)}))};
+ }
+ const c=CARS.find(x=>x.id===key), owned=CONFIG.unlockAllCars||S.owned[c.id], cur=c.id===S.car;
+ return {kind,key,title:c.name,sub:c.desc,
+  art:'<img src="'+CAR_IMGS[c.id]+'" alt="'+esc(c.name)+'">',
+  desc:"原廠 "+c.baseHp+" 匹 → 改裝上限 "+c.capHp+" 匹 · "+c.kg+" 公斤 · 抓地 "+c.grip.toFixed(2)
+   +"。每台車的零件、調校、外觀分開保存。",
+  opts:[{i:0,name:c.name,delta:cur?"目前使用中":(owned?"已擁有，點確認換車":"購買後直接換上這台車"),
+   price:owned?0:c.price,state:cur?"fit":(owned?"own":""),
+   stateText:cur?"使用中":(owned?"已擁有":""),et:etWithCar(c.id)}]};
+}
+function confirmLabel(d,opt){
+ if(d.kind==="part") return opt.state==="fit"?"已裝上":(opt.price?"購買並安裝":"裝上這件");
+ if(d.kind==="look"){
+  const cur=S.look[d.key]||0;
+  if(opt.i===cur) return opt.i===0?"已是原廠":"卸下換回原廠";
+  return opt.price?"購買並裝上":"裝上這款";
+ }
+ if(d.kind==="kit"){
+  if(kitSuperseded(opt.i)) return "已被更高階取代";
+  if(kitOwned(opt.i)){ const k=(CAR_KITS[S.car]||[])[opt.i]; return k&&k.look?"套用外觀":"已裝上"; }
+  return "購買並安裝";
+ }
+ const owned=CONFIG.unlockAllCars||S.owned[d.key];
+ return d.key===S.car?"使用中":(owned?"換到這台車":"購買並換車");
+}
+function confirmDisabled(d,opt){
+ if(d.kind==="part") return opt.state==="fit";
+ if(d.kind==="look") return opt.i===0&&(S.look[d.key]||0)===0;
+ if(d.kind==="kit") return kitSuperseded(opt.i)||(kitOwned(opt.i)&&!(CAR_KITS[S.car]||[])[opt.i].look);
+ return d.key===S.car;
+}
+function renderShopDetail(){
+ const box=document.getElementById("shopDetail");
+ if(!shopDetail){ box.hidden=true; box.innerHTML=""; return; }
+ const d=detailOptions();
+ if(!d.opts.some(o=>o.i===shopSel)) shopSel=d.opts[0].i;
+ const opt=d.opts.find(o=>o.i===shopSel), curET=estimateET();
+ const total=(d.kind==="look"&&opt.i===(S.look[d.key]||0))?0:opt.price;
+ box.hidden=false;
+ box.innerHTML='<div class="sd-panel"><div class="sd-left"><span class="sd-art">'+d.art+'</span>'
+  +'<h3>'+esc(d.title)+'</h3><p>'+esc(d.desc)+'</p><span class="sd-plank"></span></div>'
+  +'<div class="sd-right"><div class="sd-head"><b>選擇款式</b><span>'+esc(d.sub)+'</span>'
+  +'<button type="button" class="sd-close" id="sdClose">關閉 ✕</button></div>'
+  +'<div class="sd-opts">'+d.opts.map(o=>
+    '<button type="button" class="sd-opt'+(o.i===shopSel?" sel":"")+'" data-sdopt="'+o.i+'">'
+    +'<span class="so-grow"><b>'+esc(o.name)+'</b><small>'+esc(o.delta)+'</small></span>'
+    +(o.stateText?'<span class="so-state '+o.state+'">'+esc(o.stateText)+'</span>':"")
+    +'<span class="so-price">'+(o.price?fmt$(o.price):"$0")+'</span></button>').join("")
+  +'</div><div class="sd-foot"><div class="sd-total"><b>總價 '+fmt$(total)+' · 餘額 $∞</b>'
+  +'<small>'+(d.kind==="look"?"外觀不影響成績":esc(gainText(curET,opt.et))+"（預估 "+opt.et.toFixed(2)+" 秒）")+'</small></div>'
+  +'<button type="button" class="sd-confirm" id="sdConfirm"'+(confirmDisabled(d,opt)?" disabled":"")+'>'
+  +esc(confirmLabel(d,opt))+'</button></div></div></div>';
+ document.getElementById("sdClose").onclick=closeShopDetail;
+ box.onclick=e=>{ if(e.target===box) closeShopDetail(); };
+ document.querySelectorAll("[data-sdopt]").forEach(b=>b.onclick=()=>{
+  shopSel=+b.dataset.sdopt; renderShopDetail(); });
+ const cf=document.getElementById("sdConfirm");
+ if(cf) cf.onclick=()=>confirmShopBuy(d,opt);
+}
+function openShopDetail(open){
+ shopDetail=open;
+ const [kind,key]=open.split(":");
+ if(shopPreselect!=null){ shopSel=shopPreselect; shopPreselect=null; }
+ else if(kind==="part"){ const lv=S.lv[key]||0, max=PARTS.find(p=>p.id===key).tiers.length-1;
+  shopSel=lv<max?lv+1:lv; }
+ else if(kind==="look"){ const d=LOOK_DEFS.find(x=>x.key===key);
+  const next=d.opts.findIndex((_,i)=>i>0&&!lookOwned(key,i));
+  shopSel=next>=0?next:(S.look[key]||0); }
+ else if(kind==="kit") shopSel=+key;
+ else shopSel=0;
+ renderShopDetail();
+}
+function closeShopDetail(){ shopDetail=null; renderShopDetail(); }
+function applyKitLookShop(k){ if(!k||!k.look) return;
+ for(const key in k.look){ S.look[key]=k.look[key];
+  if(k.look[key]>0)(S.ownedLook[key]=S.ownedLook[key]||{})[k.look[key]]=true; } }
+function confirmShopBuy(d,opt){
+ if(d.kind==="part"){
+  const p=PARTS.find(x=>x.id===d.key);
+  (S.ownedParts[d.key]=S.ownedParts[d.key]||{})[opt.i]=true; S.lv[d.key]=opt.i;
+  if(d.key==="wheels") S.look.wheel=Math.min(5,opt.i+(opt.i>=4?1:0));
+  if(d.key==="tyres") S.look.tyre=Math.min(3,opt.i);
+  refreshAll(); showToast("已裝上 "+p.tiers[opt.i].name+"，現在 "+stats().hp+" 匹 · 預估 "+estimateET().toFixed(2)+" 秒");
+ }else if(d.kind==="look"){
+  const def=LOOK_DEFS.find(x=>x.key===d.key), cur=S.look[d.key]||0;
+  if(opt.i===cur){ S.look[d.key]=0; refreshUI();
+   showToast("已卸下"+def.opts[opt.i]+"，換回"+def.opts[0]); }
+  else{ (S.ownedLook[d.key]=S.ownedLook[d.key]||{})[opt.i]=true;
+   S.look[d.key]=opt.i; refreshUI(); showToast("已裝上 "+def.label+"："+def.opts[opt.i]); }
+ }else if(d.kind==="kit"){
+  const k=(CAR_KITS[S.car]||[])[opt.i];
+  S.ownedKits[S.car+":"+opt.i]=true; applyKitLookShop(k);
+  refreshAll(); showToast("已裝上 "+k.name+"，現在 "+stats().hp+" 匹 · 預估 "+estimateET().toFixed(2)+" 秒");
+ }else{
+  const c=CARS.find(x=>x.id===d.key), wasOwned=CONFIG.unlockAllCars||S.owned[c.id];
+  S.owned[c.id]=true; bindCar(c.id); refreshAll();
+  showToast(wasOwned?"已換到 "+c.name+"（"+stats().hp+" 匹）":"買下 "+c.name+"！在商店改裝它");
+ }
+ renderShop();
+}
+/* ---- 導覽整合：零件/外觀/車庫入口都進貨架商店 ---- */
+const _switchTabShop=switchTab;
+switchTab=function(name){
+ if(name==="parts"){ shopCat=(S.partGroup&&PART_GROUPS.some(g=>g.id===S.partGroup))?S.partGroup:"power"; name="shop"; }
+ else if(name==="look"){ shopCat="look"; name="shop"; }
+ else if(name==="garage"){ shopCat="cars"; name="shop"; }
+ if(name==="shop"){
+  document.body.dataset.tab="shop"; document.body.dataset.screen="app";
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("on"));
+  if(typeof setRaceMode==="function") setRaceMode(false);
+  const rc=document.getElementById("resultCard"); if(rc) rc.hidden=true;
+  renderShop(); syncUniNav(); return;
+ }
+ closeShopDetail();
+ _switchTabShop(name); syncUniNav();
+};
+function syncUniNav(){
+ const screen=document.body.dataset.screen, tab=document.body.dataset.tab;
+ const active=screen==="menu"?"menu":tab;
+ document.querySelectorAll("#uniNav button").forEach(b=>
+  b.classList.toggle("on",b.dataset.uni===active));
+}
+document.querySelectorAll("#uniNav button").forEach(b=>b.onclick=()=>{
+ switchTab(b.dataset.uni); refreshUI(); });
+const _refreshUIShop=refreshUI;
+refreshUI=function(){ _refreshUIShop(); syncUniNav();
+ if(document.body.dataset.tab==="shop"&&document.body.dataset.screen==="app") renderShop(); };
+document.addEventListener("keydown",e=>{
+ if(e.code==="Escape"&&shopDetail) closeShopDetail(); });
+document.getElementById("muGarage").onclick=()=>{ document.getElementById("muDrawer").hidden=true; switchTab("parts"); refreshUI(); };
+syncUniNav(); renderShop();
+</script>
+
 </div>
 </body>
 </html>
