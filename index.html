@@ -1884,9 +1884,9 @@ body[data-screen="app"][data-tab="tune"] .sc-platform{
   <p id="dynoInfo" class="dyno-info"></p>
   <div class="dyno-drawer" id="dynoDrawer">
     <div class="dyno-drawer-bar">
-      <button class="btn" id="dynoBtn" type="button">拉一趟馬力機</button>
-      <button class="btn shift" id="suggestBtn" type="button">建議調校一鍵套用</button>
-      <button class="buy dyno-toggle" id="dynoDrawerToggle" type="button" aria-expanded="false" aria-controls="dynoDrawer">油圖編輯器 ▲</button>
+      <button class="btn" id="dynoBtn" type="button">拉一趟馬力</button>
+      <button class="btn shift" id="suggestBtn" type="button">建議調校</button>
+      <button class="buy dyno-toggle" id="dynoDrawerToggle" type="button" aria-expanded="false" aria-controls="dynoDrawer">油圖編輯 ▲</button>
     </div>
     <div class="dyno-drawer-body"><div class="dyno-drawer-inner">
       <p class="dyno-desc">即時馬力／扭力／增壓曲線，灰虛線是上一趟對照線。新手先按「建議調校」一鍵套用，高手自己逐格寫燃料圖／點火圖／增壓圖。太稀會爆震、太濃掉馬力冒黑煙，調過頭引擎會受損。</p>
@@ -1965,7 +1965,7 @@ body[data-screen="app"][data-tab="tune"] .sc-platform{
     <div class="mu-car me"><img id="muMyCar" alt="我的車"><canvas id="muMyOverlay"></canvas>
       <div class="mu-carname" id="muMyName">—</div></div>
     <div class="mu-vs" aria-hidden="true">對決</div>
-    <div class="mu-car rival"><img id="muOppCar" alt="對手的車">
+    <div class="mu-car rival"><img id="muOppCar" alt="對手的車"><canvas id="muOppOverlay"></canvas>
       <div class="mu-carname" id="muOppName">—</div></div>
   </div>
   <div class="mu-bottom">
@@ -2156,7 +2156,7 @@ const KITS = [
  {id:"stock", name:"原廠套件", desc:"素車外觀，低調原味", look:{wide:0,lip:0,skirt:0,spoiler:0,hood:0,bumper:0,inter:0,exhaust:0,height:0,livery:0,para:0,wheel:0}},
  {id:"street",name:"街車套件", desc:"前下巴＋側裙＋鴨尾＋低趴", look:{wide:0,lip:1,skirt:1,spoiler:1,hood:0,bumper:1,inter:0,exhaust:1,height:-8,livery:1,para:0,wheel:1}},
  {id:"wide",  name:"寬體套件", desc:"寬體輪拱＋大尾翼＋中冷外露", look:{wide:1,lip:1,skirt:1,spoiler:2,hood:1,bumper:1,inter:1,exhaust:1,height:-10,livery:2,para:0,wheel:2}},
- {id:"drag",  name:"直線賽套件",desc:"拖車傘＋天鵝頸尾翼＋直線胎", look:{wide:1,lip:1,skirt:1,spoiler:3,hood:1,bumper:1,inter:1,exhaust:2,height:-4,livery:2,para:1,wheel:3,tyre:3}},
+ {id:"drag",  name:"直線賽套件",desc:"拖車傘＋拖曳翼＋直線胎", look:{wide:1,lip:1,skirt:1,spoiler:4,hood:1,bumper:1,inter:1,exhaust:2,height:-4,livery:2,para:1,wheel:3,tyre:3}},
  {id:"carbon",name:"碳纖維套件",desc:"碳纖引擎蓋＋全車碳纖點綴", look:{wide:1,lip:1,skirt:1,spoiler:2,hood:2,bumper:1,inter:1,exhaust:1,height:-12,livery:3,para:0,wheel:4}},
 ];
 const LOOK_DEFS = [
@@ -2166,7 +2166,7 @@ const LOOK_DEFS = [
  {key:"wide", label:"寬體套件", opts:["無","寬體輪拱"]},
  {key:"lip", label:"前下巴", opts:["無","碳纖前下巴"]},
  {key:"skirt", label:"側裙", opts:["無","競技側裙"]},
- {key:"spoiler", label:"尾翼", opts:["原廠","鴨尾","大尾翼","天鵝頸尾翼"]},
+ {key:"spoiler", label:"尾翼", opts:["原廠","鴨尾","GT 大尾翼","天鵝頸尾翼","拖曳翼"]},
  {key:"hood", label:"引擎蓋", opts:["原廠","開孔引擎蓋","碳纖維引擎蓋"]},
  {key:"bumper", label:"前保桿", opts:["原廠","競技前保桿"]},
  {key:"inter", label:"中冷器", opts:["隱藏","外露中冷器"]},
@@ -2636,7 +2636,10 @@ function lookIcon(key,idx){
     case "caliper": body=wheelSVG(S.look.wheel,S.look.wheelColor,S.look.tyre,idx); break;
     case "hue": body=`<path d="M32 5 Q48 24 48 33 A16 14 0 1 1 16 33 Q16 24 32 5" fill="${["#0e7d86","#1d3fae","#d81f30","#37e08b","#6b7280","#8b5cf6","#d9b36a"][idx]||c}"/><ellipse cx="25" cy="31" rx="5" ry="8" fill="#ffffff" opacity=".35"/>`; break;
     case "para": body=idx?`<path d="M10 20 A22 16 0 0 1 54 20 L46 20 A14 9 0 0 0 18 20 Z" fill="${c}"/><path d="M14 20 L28 36 M50 20 L36 36 M32 14 V36" stroke="${m}" stroke-width="2"/>${car("",2)}`:car(""); break;
-    case "spoiler": body=car(idx?`<path d="M8 27 L${6+idx*2} ${20-idx*4} M${2+idx} ${18-idx*4} H${20+idx*3}" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>`:""); break;
+    case "spoiler": body=car(idx===1?`<path d="M4 26 Q12 22 20 26 L18 29 Q10 27 5 29 Z" fill="${c}"/>`
+      :idx===2?`<path d="M2 14 H24 L22 18 H4 Z M8 18 L10 27 M18 18 L17 27" stroke="${c}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`
+      :idx===3?`<path d="M2 15 H24 L22 19 H4 Z M20 27 Q24 16 16 15 M14 27 Q17 18 10 16" stroke="${c}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
+      :idx===4?`<path d="M0 22 H26 L24 26 H2 Z M4 26 L2 34 M12 26 L8 34" stroke="${c}" stroke-width="3.4" fill="none" stroke-linecap="round"/>`:""); break;
     case "wide": body=car(idx?`<path d="M12 38 A8 8 0 0 1 28 38 M38 38 A8 8 0 0 1 54 38" fill="none" stroke="${c}" stroke-width="4"/>`:""); break;
     case "lip": body=car(idx?`<path d="M48 40 H62 L60 44 H46 Z" fill="${c}"/>`:""); break;
     case "skirt": body=car(idx?`<rect x="24" y="40" width="20" height="4" fill="${c}"/>`:""); break;
@@ -2894,28 +2897,57 @@ function drawScene(now, race, view){
     ctx.fillStyle="#ffb37a"; ctx.beginPath(); ctx.arc(848,138,21,0,7); ctx.fill(); }
   else { ctx.fillStyle="#e8f1fc"; ctx.beginPath(); ctx.arc(848,92,13,0,7); ctx.fill();
     ctx.fillStyle=PAL.sky0; ctx.beginPath(); ctx.arc(855,88,11,0,7); ctx.fill(); }
-  /* 帳篷：重複的尖頂 + 暖色燈窗，隨距離緩慢後移（視差） */
-  const tentW=190, tentOff=(scroll*.35)%tentW;
-  for(let tx=Math.floor((vx0-tentW)/tentW)*tentW-tentOff;tx<vx1+tentW;tx+=tentW){
-    ctx.fillStyle=PAL.tent;
-    ctx.beginPath(); ctx.moveTo(tx,104); ctx.lineTo(tx+tentW/2,72); ctx.lineTo(tx+tentW,104);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle="rgba(255,190,110,.5)"; ctx.lineWidth=2; ctx.stroke();
-    ctx.fillStyle="rgba(255,176,84,.16)"; ctx.fillRect(tx+14,104,tentW-28,30);
-    for(let wi=0;wi<4;wi++){
-      const wx=tx+26+wi*42;
-      const wg=ctx.createRadialGradient(wx+13,119,2,wx+13,119,26);
-      wg.addColorStop(0,"rgba(255,196,110,.85)"); wg.addColorStop(1,"rgba(255,150,60,0)");
-      ctx.fillStyle=wg; ctx.fillRect(wx-13,96,52,46);
-      ctx.fillStyle="#ffcf8a"; ctx.fillRect(wx,110,26,18);
-      ctx.fillStyle="rgba(90,50,20,.55)"; ctx.fillRect(wx+12,110,2,18);
-    }
-    /* 燈串 */
-    for(let li=0;li<9;li++){
-      const lx=tx+12+li*(tentW-24)/8, ly=104+Math.sin(li/8*Math.PI)*7;
-      ctx.fillStyle=li%2?"#ffd75e":"#ffb37a";
-      ctx.beginPath(); ctx.arc(lx,ly,2.6,0,7); ctx.fill();
-    }
+  /* ===== 階梯看台：棚頂 + 支柱 + 3 層觀眾 + 廣告板（視差捲動） ===== */
+  const gsOff=(scroll*.30)%480;
+  /* 看台基座牆 */
+  const gsBase=ctx.createLinearGradient(0,82,0,152);
+  gsBase.addColorStop(0,"#1b2739"); gsBase.addColorStop(1,"#0d1522");
+  ctx.fillStyle=gsBase; ctx.fillRect(vx0,82,vw,70);
+  /* 3 層階梯觀眾：每層平台 + 觀眾帶 + 欄杆 */
+  for(let tier=0;tier<3;tier++){
+    const ty=88+tier*21;
+    ctx.fillStyle=tier%2?"#22314a":"#1a2740"; ctx.fillRect(vx0,ty,vw,21);
+    const cOff=(scroll*(.30+tier*.05))%960;
+    for(let cx=Math.floor((vx0-960)/960)*960-cOff;cx<vx1+960;cx+=960)
+      ctx.drawImage(crowdCanvas(),cx,ty+1,960,19);
+    ctx.fillStyle="rgba(190,225,255,.34)"; ctx.fillRect(vx0,ty+19.5,vw,1.6);
+    ctx.fillStyle="rgba(0,0,0,.45)"; ctx.fillRect(vx0,ty+20.6,vw,.9);
+  }
+  /* 樓梯通道（每 480px 一道，隨視差） */
+  for(let sx=Math.floor((vx0-480)/480)*480-gsOff;sx<vx1+480;sx+=480){
+    ctx.fillStyle="rgba(10,16,26,.88)"; ctx.fillRect(sx,86,34,66);
+    ctx.strokeStyle="rgba(190,225,255,.30)"; ctx.lineWidth=1.4;
+    for(let st=0;st<6;st++){ ctx.beginPath();
+      ctx.moveTo(sx+3,94+st*10); ctx.lineTo(sx+31,94+st*10); ctx.stroke(); }
+    ctx.fillStyle="#ffd75e"; ctx.font="900 10px sans-serif"; ctx.textAlign="center";
+    ctx.fillText("EXIT",sx+17,84); ctx.textAlign="left";
+  }
+  /* 棚頂：斜面金屬棚 + 前緣燈帶 + 支柱 */
+  const roofG=ctx.createLinearGradient(0,58,0,88);
+  roofG.addColorStop(0,"#33445f"); roofG.addColorStop(.75,"#1c293e"); roofG.addColorStop(1,"#111b2b");
+  ctx.fillStyle=roofG; ctx.beginPath();
+  ctx.moveTo(vx0,84); ctx.lineTo(vx0,66); ctx.lineTo(vx1,58); ctx.lineTo(vx1,80);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle="rgba(170,210,250,.18)"; ctx.lineWidth=1;
+  for(let rx=Math.floor(vx0/46)*46-(scroll*.30)%46;rx<vx1;rx+=46){
+    ctx.beginPath(); ctx.moveTo(rx,84); ctx.lineTo(rx+8,63); ctx.stroke(); }
+  ctx.fillStyle="rgba(255,190,110,.85)"; ctx.fillRect(vx0,82.5,vw,2.4);
+  const roofGlow=ctx.createLinearGradient(0,84,0,104);
+  roofGlow.addColorStop(0,"rgba(255,190,110,.20)"); roofGlow.addColorStop(1,"rgba(255,190,110,0)");
+  ctx.fillStyle=roofGlow; ctx.fillRect(vx0,84,vw,20);
+  for(let px=Math.floor((vx0-240)/240)*240-gsOff%240;px<vx1+240;px+=240){
+    ctx.fillStyle="#0c1422"; ctx.fillRect(px,80,7,72);
+    ctx.fillStyle="rgba(190,225,255,.28)"; ctx.fillRect(px,80,1.8,72);
+  }
+  /* 看台前廣告板（水泥牆上方一排，捲動） */
+  const adOff=(scroll*.55)%360;
+  const ads=[["DRAG RACING","#c93a1e"],["TURBO","#1450a0"],["NITRO","#0d7a4a"],["402m","#7a3aa0"]];
+  for(let ax=Math.floor((vx0-360)/360)*360-adOff,i=0;ax<vx1+360;ax+=90,i++){
+    const ad=ads[((i%4)+4)%4];
+    ctx.fillStyle=ad[1]; ctx.fillRect(ax+2,136,86,14);
+    ctx.fillStyle="rgba(255,255,255,.16)"; ctx.fillRect(ax+2,136,86,4);
+    ctx.fillStyle="#fff"; ctx.font="1000 10.5px sans-serif"; ctx.textAlign="center";
+    ctx.fillText(ad[0],ax+45,146.5); ctx.textAlign="left";
   }
   /* 泛光燈塔：燈柱 + 燈頭光暈 + 光錐，視差後移營造深度 */
   const poleW=460, poleOff=(scroll*.22)%poleW;
@@ -2939,9 +2971,6 @@ function drawScene(now, race, view){
   fog.addColorStop(0,"rgba(170,205,240,0)"); fog.addColorStop(.62,"rgba(170,205,240,.13)");
   fog.addColorStop(1,"rgba(170,205,240,0)");
   ctx.fillStyle=fog; ctx.fillRect(vx0,104,vw,92);
-  /* 觀眾帶 */
-  for(let cx=Math.floor(vx0/960)*960;cx<vx1;cx+=960)
-    ctx.drawImage(crowdCanvas(),cx,128,960,24);
   /* 水泥護牆：板縫隨距離移動 + 頂部反光 */
   const wall=ctx.createLinearGradient(0,150,0,174);
   wall.addColorStop(0,PAL.wall0); wall.addColorStop(.25,PAL.wall1); wall.addColorStop(1,PAL.wall2);
@@ -3408,6 +3437,21 @@ const CAR_FIT={
  porsche:{trunk:[.06,.385],hood:[[.66,.36],[.80,.42],[.88,.48],[.94,.56]],inter:[.915,.62,.045,.16],skirtY:.86,lipY:.84,exhY:.80,paraY:.66},
  gtr:    {trunk:[.055,.335],hood:[[.66,.34],[.80,.38],[.90,.43],[.96,.50]],inter:[.915,.60,.05,.18],skirtY:.86,lipY:.84,exhY:.80,paraY:.66},
 };
+/* 尾翼專用錨點（逐台對照原圖量測）：
+   deck=[行李廂/尾蓋上緣後點x,y, 前點x,y] 支架與鴨尾都貼這條線；
+   erase=原廠尾翼輪廓多邊形，裝改裝尾翼時先從車身層挖掉，避免雙尾翼。 */
+const CAR_WING_FIT={
+ civic:  {deck:[.038,.345,.150,.300],hatch:1,erase:[[.052,.040],[.118,.038],[.124,.092],[.078,.108],[.048,.082]]},
+ rx7:    {deck:[.034,.298,.165,.262],erase:[[.014,.172],[.148,.172],[.154,.272],[.105,.288],[.034,.290],[.018,.238]]},
+ evo:    {deck:[.034,.268,.175,.232],erase:[[.014,.092],[.138,.092],[.142,.252],[.030,.264]]},
+ supra:  {deck:[.030,.268,.185,.215],erase:[[.018,.062],[.152,.062],[.154,.250],[.030,.270]]},
+ mustang:{deck:[.034,.288,.165,.248],erase:[[.024,.252],[.112,.252],[.114,.300],[.030,.306]]},
+ r34:    {deck:[.030,.250,.165,.222],erase:[[.014,.102],[.142,.102],[.144,.246],[.024,.258]]},
+ demon:  {deck:[.034,.268,.175,.238],erase:[[.024,.222],[.098,.222],[.102,.280],[.030,.286]]},
+ huracan:{deck:[.034,.238,.185,.165],erase:[[.024,.196],[.092,.196],[.098,.258],[.030,.264]]},
+ porsche:{deck:[.040,.318,.155,.262],erase:[[.028,.252],[.118,.252],[.124,.344],[.040,.352]]},
+ gtr:    {deck:[.034,.258,.165,.232],erase:null},
+};
 /* ================= 分層車輛渲染（照 2D 賽車遊戲做法） =================
    每台車拆成獨立層疊加：
    1 接地陰影/光池  2 輪拱內襯  3 輪組（胎+碟盤+輻條旋轉、卡鉗固定）
@@ -3423,32 +3467,111 @@ function carLayers(carId,img){
   if(!img||!img.naturalWidth) return null;
   const W=img.naturalWidth,H=img.naturalHeight,cw=CAR_WHEELS[carId]||[.19,.80,.74,.23,1.12];
   const mk=()=>{ const c=document.createElement("canvas"); c.width=W; c.height=H; return c; };
-  /* 車身層：挖掉兩輪開口（羽化邊緣），露出底下獨立輪組 */
-  const body=mk(),bg=body.getContext("2d");
-  bg.drawImage(img,0,0);
-  bg.globalCompositeOperation="destination-out";
-  for(const fx of [cw[0],cw[1]]){
-    const cx=W*fx,cy=H*cw[2],ry=H*cw[3]*1.02,rx=ry*(cw[4]||1.12);
-    bg.save(); bg.translate(cx,cy); bg.scale(rx,ry);
-    const gr=bg.createRadialGradient(0,0,.90,0,0,1.0);
-    gr.addColorStop(0,"rgba(0,0,0,1)"); gr.addColorStop(1,"rgba(0,0,0,0)");
-    bg.fillStyle=gr; bg.beginPath(); bg.arc(0,0,1,0,7); bg.fill(); bg.restore();
+  /* 車身層：挖掉兩輪開口（羽化邊緣），露出底下獨立輪組；
+     noWing 版再挖掉原廠尾翼，裝改裝尾翼時不會變雙尾翼。 */
+  const makeBody=(eraseWing)=>{
+    const body=mk(),bg=body.getContext("2d");
+    bg.drawImage(img,0,0);
+    bg.globalCompositeOperation="destination-out";
+    for(const fx of [cw[0],cw[1]]){
+      const cx=W*fx,cy=H*cw[2],ry=H*cw[3]*1.02,rx=ry*(cw[4]||1.12);
+      bg.save(); bg.translate(cx,cy); bg.scale(rx,ry);
+      const gr=bg.createRadialGradient(0,0,.90,0,0,1.0);
+      gr.addColorStop(0,"rgba(0,0,0,1)"); gr.addColorStop(1,"rgba(0,0,0,0)");
+      bg.fillStyle=gr; bg.beginPath(); bg.arc(0,0,1,0,7); bg.fill(); bg.restore();
+    }
+    const wf=CAR_WING_FIT[carId];
+    if(eraseWing&&wf&&wf.erase){
+      bg.fillStyle="rgba(0,0,0,1)"; bg.beginPath();
+      wf.erase.forEach((pt,i)=>i?bg.lineTo(W*pt[0],H*pt[1]):bg.moveTo(W*pt[0],H*pt[1]));
+      bg.closePath(); bg.fill();
+    }
+    return body;
+  };
+  const makeShine=(body)=>{
+    const shine=mk(),sg=shine.getContext("2d");
+    sg.drawImage(body,0,0);
+    sg.globalCompositeOperation="source-in";
+    let vg=sg.createLinearGradient(0,0,0,H);
+    vg.addColorStop(0,"rgba(255,255,255,.85)"); vg.addColorStop(.30,"rgba(210,232,255,.34)");
+    vg.addColorStop(.55,"rgba(160,200,240,.05)"); vg.addColorStop(.82,"rgba(120,170,230,.04)");
+    vg.addColorStop(1,"rgba(255,190,130,.30)");
+    sg.fillStyle=vg; sg.fillRect(0,0,W,H);
+    sg.globalCompositeOperation="source-atop";
+    const dg=sg.createLinearGradient(0,0,W,H*.7);
+    dg.addColorStop(0,"rgba(255,255,255,0)"); dg.addColorStop(.42,"rgba(255,255,255,.20)");
+    dg.addColorStop(.58,"rgba(255,255,255,0)");
+    sg.fillStyle=dg; sg.fillRect(0,0,W,H);
+    return shine;
+  };
+  const body=makeBody(false), bodyNW=makeBody(true);
+  return CAR_LAYERS[carId]={body,bodyNW,shine:makeShine(body),shineNW:makeShine(bodyNW),
+    paint:{},paintNW:{}};
+}
+/* 車漆重染：逐像素只染車漆（依原廠色相/明暗判斷），玻璃、燈具、黑飾條不染色；
+   白/銀/灰車用低飽和+亮度判斷，一樣染得上。保留原圖光影明暗。 */
+const PAINT_TARGET=[null,[225,.78],[2,.85],[132,.82],[220,.06],[275,.72],[44,.68]];
+const PAINT_LIGHT={supra:.42,gtr:.40,porsche:.30,demon:.15}; /* 淺色車漆亮度門檻 */
+const PAINT_LF={civic:1.3,rx7:.60,evo:.95,supra:.55,mustang:1.2,r34:.85,demon:1.45,huracan:.60,porsche:.82,gtr:.58};
+function paintedBody(carId,img,hueIdx,noWing){
+  const layers=carLayers(carId,img); if(!layers||!hueIdx) return null;
+  const cache=noWing?layers.paintNW:layers.paint;
+  if(cache[hueIdx]) return cache[hueIdx];
+  const src=noWing?layers.bodyNW:layers.body;
+  const W=src.width,H=src.height;
+  const c=document.createElement("canvas"); c.width=W; c.height=H;
+  const g=c.getContext("2d"); g.drawImage(src,0,0);
+  let data; try{ data=g.getImageData(0,0,W,H); }catch(e){ return cache[hueIdx]=src; }
+  const px=data.data, tgt=PAINT_TARGET[hueIdx]||PAINT_TARGET[1];
+  const th=tgt[0],ts=tgt[1], base=CAR_BASE_HUE[carId]||0;
+  const lightThr=PAINT_LIGHT[carId], lf=PAINT_LF[carId]||1;
+  const seg=Math.floor(th/60)%6;
+  const clamp01=v=>v<0?0:v>1?1:v;
+  for(let y=0;y<H;y++){
+    const fy=y/H;
+    for(let x=0;x<W;x++){
+      const i=(y*W+x)*4, a=px[i+3];
+      if(a<8) continue;
+      const r=px[i]/255,gg=px[i+1]/255,b=px[i+2]/255;
+      const mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),d=mx-mn;
+      const v=mx, sat=mx>0?d/mx:0;
+      let hue=0;
+      if(d>0){ if(mx===r)hue=(60*((gg-b)/d)%360+360)%360;
+        else if(mx===gg)hue=60*((b-r)/d)+120; else hue=60*((r-gg)/d)+240; }
+      const fx=x/W;
+      let mask;
+      if(lightThr!=null){
+        mask=clamp01((0.34-sat)/0.16)*clamp01((v-lightThr)/0.12);
+        if(fy<0.47&&hue>75&&hue<205&&sat>0.045&&v<0.55) mask=0; /* 玻璃 */
+      }else{
+        const hd=Math.abs(((hue-base+540)%360)-180);
+        mask=clamp01((sat-0.16)/0.18)*clamp01((52-hd)/22)*clamp01((v-0.03)/0.08);
+      }
+      if(mask<=0.003) continue;
+      /* 燈具區不染色：淺色車前燈、紅色尾燈（窄區+羽化，不吃掉保桿漆） */
+      let lamp=0;
+      if(lightThr!=null||carId==="evo"){
+        lamp=Math.max(lamp,clamp01((fx-0.932)/0.02)*clamp01((fy-0.42)/0.05)*clamp01((0.62-fy)/0.05));
+      }
+      lamp=Math.max(lamp,clamp01((0.056-fx)/0.018)*clamp01((fy-0.34)/0.05)*clamp01((0.56-fy)/0.05));
+      mask*=1-lamp;
+      if(mask<=0.003) continue;
+      const lum=0.2126*r+0.7152*gg+0.0722*b;
+      const L=Math.max(0.02,Math.min(0.92,lum*lf));
+      let nr,ng,nb;
+      if(hueIdx===4){ nr=ng=nb=Math.min(1,L*1.05); } /* 消光灰 */
+      else{
+        const C=(1-Math.abs(2*L-1))*ts, X=C*(1-Math.abs((th/60)%2-1)), m0=L-C/2;
+        const comp=[[C,X,0],[X,C,0],[0,C,X],[0,X,C],[X,0,C],[C,0,X]][seg];
+        nr=comp[0]+m0; ng=comp[1]+m0; nb=comp[2]+m0;
+      }
+      px[i]  =(r*(1-mask)+Math.min(1,nr)*mask)*255;
+      px[i+1]=(gg*(1-mask)+Math.min(1,ng)*mask)*255;
+      px[i+2]=(b*(1-mask)+Math.min(1,nb)*mask)*255;
+    }
   }
-  /* 反光層：車身剪影內的上方天光 + 玻璃冷光 + 下緣地面反光 */
-  const shine=mk(),sg=shine.getContext("2d");
-  sg.drawImage(body,0,0);
-  sg.globalCompositeOperation="source-in";
-  let vg=sg.createLinearGradient(0,0,0,H);
-  vg.addColorStop(0,"rgba(255,255,255,.85)"); vg.addColorStop(.30,"rgba(210,232,255,.34)");
-  vg.addColorStop(.55,"rgba(160,200,240,.05)"); vg.addColorStop(.82,"rgba(120,170,230,.04)");
-  vg.addColorStop(1,"rgba(255,190,130,.30)");
-  sg.fillStyle=vg; sg.fillRect(0,0,W,H);
-  sg.globalCompositeOperation="source-atop";
-  const dg=sg.createLinearGradient(0,0,W,H*.7);
-  dg.addColorStop(0,"rgba(255,255,255,0)"); dg.addColorStop(.42,"rgba(255,255,255,.20)");
-  dg.addColorStop(.58,"rgba(255,255,255,0)");
-  sg.fillStyle=dg; sg.fillRect(0,0,W,H);
-  return CAR_LAYERS[carId]={body,shine};
+  g.putImageData(data,0,0);
+  return cache[hueIdx]=c;
 }
 function effWheelLook(carId,look){
   const stock=!look||((look.wheel||0)===0&&(look.wheelColor||0)===0&&(look.tyre||0)===0&&(look.caliper||0)===0);
@@ -3476,12 +3599,17 @@ function drawLayeredCar(g,carId,img,x,y,w,o){
   g.imageSmoothingEnabled=true; g.imageSmoothingQuality="high";
   if(o.flip){ g.translate(x+w/2,0); g.scale(-1,1); g.translate(-(x+w/2),0); }
   const hueDeg=o.hueDeg||0;
-  const bodyFilter=(look&&look.hue)?paintFilterFor(carId,look.hue)
-    :(hueDeg?("hue-rotate("+hueDeg+"deg) saturate(1.18)"):"none");
+  /* 車漆：逐像素重染層（玻璃/燈具不染色）；裝改裝尾翼時用挖掉原廠翼的車身 */
+  const noWing=!!(look&&look.spoiler>0);
+  const paintIdx=(look&&look.hue)||o.paint||0;
+  const bodyImg=layers?((paintIdx?paintedBody(carId,img,paintIdx,noWing):null)
+    ||(noWing?layers.bodyNW:layers.body)):img;
+  const shineImg=layers?(noWing?layers.shineNW:layers.shine):null;
+  const bodyFilter=(!paintIdx&&hueDeg)?("hue-rotate("+hueDeg+"deg) saturate(1.18)"):"none";
   /* 濕地倒影：整車分層翻轉壓扁 */
   if(o.reflection!==false){
     g.save(); g.translate(x,y+h*1.44); g.scale(1,-.44); g.globalAlpha*=.22;
-    if(layers){ g.filter=bodyFilter; g.drawImage(layers.body,0,0,w,h); g.filter="none"; }
+    if(layers){ g.filter=bodyFilter; g.drawImage(bodyImg,0,0,w,h); g.filter="none"; }
     else g.drawImage(img,0,0,w,h);
     drawWheel(rearX-x,cw[2]*h,rearR,wl,spin,g,cw[4]);
     drawWheel(frontX-x,cw[2]*h,frontR,wl,spin,g,cw[4]);
@@ -3524,9 +3652,9 @@ function drawLayeredCar(g,carId,img,x,y,w,o){
   g.translate(pivotX,wheelY); g.rotate(pitch); g.translate(-pivotX,-wheelY);
   g.translate(0,bob);
   if(layers){
-    g.filter=bodyFilter; g.drawImage(layers.body,x,y,w,h); g.filter="none";
+    g.filter=bodyFilter; g.drawImage(bodyImg,x,y,w,h); g.filter="none";
     g.save(); g.globalAlpha*=.38; g.globalCompositeOperation="soft-light";
-    g.drawImage(layers.shine,x,y,w,h); g.restore();
+    g.drawImage(shineImg,x,y,w,h); g.restore();
   }else{
     g.filter=bodyFilter; g.drawImage(img,x,y,w,h); g.filter="none";
   }
@@ -3634,73 +3762,281 @@ function drawLook(x,y,w,hgt,look,spin,g,opts){ const ctx=g||window.__mainCtx;
     ctx.strokeStyle="#39424f"; ctx.lineWidth=1;
     for(let i=1;i<6;i++){ ctx.beginPath(); ctx.moveTo(ix,iy+ih*i/6); ctx.lineTo(ix+iw,iy+ih*i/6); ctx.stroke(); }
     ctx.strokeRect(ix,iy,iw,ih); }
-  /* 尾翼：支架落點貼齊每台車尾蓋/掀背上緣 */
-  const tx=fit.trunk[0], ty=fit.trunk[1];
-  if(look.spoiler===1){ /* 鴨尾：小片貼齊尾蓋上翹曲面 */
-    ctx.fillStyle="rgba(0,0,0,.4)";
-    ctx.beginPath(); ctx.moveTo(...P(tx-.034,ty+.02));
-    ctx.quadraticCurveTo(...P(tx,ty-.004),...P(tx+.046,ty+.012));
-    ctx.lineTo(...P(tx+.042,ty+.034)); ctx.quadraticCurveTo(...P(tx,ty+.018),...P(tx-.026,ty+.036));
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle=carbon(y+hgt*(ty-.03),y+hgt*(ty+.03));
-    ctx.beginPath(); ctx.moveTo(...P(tx-.038,ty+.008));
-    ctx.quadraticCurveTo(...P(tx-.02,ty-.026),...P(tx+.004,ty-.02));
-    ctx.quadraticCurveTo(...P(tx+.03,ty-.008),...P(tx+.048,ty+.01));
-    ctx.lineTo(...P(tx+.042,ty+.03)); ctx.quadraticCurveTo(...P(tx,ty+.014),...P(tx-.028,ty+.03));
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle="rgba(220,240,255,.6)"; ctx.lineWidth=Math.max(1,hgt*.008); ctx.lineCap="round";
-    ctx.beginPath(); ctx.moveTo(...P(tx-.036,ty+.006));
-    ctx.quadraticCurveTo(...P(tx-.018,ty-.024),...P(tx+.004,ty-.018)); ctx.stroke(); }
-  if(look.spoiler>=2){ const wingY=Math.max(.04,ty-.15), swan=look.spoiler===3;
-    ctx.lineCap="round";
-    const mountStroke=(pts,width)=>{ /* pts: [起點,控制點,終點] 二次曲線支架，含陰影/漸層/高光三層 */
-      const path=(dx)=>{ ctx.beginPath(); ctx.moveTo(pts[0][0]+dx,pts[0][1]);
-        ctx.quadraticCurveTo(pts[1][0]+dx,pts[1][1],pts[2][0]+dx,pts[2][1]); ctx.stroke(); };
-      ctx.strokeStyle="rgba(0,0,0,.5)"; ctx.lineWidth=width*1.25; path(2);
-      const ug=ctx.createLinearGradient(pts[0][0],pts[0][1],pts[2][0],pts[2][1]);
-      ug.addColorStop(0,"#2b3648"); ug.addColorStop(1,"#0c1119");
-      ctx.strokeStyle=ug; ctx.lineWidth=width; path(0);
-      ctx.strokeStyle="rgba(205,232,255,.4)"; ctx.lineWidth=Math.max(1,hgt*.008); path(-w*.008); };
-    const basePlate=(bx,by)=>{ ctx.fillStyle="#141a24";
-      ctx.beginPath(); ctx.ellipse(bx,by,w*.02,hgt*.012,0,0,7); ctx.fill();
-      bolt(bx-w*.011,by,Math.max(1.2,hgt*.009)); bolt(bx+w*.011,by,Math.max(1.2,hgt*.009)); };
-    const drawWing=()=>{
-      ctx.save(); ctx.translate(...P(tx-.008,wingY)); ctx.rotate(-.065);
-      const ww=w*.064, wh=hgt*.03;
-      ctx.fillStyle="rgba(0,0,0,.45)";
-      ctx.beginPath(); ctx.moveTo(-ww,wh*.9); ctx.quadraticCurveTo(0,wh*1.7,ww,wh*.7);
-      ctx.lineTo(ww,wh*1.25); ctx.quadraticCurveTo(0,wh*2.1,-ww,wh*1.4); ctx.closePath(); ctx.fill();
-      ctx.fillStyle=carbon(-wh,wh*1.4);
-      ctx.beginPath(); ctx.moveTo(-ww,0);
-      ctx.quadraticCurveTo(-ww*.3,-wh*.95,ww*.55,-wh*.55);
-      ctx.quadraticCurveTo(ww,-wh*.3,ww,wh*.25);
-      ctx.quadraticCurveTo(ww*.2,wh*1.05,-ww*.6,wh*.8);
-      ctx.quadraticCurveTo(-ww,wh*.65,-ww,0); ctx.closePath(); ctx.fill();
-      weave(-ww,-wh,ww,wh*1.1);
-      ctx.strokeStyle="rgba(220,240,255,.6)"; ctx.lineWidth=Math.max(1,hgt*.008);
-      ctx.beginPath(); ctx.moveTo(-ww*.96,-wh*.05);
-      ctx.quadraticCurveTo(-ww*.3,-wh*.92,ww*.55,-wh*.52); ctx.stroke();
-      ctx.fillStyle=carbon(-wh*1.6,wh*1.8);
-      ctx.beginPath(); ctx.moveTo(-ww*1.02,-wh*1.5); ctx.lineTo(-ww*.72,-wh*1.15);
-      ctx.lineTo(-ww*.78,wh*1.55); ctx.lineTo(-ww*1.04,wh*1.25); ctx.closePath(); ctx.fill();
-      bolt(-ww*.92,-wh*.9,Math.max(1.3,hgt*.01));
-      bolt(-ww*.9,wh*.1,Math.max(1.3,hgt*.01));
-      bolt(-ww*.92,wh*1.05,Math.max(1.3,hgt*.01));
-      ctx.restore(); };
-    if(!swan){ /* GT 尾翼：直立支架從行李廂面撐住翼片下表面 */
-      mountStroke([P(tx-.005,ty+.03),P(tx-.03,(ty+wingY)/2),P(tx-.05,wingY+.03)],hgt*.04);
-      mountStroke([P(tx+.045,ty+.04),P(tx+.025,(ty+wingY)/2),P(tx+.002,wingY+.032)],hgt*.04);
-      basePlate(...P(tx-.005,ty+.038)); basePlate(...P(tx+.045,ty+.048));
-      drawWing();
-    }else{ /* 天鵝頸：支架底座在行李廂前方，向上向前彎、再勾回來接翼片上表面，翼下淨空 */
-      drawWing();
-      mountStroke([P(tx+.06,ty+.035),P(tx+.115,wingY-.015),P(tx+.018,wingY-.014)],hgt*.036);
-      mountStroke([P(tx+.11,ty+.05),P(tx+.155,wingY+.005),P(tx+.052,wingY-.004)],hgt*.036);
-      basePlate(...P(tx+.06,ty+.043)); basePlate(...P(tx+.11,ty+.058));
-      /* 翼片上表面接點螺絲 */
-      bolt(...P(tx+.018,wingY-.014),Math.max(1.3,hgt*.01));
-      bolt(...P(tx+.052,wingY-.004),Math.max(1.3,hgt*.01));
+  /* ================= 尾翼（寫實重做） =================
+     座標以車寬 w 為單位（U=w/100），支架/鴨尾貼每台車行李廂上緣線（CAR_WING_FIT.deck），
+     原廠翼已在車身層挖掉。GT/天鵝頸：翼片（翼型剖面+上表面透視）+ 近/遠兩片端板 + 雙支架；
+     拖曳翼：低平長翼片伸出車尾 + 大端板下垂 + 支撐桿拉到後保桿。 */
+  const wf=CAR_WING_FIT[opts&&opts.carId]||CAR_WING_FIT.gtr;
+  const U=w/100;
+  const deckRear=[x+w*wf.deck[0],y+hgt*wf.deck[1]];
+  const deckFront=[x+w*wf.deck[2],y+hgt*wf.deck[3]];
+  const deckYAt=fx=>{ const t=(fx-wf.deck[0])/Math.max(.001,(wf.deck[2]-wf.deck[0]));
+    return deckRear[1]+(deckFront[1]-deckRear[1])*Math.max(0,Math.min(1,t)); };
+  const FAR=[1.45*U,-0.82*U]; /* 遠側透視偏移（車寬方向） */
+  const wingShadow=(cx,cy,rx,ry)=>{ ctx.save(); ctx.globalAlpha=.42;
+    const sg=ctx.createRadialGradient(cx,cy,2,cx,cy,rx);
+    sg.addColorStop(0,"rgba(0,0,0,.85)"); sg.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=sg; ctx.beginPath(); ctx.ellipse(cx,cy,rx,ry,0,0,7); ctx.fill(); ctx.restore(); };
+  const carbonPath=(pathFn,top,bottom,dark,outlineA,lighten)=>{
+    pathFn();
+    if(lighten){ const lg=ctx.createLinearGradient(0,top,0,bottom);
+      lg.addColorStop(0,"#5a6c84"); lg.addColorStop(.35,"#263143");
+      lg.addColorStop(.75,"#121a26"); lg.addColorStop(1,"#2b374a");
+      ctx.fillStyle=lg; }
+    else ctx.fillStyle=carbon(top,bottom);
+    ctx.fill();
+    ctx.save(); pathFn(); ctx.clip();
+    if(dark){ ctx.fillStyle="rgba(0,0,0,.45)"; ctx.fillRect(x-20*U,top,w*.4,bottom-top); }
+    /* 斜向天光帶，讓碳纖面有體積不糊成黑塊 */
+    const sheen=ctx.createLinearGradient(x,top,x+w*.22,bottom);
+    sheen.addColorStop(0,"rgba(190,220,255,.20)"); sheen.addColorStop(.45,"rgba(190,220,255,0)");
+    sheen.addColorStop(1,"rgba(255,180,110,.10)");
+    ctx.fillStyle=sheen; ctx.fillRect(x-20*U,top,w*.45,bottom-top);
+    ctx.strokeStyle="rgba(175,210,250,.10)"; ctx.lineWidth=1;
+    for(let wx=x-16*U;wx<x+w*.30;wx+=3.2){ ctx.beginPath();
+      ctx.moveTo(wx,bottom); ctx.lineTo(wx+(bottom-top),top); ctx.stroke(); }
+    ctx.restore();
+    if(outlineA!==0){ pathFn();
+      ctx.strokeStyle="rgba(205,232,255,"+(outlineA==null?.34:outlineA)+")";
+      ctx.lineWidth=Math.max(1,U*.13); ctx.stroke(); }
+  };
+  const basePlate=(bx,by,bw)=>{
+    ctx.fillStyle="rgba(0,0,0,.5)"; ctx.beginPath();
+    ctx.ellipse(bx,by+U*.35,bw,U*.62,-.06,0,7); ctx.fill();
+    const bg2=ctx.createLinearGradient(0,by-U*.7,0,by+U*.7);
+    bg2.addColorStop(0,"#46536a"); bg2.addColorStop(.5,"#1a2230"); bg2.addColorStop(1,"#0b1018");
+    ctx.fillStyle=bg2; ctx.beginPath(); ctx.ellipse(bx,by,bw,U*.66,-.06,0,7); ctx.fill();
+    ctx.strokeStyle="rgba(205,232,255,.45)"; ctx.lineWidth=Math.max(1,U*.12); ctx.stroke();
+    bolt(bx-bw*.55,by,Math.max(1.2,U*.30)); bolt(bx+bw*.55,by,Math.max(1.2,U*.30));
+  };
+  /* 端板剖面（近側）：包住翼片弦長，後緣近垂直、前緣收尖，上下緣弧線 */
+  const endplatePath=(cx,cy,chord,hh,ox,oy)=>()=>{
+    const x0=cx-chord/2+ox, x1=cx+chord/2+ox, yt=cy-hh/2+oy, yb=cy+hh/2+oy;
+    ctx.beginPath();
+    ctx.moveTo(x0+chord*.045,yb-hh*.16);
+    ctx.lineTo(x0+chord*.02,yt+hh*.22);
+    ctx.quadraticCurveTo(x0+chord*.03,yt+hh*.04,x0+chord*.16,yt+hh*.02);
+    ctx.lineTo(x1-chord*.20,yt+hh*.06);
+    ctx.quadraticCurveTo(x1-chord*.02,yt+hh*.14,x1-chord*.05,cy+oy+hh*.02);
+    ctx.quadraticCurveTo(x1-chord*.16,yb-hh*.10,x1-chord*.34,yb-hh*.03);
+    ctx.lineTo(x0+chord*.20,yb);
+    ctx.quadraticCurveTo(x0+chord*.07,yb,x0+chord*.045,yb-hh*.16);
+    ctx.closePath();
+  };
+  /* 翼片：上表面（近→遠透視面）+ 前緣亮線 + 後緣 Gurney 小鰭 */
+  const airfoil=(cx,cy,chord,thick,aoa)=>{
+    const dx=Math.cos(aoa)*chord/2, dy=Math.sin(aoa)*chord/2;
+    const lead=[cx+dx,cy-dy], trail=[cx-dx,cy+dy];
+    /* 遠側端板先畫（暗） */
+    carbonPath(endplatePath(cx,cy,chord*1.03,thick*2.25,FAR[0],FAR[1]),cy-thick*1.6,cy+thick*1.6,true,0);
+    /* 翼片上表面 */
+    const topPath=()=>{ ctx.beginPath();
+      ctx.moveTo(trail[0],trail[1]-thick*.32);
+      ctx.quadraticCurveTo(cx,cy-thick*1.05,lead[0],lead[1]-thick*.30);
+      ctx.lineTo(lead[0]+FAR[0],lead[1]-thick*.30+FAR[1]);
+      ctx.quadraticCurveTo(cx+FAR[0],cy-thick*1.05+FAR[1],trail[0]+FAR[0],trail[1]-thick*.32+FAR[1]);
+      ctx.closePath(); };
+    carbonPath(topPath,cy-thick*1.4,cy+thick*.4,false,.18,true);
+    /* 翼片下表面/厚度（近側剖面） */
+    const profPath=()=>{ ctx.beginPath();
+      ctx.moveTo(trail[0],trail[1]-thick*.32);
+      ctx.quadraticCurveTo(cx,cy-thick*1.05,lead[0],lead[1]-thick*.30);
+      ctx.quadraticCurveTo(lead[0]+thick*.28,lead[1]+thick*.18,lead[0]-chord*.10,lead[1]+thick*.42);
+      ctx.quadraticCurveTo(cx,cy+thick*.78,trail[0]+chord*.05,trail[1]+thick*.34);
+      ctx.closePath(); };
+    carbonPath(profPath,cy-thick*1.2,cy+thick*1.1,false);
+    /* 前緣高光 */
+    ctx.strokeStyle="rgba(230,245,255,.75)"; ctx.lineWidth=Math.max(1,U*.20); ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(cx-chord*.18,cy-thick*.86);
+    ctx.quadraticCurveTo(cx+chord*.22,cy-thick*.78,lead[0]-U*.3,lead[1]-thick*.30); ctx.stroke();
+    /* Gurney flap：後緣小立鰭 */
+    ctx.fillStyle="#0d131d"; ctx.beginPath();
+    ctx.moveTo(trail[0]-U*.15,trail[1]-thick*.30);
+    ctx.lineTo(trail[0]-U*.15,trail[1]-thick*.30-U*.85);
+    ctx.lineTo(trail[0]+U*.55,trail[1]-thick*.42-U*.80);
+    ctx.lineTo(trail[0]+U*.55,trail[1]-thick*.42); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle="rgba(205,232,255,.5)"; ctx.lineWidth=Math.max(1,U*.12); ctx.stroke();
+    return {lead,trail};
+  };
+  const nearEndplate=(cx,cy,chord,thick)=>{
+    carbonPath(endplatePath(cx,cy,chord*1.03,thick*2.25,0,0),cy-thick*1.5,cy+thick*1.5,false,.22,true);
+    /* 端板螺絲（翼片接點） */
+    bolt(cx-chord*.30,cy-thick*.15,Math.max(1.3,U*.34));
+    bolt(cx+chord*.05,cy-thick*.42,Math.max(1.3,U*.34));
+    bolt(cx+chord*.32,cy-thick*.62,Math.max(1.3,U*.34));
+  };
+  /* 直立支架板（近/遠各一）：底座在行李廂面、頂端貼翼片下表面，板身有減重孔 */
+  const upright=(mountX,topX,topY,ox,oy,dark)=>{
+    const my=deckYAt((mountX-x)/w)+U*.55+oy;
+    const bw=U*1.38;
+    const path=()=>{ ctx.beginPath();
+      ctx.moveTo(mountX-bw+ox,my);
+      ctx.quadraticCurveTo(mountX-bw*.72+ox,(my+topY)/2,topX-bw*.62+ox,topY);
+      ctx.lineTo(topX+bw*.62+ox,topY-U*.35);
+      ctx.quadraticCurveTo(mountX+bw*.78+ox,(my+topY)/2,mountX+bw+ox,my);
+      ctx.closePath(); };
+    carbonPath(path,topY,my,dark);
+    if(!dark){ /* 減重孔 */
+      ctx.fillStyle="rgba(4,7,12,.88)";
+      for(const t of [.34,.58]){ const hx=mountX+(topX-mountX)*t+ox, hy=my+(topY-my)*t;
+        ctx.beginPath(); ctx.ellipse(hx,hy,U*.34,U*.52,-.12,0,7); ctx.fill();
+        ctx.strokeStyle="rgba(190,220,255,.35)"; ctx.lineWidth=Math.max(1,U*.10); ctx.stroke(); }
     }
+    return my;
+  };
+
+  if(look.spoiler===1){ /* ===== 鴨尾：貼行李廂尾緣上翹的唇翼 ===== */
+    if(wf.hatch){ /* Civic 掀背：鴨尾在尾門上緣往後伸 */
+      const bx=x+w*.104, by=y+hgt*.072;
+      wingShadow(bx-2*U,by+2.2*U,6*U,1.6*U);
+      const cheek=()=>{ ctx.beginPath();
+        ctx.moveTo(bx+3.4*U,by-1.5*U);
+        ctx.quadraticCurveTo(bx-.5*U,by-2.3*U,bx-4.6*U,by-1.15*U);
+        ctx.quadraticCurveTo(bx-5.3*U,by-.55*U,bx-4.4*U,by+.15*U);
+        ctx.quadraticCurveTo(bx-1*U,by+1.15*U,bx+2.6*U,by+1.5*U);
+        ctx.closePath(); };
+      carbonPath(cheek,by-2.4*U,by+1.6*U,false);
+      const top=()=>{ ctx.beginPath();
+        ctx.moveTo(bx+3.4*U,by-1.5*U);
+        ctx.quadraticCurveTo(bx-.5*U,by-2.3*U,bx-4.6*U,by-1.15*U);
+        ctx.lineTo(bx-4.6*U+FAR[0]*.8,by-1.15*U+FAR[1]*.8);
+        ctx.quadraticCurveTo(bx-.5*U+FAR[0]*.8,by-2.3*U+FAR[1]*.8,bx+3.4*U+FAR[0]*.8,by-1.5*U+FAR[1]*.8);
+        ctx.closePath(); };
+      carbonPath(top,by-3.2*U,by-1*U,false);
+    }else{
+      const rearX=deckRear[0], rearY=deckRear[1];
+      const frontX=deckRear[0]+8.6*U, frontY=deckYAt(wf.deck[0]+.086);
+      wingShadow(rearX+3.5*U,rearY+1.1*U,7.5*U,1.7*U);
+      /* 上表面（往遠側展開） */
+      const top=()=>{ ctx.beginPath();
+        ctx.moveTo(frontX,frontY-U*.25);
+        ctx.quadraticCurveTo(rearX+4.5*U,rearY-0.58*U,rearX-1.35*U,rearY-1.18*U);
+        ctx.lineTo(rearX-1.35*U+FAR[0],rearY-1.18*U+FAR[1]);
+        ctx.quadraticCurveTo(rearX+4.5*U+FAR[0],rearY-0.58*U+FAR[1],frontX+FAR[0],frontY-U*.25+FAR[1]);
+        ctx.closePath(); };
+      carbonPath(top,rearY-3.4*U,rearY,false);
+      /* 側面頰板：前緣貼合尾蓋、後緣上翹收尖，接縫陰影貼齊車身 */
+      const cheek=()=>{ ctx.beginPath();
+        ctx.moveTo(frontX,frontY-U*.25);
+        ctx.quadraticCurveTo(rearX+4.5*U,rearY-0.58*U,rearX-1.35*U,rearY-1.18*U);
+        ctx.quadraticCurveTo(rearX-1.75*U,rearY-0.85*U,rearX-1.15*U,rearY+U*.35);
+        ctx.quadraticCurveTo(rearX+3*U,rearY+U*1.35,frontX-1.2*U,frontY+U*1.25);
+        ctx.closePath(); };
+      carbonPath(cheek,rearY-2.2*U,rearY+1.2*U,false);
+      /* 尾緣高光 + 接縫線 */
+      ctx.strokeStyle="rgba(230,245,255,.8)"; ctx.lineWidth=Math.max(1,U*.20); ctx.lineCap="round";
+      ctx.beginPath(); ctx.moveTo(rearX+3.2*U,rearY-0.68*U);
+      ctx.quadraticCurveTo(rearX+.2*U,rearY-1.12*U,rearX-1.3*U,rearY-1.15*U); ctx.stroke();
+      ctx.strokeStyle="rgba(0,0,0,.55)"; ctx.lineWidth=Math.max(1,U*.16);
+      ctx.beginPath(); ctx.moveTo(rearX-1*U,rearY-U*.1);
+      ctx.quadraticCurveTo(rearX+3*U,rearY+U*1.0,frontX-1.4*U,frontY+U*.9); ctx.stroke();
+    }
+  }
+  if(look.spoiler===2||look.spoiler===3){ /* ===== GT 大尾翼 / 天鵝頸 ===== */
+    const swan=look.spoiler===3;
+    const chord=12.6*U, thick=1.55*U;
+    const cx=deckRear[0]+4.6*U;
+    const cy=deckRear[1]-(wf.hatch?7.6:(swan?4.35:4.85))*U;
+    wingShadow(cx+U*.5,deckYAt(wf.deck[0]+.05)+U*.9,8.5*U,1.9*U);
+    const mountRearX=deckRear[0]+2.8*U, mountFrontX=deckRear[0]+7.0*U;
+    if(!swan){
+      upright(mountRearX,cx-2.9*U,cy+thick*.55,FAR[0],FAR[1],true);
+      upright(mountFrontX,cx+2.6*U,cy+thick*.30,FAR[0],FAR[1],true);
+      airfoil(cx,cy,chord,thick,.10);
+      upright(mountRearX,cx-2.9*U,cy+thick*.55,0,0,false);
+      upright(mountFrontX,cx+2.6*U,cy+thick*.30,0,0,false);
+      basePlate(mountRearX,deckYAt((mountRearX-x)/w)+U*.55,1.9*U);
+      basePlate(mountFrontX,deckYAt((mountFrontX-x)/w)+U*.55,1.9*U);
+      nearEndplate(cx,cy,chord,thick);
+    }else{
+      /* 天鵝頸：支架底座在翼片前方，向上向前彎再勾回來壓住翼片上表面，翼下淨空 */
+      const neck=(mountX,attachX,ox,oy,dark)=>{
+        const my=deckYAt((mountX-x)/w)+U*.55+oy;
+        const ay=cy-thick*1.02+oy;
+        const path=()=>{ ctx.beginPath();
+          ctx.moveTo(mountX-U*1.25+ox,my);
+          ctx.bezierCurveTo(mountX+U*1.9+ox,my-3.6*U,mountX+U*2.1+ox,ay-U*.5,attachX+U*1.35+ox,ay-U*.62);
+          ctx.lineTo(attachX-U*1.05+ox,ay-U*.34);
+          ctx.bezierCurveTo(mountX+U*.45+ox,ay+U*.55,mountX-U*.35+ox,my-2.7*U,mountX+U*1.25+ox,my);
+          ctx.closePath(); };
+        carbonPath(path,ay-U,my,dark,dark?0:.25,!dark);
+        return my;
+      };
+      neck(mountFrontX,cx+1.4*U,FAR[0],FAR[1],true);
+      neck(mountFrontX+3.4*U,cx+3.6*U,FAR[0],FAR[1],true);
+      airfoil(cx,cy,chord,thick,.10);
+      neck(mountFrontX,cx+1.4*U,0,0,false);
+      neck(mountFrontX+3.4*U,cx+3.6*U,0,0,false);
+      basePlate(mountFrontX,deckYAt((mountFrontX-x)/w)+U*.55,1.9*U);
+      basePlate(mountFrontX+3.4*U,deckYAt((mountFrontX+3.4*U-x)/w)+U*.55,1.9*U);
+      nearEndplate(cx,cy,chord,thick);
+      bolt(cx+1.4*U,cy-thick*1.05,Math.max(1.3,U*.36));
+      bolt(cx+3.6*U,cy-thick*1.18,Math.max(1.3,U*.36));
+    }
+  }
+  if(look.spoiler===4){ /* ===== 拖曳翼：低平長翼伸出車尾 + 大端板 + 支撐桿 ===== */
+    const rearX=deckRear[0]-7.4*U, leadX=deckRear[0]+8.8*U;
+    const leadY=deckYAt(wf.deck[0]+.088)-U*.55;
+    const rearY=deckRear[1]-2.15*U;
+    const cx=(rearX+leadX)/2, cy=(rearY+leadY)/2, chord=leadX-rearX;
+    wingShadow(cx+2*U,deckRear[1]+1.2*U,10*U,2*U);
+    /* 遠側端板（大，下垂） */
+    const dragPlate=(ox,oy,dark)=>()=>{
+      ctx.beginPath();
+      ctx.moveTo(rearX+ox,rearY+oy);
+      ctx.lineTo(leadX-1.2*U+ox,leadY+oy);
+      ctx.quadraticCurveTo(leadX+.4*U+ox,leadY+1.6*U+oy,leadX-2.2*U+ox,leadY+3.4*U+oy);
+      ctx.lineTo(rearX+3.2*U+ox,rearY+4.9*U+oy);
+      ctx.quadraticCurveTo(rearX+.4*U+ox,rearY+5.1*U+oy,rearX+ox,rearY+3.6*U+oy);
+      ctx.closePath();
+    };
+    carbonPath(dragPlate(FAR[0],FAR[1],true),rearY-1*U,rearY+6*U,true,0);
+    /* 翼面（上表面透視 + 厚度） */
+    const deck2=()=>{ ctx.beginPath();
+      ctx.moveTo(rearX,rearY);
+      ctx.quadraticCurveTo(cx,cy-U*.85,leadX,leadY);
+      ctx.lineTo(leadX+FAR[0],leadY+FAR[1]);
+      ctx.quadraticCurveTo(cx+FAR[0],cy-U*.85+FAR[1],rearX+FAR[0],rearY+FAR[1]);
+      ctx.closePath(); };
+    carbonPath(deck2,rearY-2*U,leadY+U,false,.18,true);
+    const prof=()=>{ ctx.beginPath();
+      ctx.moveTo(rearX,rearY);
+      ctx.quadraticCurveTo(cx,cy-U*.85,leadX,leadY);
+      ctx.lineTo(leadX-U*.4,leadY+U*.95);
+      ctx.quadraticCurveTo(cx,cy+U*.55,rearX+U*.5,rearY+U*1.05);
+      ctx.closePath(); };
+    carbonPath(prof,rearY-U,rearY+2*U,false);
+    /* 後緣 wickerbill 立鰭 */
+    ctx.fillStyle="#0d131d"; ctx.beginPath();
+    ctx.moveTo(rearX-U*.1,rearY+U*.1); ctx.lineTo(rearX-U*.1,rearY-1.25*U);
+    ctx.lineTo(rearX+U*.75,rearY-1.05*U); ctx.lineTo(rearX+U*.75,rearY+U*.25);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle="rgba(230,245,255,.65)"; ctx.lineWidth=Math.max(1,U*.16); ctx.stroke();
+    /* 行李廂支架（兩支短柱貼尾蓋） */
+    upright(deckRear[0]+3.2*U,deckRear[0]+3.0*U,deckRear[1]-1.55*U,FAR[0],FAR[1],true);
+    upright(deckRear[0]+7.4*U,deckRear[0]+7.2*U,leadY+U*.55,FAR[0],FAR[1],true);
+    upright(deckRear[0]+3.2*U,deckRear[0]+3.0*U,deckRear[1]-1.55*U,0,0,false);
+    upright(deckRear[0]+7.4*U,deckRear[0]+7.2*U,leadY+U*.55,0,0,false);
+    basePlate(deckRear[0]+3.2*U,deckYAt(wf.deck[0]+.032)+U*.55,1.9*U);
+    basePlate(deckRear[0]+7.4*U,deckYAt(wf.deck[0]+.074)+U*.55,1.9*U);
+    /* 近側大端板 */
+    carbonPath(dragPlate(0,0,false),rearY-1*U,rearY+6*U,false,.22,true);
+    bolt(rearX+2.2*U,rearY+1.5*U,Math.max(1.3,U*.36));
+    bolt(rearX+6.5*U,rearY+1.1*U,Math.max(1.3,U*.36));
+    bolt(leadX-3.4*U,leadY+1.3*U,Math.max(1.3,U*.36));
+    /* 支撐桿：端板下後角拉到後保桿（兩支，含桿端球頭） */
+    const rod=(ax,ay,bx,by)=>{
+      ctx.lineCap="round";
+      ctx.strokeStyle="rgba(0,0,0,.55)"; ctx.lineWidth=Math.max(2,U*.62);
+      ctx.beginPath(); ctx.moveTo(ax,ay+U*.22); ctx.lineTo(bx,by+U*.22); ctx.stroke();
+      const rg=ctx.createLinearGradient(ax,ay,bx,by);
+      rg.addColorStop(0,"#d7e4f5"); rg.addColorStop(.5,"#7d8ca3"); rg.addColorStop(1,"#39465c");
+      ctx.strokeStyle=rg; ctx.lineWidth=Math.max(1.6,U*.44);
+      ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.stroke();
+      bolt(ax,ay,Math.max(1.5,U*.42)); bolt(bx,by,Math.max(1.5,U*.42));
+    };
+    rod(rearX+1.6*U,rearY+4.3*U,deckRear[0]-.4*U,deckRear[1]+8.6*U);
+    rod(rearX+5.2*U,rearY+3.9*U,deckRear[0]+2.6*U,deckRear[1]+9.4*U);
   }
   /* 排氣管：貼齊後保桿下緣，不懸空車底 */
   ctx.fillStyle="#cfd6e2";
@@ -4264,10 +4600,10 @@ function startCountdown(){
   Object.assign(R,{phase:"tree",x:0,v:roll?ROLL_SPEED:0,gear:roll?1:0,rpm:roll?rollRpm():900,
     t:0,react:0,oppX:0,rollX:0,lights:0,lightT:0,splits:{},
     shiftCut:0,mode:S.mode,oppIdx,oppEt:(roll?opp.et*0.84:opp.et)*(CONFIG.trackLength===201?0.64:1),oppName:opp.name,greenAt:0,
-    treeAt:performance.now(),burnout:0,launchGrip:1,throttleGrace:0,startType:S.startType});
+    treeAt:performance.now(),_gasHinted:false,burnout:0,launchGrip:1,throttleGrace:0,startType:S.startType});
   $("resultCard").hidden=true;
   setMsg(roll?"滾動中 60 公里/時 · 二檔，按住油門等綠燈…":
-    (window.__autoClutch?"按住煞車＋油門預壓（或離合＋油門）…":"按住離合＋油門拉轉…"),"#ffd75e");
+    (window.__autoClutch?"按住油門拉轉，綠燈放開起步":"按住離合＋油門拉轉，綠燈放離合"),"#ffd75e");
   switchTab("race"); setRaceMode(true);
 }
 function launch(){
@@ -4396,6 +4732,11 @@ function loop(ts){
         if(locked) R.rpm+=Math.sin(ts/22)*70; /* 2-step 限轉抖動 */
         if(!R.gas) R.rpm=Math.max(900,R.rpm-dt*4200); }
     }
+    { const gb=document.getElementById("gasBtn");
+      if(gb) gb.classList.toggle("pedal-hint",!roll&&!R.gas);
+      if(!roll&&!R.gas&&performance.now()-R.treeAt>2600&&!R._gasHinted){
+        R._gasHinted=true;
+        setMsg("按住右下「油門」踏板不要放，燈才會亮","#ffb300"); } }
     if(R.gas||roll){ /* 靜止起步按住油門才亮燈；滾動起步車在滾、燈自己跑 */
       R.lightT+=dt;
       if(R.lightT>0.55){ R.lightT=0; R.lights++; if(R.lights<4) sndBeep(false);
@@ -4490,9 +4831,9 @@ function loop(ts){
   drawScene(ts,R.phase==="idle"?null:R,raceView);
   /* 聖誕樹：右側大型燈柱（pre-stage/stage 小燈 + 三黃 + 綠 + 紅），起步後隨賽道後移 */
   if(R.phase==="idle"||R.phase==="tree"||R.phase==="green"||R.phase==="foul"){
-    const treeX=RACE_GEO.startFrontX+318-R.x*7.2;
+    const treeX=RACE_GEO.startFrontX+252-R.x*7.2;
     if(treeX>-110&&treeX<1040){
-      const tw=76,th=224,ty=98;
+      const tw=104,th=224,ty=98;
       ctx.fillStyle="rgba(0,0,0,.45)"; ctx.beginPath();
       ctx.ellipse(treeX+tw/2,ty+th+8,tw*.62,10,0,0,7); ctx.fill();
       const housing=ctx.createLinearGradient(treeX,0,treeX+tw,0);
@@ -4515,14 +4856,14 @@ function loop(ts){
       };
       lamp(treeX+22,ty+20,8,R.lights>0||R.phase==="green","#ffd75e");
       lamp(treeX+tw-22,ty+20,8,R.lights>0||R.phase==="green","#ffd75e");
-      for(let i=0;i<3;i++) lamp(treeX+tw/2,ty+58+i*38,16,R.lights>i,"#ffb300");
-      lamp(treeX+tw/2,ty+58+3*38,16,R.phase==="green","#37e08b");
-      lamp(treeX+tw/2,ty+58+4*38,12,R.phase==="foul","#ff3b57");
-      ctx.font="900 11px sans-serif"; ctx.textAlign="left";
-      ctx.fillStyle="#ffd75e"; ctx.fillText("預備",treeX+tw+6,ty+24);
-      ctx.fillStyle="#ffb300"; ctx.fillText("黃燈",treeX+tw+6,ty+62);
-      ctx.fillStyle="#37e08b"; ctx.fillText("綠燈起步",treeX+tw+6,ty+58+3*38+4);
-      ctx.fillStyle="#ff8296"; ctx.fillText("紅燈犯規",treeX+tw+6,ty+58+4*38+4);
+      for(let i=0;i<3;i++) lamp(treeX+34,ty+58+i*38,16,R.lights>i,"#ffb300");
+      lamp(treeX+34,ty+58+3*38,16,R.phase==="green","#37e08b");
+      lamp(treeX+34,ty+58+4*38,12,R.phase==="foul","#ff3b57");
+      ctx.font="900 13px sans-serif"; ctx.textAlign="left";
+      ctx.fillStyle="#ffd75e"; ctx.fillText("預備",treeX+tw-34,ty+25);
+      ctx.fillStyle="#ffb300"; ctx.fillText("黃燈",treeX+tw-34,ty+63);
+      ctx.fillStyle="#37e08b"; ctx.fillText("綠燈",treeX+tw-34,ty+58+3*38+5);
+      ctx.fillStyle="#ff8296"; ctx.fillText("紅燈",treeX+tw-34,ty+58+4*38+5);
     }
   }
   /* 對手車（上車道正中心 y=203，水平中心與玩家車對齊 x=480；練習模式無對手） */
@@ -4535,8 +4876,8 @@ function loop(ts){
     const oppImg=carImgs[opp.car];
     if(oppImg&&oppImg.naturalWidth&&oppScreenX>-420&&oppScreenX<1100)
       drawCar(oppImg,oppScreenX,RACE_GEO.oppCY-(oppW*oppImg.naturalHeight/oppImg.naturalWidth)/2,oppW,false,
-        ((R.oppIdx*47)%160-80),.97,
-        {wheel:2,wheelColor:1,wheelSize:1,wide:0,lip:0,skirt:0,spoiler:(R.oppIdx>=6?2:0),hood:0,bumper:0,inter:0,exhaust:1,height:1,hue:0,livery:0,para:0,tyre:2,caliper:0},
+        0,.97,
+        {wheel:2,wheelColor:1,wheelSize:1,wide:0,lip:0,skirt:0,spoiler:(R.oppIdx>=6?2:0),hood:0,bumper:0,inter:0,exhaust:1,height:1,hue:[1,2,3,5,6,4][R.oppIdx%6],livery:0,para:0,tyre:2,caliper:0},
         (oppX+((R.startType==="roll"&&(R.phase==="tree"||R.phase==="green"))?R.rollX:0))*1.4,opp.car);
   }
   /* 玩家車（下車道大台、中央偏左，寬約畫面 1/3，前輪對齊斜起步線） */
@@ -4623,8 +4964,79 @@ function drawSceneOverlay(){
     c.width=Math.round(cw2*dpr); c.height=Math.round(ch2*dpr); }
   const g=c.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,cw2,ch2);
   const sc=$("sceneCar"); if(sc){ sc.style.setProperty("--lower","0px"); sc.style.visibility="hidden"; }
+  if(document.body.dataset.tab==="tune"&&document.body.dataset.screen==="app"){
+    /* 調校頁左分區：車上滾筒 + 前後綁繩 + 車頭風扇 + 排氣抽風管 */
+    const img=carImgs[S.car]; if(!img||!img.naturalWidth) return;
+    const carW=w*.74, carH=carW*img.naturalHeight/img.naturalWidth;
+    const carX=w*.105, groundY=ch2-14, carY=groundY-carH*.985;
+    const cwF=CAR_WHEELS[S.car]||[.19,.80,.74,.23,1.12], stockR=carH*cwF[3];
+    g.fillStyle="#05080e"; g.beginPath();
+    g.roundRect(carX+carW*.04,groundY-5,carW*.92,Math.max(20,stockR*.9),6); g.fill();
+    g.strokeStyle="rgba(180,215,250,.35)"; g.lineWidth=1.6; g.stroke();
+    for(const wx of [carX+carW*cwF[0],carX+carW*cwF[1]])
+      for(const dx of [-stockR*.66,stockR*.66]){
+        const rx=wx+dx,ry=groundY+stockR*.30,rr=stockR*.54;
+        const rg=g.createRadialGradient(rx-rr*.35,ry-rr*.4,2,rx,ry,rr);
+        rg.addColorStop(0,"#dbe6f4"); rg.addColorStop(.5,"#6d7c92"); rg.addColorStop(1,"#161e2a");
+        g.fillStyle=rg; g.beginPath(); g.arc(rx,ry,rr,0,7); g.fill();
+        g.strokeStyle="rgba(10,14,20,.5)"; g.lineWidth=1.6;
+        for(let i=0;i<6;i++){ const a=.6+i*Math.PI/3;
+          g.beginPath(); g.moveTo(rx+Math.cos(a)*rr*.3,ry+Math.sin(a)*rr*.3);
+          g.lineTo(rx+Math.cos(a)*rr*.9,ry+Math.sin(a)*rr*.9); g.stroke(); }
+      }
+    drawLayeredCar(g,S.car,img,carX,carY,carW,{look:S.look,spin:0.6,reflection:false,beam:true});
+    const strap=(ax,ay,bx,by)=>{ g.lineCap="round";
+      g.strokeStyle="rgba(0,0,0,.55)"; g.lineWidth=8;
+      g.beginPath(); g.moveTo(ax,ay+2); g.lineTo(bx,by+2); g.stroke();
+      g.strokeStyle="#f5a400"; g.lineWidth=5.5;
+      g.beginPath(); g.moveTo(ax,ay); g.lineTo(bx,by); g.stroke();
+      const mx=ax+(bx-ax)*.52,my=ay+(by-ay)*.52;
+      g.save(); g.translate(mx,my); g.rotate(Math.atan2(by-ay,bx-ax));
+      g.fillStyle="#232d3e"; g.beginPath(); g.roundRect(-10,-6.5,20,13,3); g.fill();
+      g.strokeStyle="rgba(225,242,255,.55)"; g.lineWidth=1.2; g.stroke(); g.restore();
+      g.fillStyle="#39465c"; g.beginPath(); g.ellipse(bx,by+3,12,4.5,0,0,7); g.fill();
+      g.strokeStyle="#d7e4f5"; g.lineWidth=2.2;
+      g.beginPath(); g.arc(ax,ay,4.2,0,7); g.stroke(); };
+    strap(carX+carW*.045,groundY-carH*.20,Math.max(14,carX-6),groundY+8);
+    strap(carX+carW*.955,groundY-carH*.22,Math.min(cw2-14,carX+carW*1.05),groundY+8);
+    /* 抽風管 + 機箱 */
+    const fit=CAR_FIT[S.car]||CAR_FIT.gtr;
+    const exhX=carX+carW*.02,exhY=carY+carH*fit.exhY;
+    g.lineCap="round"; g.strokeStyle="#2e3849"; g.lineWidth=12;
+    g.beginPath(); g.moveTo(exhX+6,exhY);
+    g.bezierCurveTo(exhX-carW*.04,exhY+carH*.18,26,groundY-34,30,groundY-8); g.stroke();
+    g.strokeStyle="rgba(215,235,255,.22)"; g.lineWidth=12; g.setLineDash([3,7]);
+    g.beginPath(); g.moveTo(exhX+6,exhY);
+    g.bezierCurveTo(exhX-carW*.04,exhY+carH*.18,26,groundY-34,30,groundY-8); g.stroke();
+    g.setLineDash([]);
+    g.fillStyle="#1c2636"; g.beginPath(); g.roundRect(6,groundY-38,50,38,6); g.fill();
+    g.strokeStyle="rgba(175,215,250,.5)"; g.lineWidth=1.4; g.stroke();
+    g.fillStyle="#a8c2e2"; g.font="900 9px sans-serif"; g.textAlign="center";
+    g.fillText("抽風",31,groundY-6); g.textAlign="left";
+    g.fillStyle="#46536a"; g.beginPath(); g.ellipse(exhX+5,exhY,10.5,7.5,-.45,0,7); g.fill();
+    /* 車頭風扇 */
+    const fanR=Math.max(24,Math.min(carH*.28,46));
+    const fanX=Math.min(cw2-fanR-4,carX+carW+fanR*.9),fanY=groundY-fanR*.94;
+    g.strokeStyle="#2b3648"; g.lineWidth=5; g.lineCap="round";
+    g.beginPath(); g.moveTo(fanX-fanR*.6,groundY+8); g.lineTo(fanX,fanY+fanR*.4);
+    g.lineTo(fanX+fanR*.6,groundY+8); g.stroke();
+    g.fillStyle="rgba(7,11,19,.94)"; g.beginPath(); g.arc(fanX,fanY,fanR,0,7); g.fill();
+    for(let i=0;i<7;i++){ const a=.8+i*Math.PI*2/7;
+      g.save(); g.translate(fanX,fanY); g.rotate(a);
+      g.fillStyle="#4a5a70"; g.beginPath();
+      g.moveTo(fanR*.15,-fanR*.11);
+      g.quadraticCurveTo(fanR*.64,-fanR*.36,fanR*.92,-fanR*.07);
+      g.quadraticCurveTo(fanR*.62,fanR*.17,fanR*.17,fanR*.13);
+      g.closePath(); g.fill(); g.restore(); }
+    g.strokeStyle="rgba(185,220,255,.75)"; g.lineWidth=2.4;
+    g.beginPath(); g.arc(fanX,fanY,fanR,0,7); g.stroke();
+    g.strokeStyle="rgba(185,220,255,.3)"; g.lineWidth=1.1;
+    for(const fr of[.72,.48]){ g.beginPath(); g.arc(fanX,fanY,fanR*fr,0,7); g.stroke(); }
+    g.fillStyle="#5a6c84"; g.beginPath(); g.arc(fanX,fanY,fanR*.22,0,7); g.fill();
+    return;
+  }
   drawLayeredCar(g,S.car,carImgs[S.car],(cw2-w)/2,(ch2-h)/2,w,
-    {look:S.look,spin:0.6,hueDeg:HUE_DEG[S.look.hue||0],reflection:false});
+    {look:S.look,spin:0.6,reflection:false});
 }
 addEventListener("resize",()=>drawSceneOverlay());
 function refreshAll(){ refreshUI(); renderMaps(); showSuggest(); drawDyno(1); syncTuneSliders(); }
@@ -4992,150 +5404,201 @@ let DYNO_SPIN=0.6;
 function drawDynoScene(g,W,H,upto){
   const running=upto<1;
   if(running) DYNO_SPIN+=0.30+upto*1.7;
-  /* 車庫牆面 + 捲門 + 地面 */
-  let wall=g.createLinearGradient(0,0,0,H);
-  wall.addColorStop(0,"#1a2434"); wall.addColorStop(.62,"#0d1522"); wall.addColorStop(1,"#070c14");
+  /* ===== 左分區：馬力機房場景（右分區是曲線+調校） ===== */
+  const sceneW=W*0.565;
+  const floorY=H-Math.max(118,Math.min(272,H*.30));
+  /* 牆面：金屬板牆 + 捲門 + 樑柱 */
+  let wall=g.createLinearGradient(0,0,0,floorY);
+  wall.addColorStop(0,"#232f42"); wall.addColorStop(.55,"#141e2e"); wall.addColorStop(1,"#0b1220");
   g.fillStyle=wall; g.fillRect(0,0,W,H);
-  const floorY=H-Math.max(196,H*.27);
-  g.fillStyle="rgba(255,255,255,.045)";
-  for(let y=54;y<floorY-30;y+=17) g.fillRect(W*.03,y,W*.50,2); /* 捲門橫紋 */
-  g.strokeStyle="rgba(160,200,245,.10)"; g.lineWidth=2;
-  g.strokeRect(W*.03,44,W*.50,floorY-74);
+  g.strokeStyle="rgba(150,190,235,.07)"; g.lineWidth=1;
+  for(let x=0;x<sceneW;x+=64){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,floorY); g.stroke(); }
+  for(let y=42;y<floorY;y+=64){ g.beginPath(); g.moveTo(0,y); g.lineTo(sceneW,y); g.stroke(); }
+  /* 捲門（車後方） */
+  const doorX=sceneW*.10,doorW=sceneW*.72,doorY=44,doorH=floorY-doorY-6;
+  const doorG=g.createLinearGradient(doorX,0,doorX+doorW,0);
+  doorG.addColorStop(0,"#2a3648"); doorG.addColorStop(.5,"#3a4a61"); doorG.addColorStop(1,"#232f42");
+  g.fillStyle=doorG; g.fillRect(doorX,doorY,doorW,doorH);
+  for(let y=doorY+10;y<floorY-8;y+=15){
+    g.fillStyle="rgba(0,0,0,.42)"; g.fillRect(doorX,y,doorW,2.4);
+    g.fillStyle="rgba(210,232,255,.13)"; g.fillRect(doorX,y+2.4,doorW,1.6);
+  }
+  g.strokeStyle="rgba(170,205,245,.28)"; g.lineWidth=2; g.strokeRect(doorX,doorY,doorW,doorH);
+  /* 捲門小窗 */
+  for(let i=0;i<4;i++){ const wx=doorX+doorW*(.12+i*.24), wy=doorY+26;
+    g.fillStyle="rgba(150,200,245,.20)"; g.beginPath(); g.roundRect(wx,wy,doorW*.15,20,4); g.fill();
+    g.strokeStyle="rgba(190,225,255,.35)"; g.lineWidth=1.2; g.stroke(); }
+  /* 頂燈 + 光錐 */
+  for(const lx of [sceneW*.30,sceneW*.68]){
+    const cone=g.createLinearGradient(0,0,0,floorY);
+    cone.addColorStop(0,"rgba(255,220,175,.16)"); cone.addColorStop(1,"rgba(255,220,175,0)");
+    g.fillStyle=cone; g.beginPath();
+    g.moveTo(lx-26,0); g.lineTo(lx+26,0); g.lineTo(lx+120,floorY); g.lineTo(lx-120,floorY);
+    g.closePath(); g.fill();
+    g.fillStyle="#101826"; g.beginPath(); g.roundRect(lx-34,0,68,12,4); g.fill();
+    g.fillStyle="#ffe9c4"; g.beginPath(); g.roundRect(lx-29,8,58,5,2.5); g.fill();
+    const halo=g.createRadialGradient(lx,12,2,lx,12,64);
+    halo.addColorStop(0,"rgba(255,230,190,.5)"); halo.addColorStop(1,"rgba(255,230,190,0)");
+    g.fillStyle=halo; g.fillRect(lx-64,0,128,76);
+  }
+  /* 地面：混凝土 + 伸縮縫 + 黃色警戒框 */
   let fl=g.createLinearGradient(0,floorY,0,H);
-  fl.addColorStop(0,"#1c2738"); fl.addColorStop(.25,"#101826"); fl.addColorStop(1,"#05080f");
+  fl.addColorStop(0,"#2a3547"); fl.addColorStop(.28,"#161f2e"); fl.addColorStop(1,"#070b13");
   g.fillStyle=fl; g.fillRect(0,floorY,W,H-floorY);
-  g.fillStyle="rgba(190,225,255,.14)"; g.fillRect(0,floorY,W,2);
-  /* 頂燈光錐 */
-  const cone=g.createLinearGradient(0,0,0,floorY);
-  cone.addColorStop(0,"rgba(255,214,160,.20)"); cone.addColorStop(1,"rgba(255,214,160,0)");
-  g.fillStyle=cone; g.beginPath();
-  g.moveTo(W*.24,0); g.lineTo(W*.34,0); g.lineTo(W*.52,floorY); g.lineTo(W*.06,floorY);
-  g.closePath(); g.fill();
+  g.fillStyle="rgba(200,230,255,.20)"; g.fillRect(0,floorY,W,2);
+  g.strokeStyle="rgba(0,0,0,.4)"; g.lineWidth=2;
+  for(let x=30;x<sceneW;x+=120){ g.beginPath(); g.moveTo(x,floorY); g.lineTo(x-26,H); g.stroke(); }
+  g.strokeStyle="rgba(255,200,60,.55)"; g.lineWidth=3; g.setLineDash([16,10]);
+  g.beginPath(); g.moveTo(10,floorY+16); g.lineTo(sceneW-8,floorY+16); g.stroke(); g.setLineDash([]);
   const img=carImgs[S.car]; if(!img||!img.naturalWidth) return;
-  const narrow=W<720;
-  const carW=narrow?W*.74:Math.min(W*.40,600);
-  const carH=carW*img.naturalHeight/img.naturalWidth;
-  const carX=narrow?W*.13:W*.085, groundY=floorY+34;
+  const aspect=img.naturalHeight/img.naturalWidth;
+  const carW=Math.min(sceneW*.76,(floorY-86)/aspect,640);
+  const carH=carW*aspect;
+  const carX=Math.max(34,sceneW*.09), groundY=floorY+Math.min(46,H*.10);
   const carY=groundY-carH*.985;
   const cw=CAR_WHEELS[S.car]||[.19,.80,.74,.23,1.12];
   const stockR=carH*cw[3];
-  /* 滾筒坑 + 雙滾筒（每輪前後各一支鋼滾筒） */
-  g.fillStyle="#04070c";
-  g.beginPath(); g.roundRect(carX+carW*.06,groundY-6,carW*.88,30,6); g.fill();
-  g.strokeStyle="rgba(170,205,245,.22)"; g.lineWidth=1.5; g.stroke();
+  /* 滾筒坑：鋼板框 + 雙滾筒（每輪前後各一支）+ 坑邊黃黑警戒 */
+  const pitX=carX+carW*.045,pitW=carW*.91,pitY=groundY-7,pitH=Math.max(34,stockR*1.15);
+  g.fillStyle="#05080e"; g.beginPath(); g.roundRect(pitX,pitY,pitW,pitH,7); g.fill();
+  g.strokeStyle="rgba(180,215,250,.35)"; g.lineWidth=2; g.stroke();
+  for(let x=pitX+4;x<pitX+pitW-14;x+=26){
+    g.fillStyle=((x/26)|0)%2?"rgba(255,195,40,.75)":"rgba(12,14,18,.9)";
+    g.save(); g.beginPath(); g.rect(x,pitY+pitH-7,24,5); g.clip();
+    g.translate(x+12,pitY+pitH-4.5); g.rotate(-.5); g.fillRect(-16,-6,32,12); g.restore();
+  }
   const roller=(cx)=>{
-    for(const dx of [-stockR*.62,stockR*.62]){
-      const rx=cx+dx, ry=groundY+stockR*.30, rr=stockR*.52;
-      const rg=g.createRadialGradient(rx-rr*.35,ry-rr*.4,2,rx,ry,rr);
-      rg.addColorStop(0,"#c7d2e2"); rg.addColorStop(.55,"#5d6a7e"); rg.addColorStop(1,"#232c3a");
+    for(const dx of [-stockR*.66,stockR*.66]){
+      const rx=cx+dx, ry=groundY+stockR*.34, rr=stockR*.56;
+      const rg=g.createRadialGradient(rx-rr*.35,ry-rr*.42,2,rx,ry,rr);
+      rg.addColorStop(0,"#dbe6f4"); rg.addColorStop(.45,"#7d8ca3");
+      rg.addColorStop(.8,"#39465c"); rg.addColorStop(1,"#161e2a");
       g.fillStyle=rg; g.beginPath(); g.arc(rx,ry,rr,0,7); g.fill();
-      g.strokeStyle="rgba(220,240,255,.35)"; g.lineWidth=1.4;
-      for(let i=0;i<6;i++){ const a=DYNO_SPIN*1.9+i*Math.PI/3;
-        g.beginPath(); g.moveTo(rx+Math.cos(a)*rr*.25,ry+Math.sin(a)*rr*.25);
-        g.lineTo(rx+Math.cos(a)*rr*.88,ry+Math.sin(a)*rr*.88); g.stroke(); }
-      g.fillStyle="#141a24"; g.beginPath(); g.arc(rx,ry,rr*.2,0,7); g.fill();
+      g.strokeStyle="rgba(225,242,255,.5)"; g.lineWidth=1.6;
+      g.beginPath(); g.arc(rx,ry,rr-1,Math.PI*1.05,Math.PI*1.75); g.stroke();
+      /* 滾筒表面刻紋隨轉動 */
+      g.strokeStyle="rgba(10,14,20,.55)"; g.lineWidth=2;
+      for(let i=0;i<8;i++){ const a=DYNO_SPIN*2.1+i*Math.PI/4;
+        g.beginPath();
+        g.moveTo(rx+Math.cos(a)*rr*.30,ry+Math.sin(a)*rr*.30);
+        g.lineTo(rx+Math.cos(a)*rr*.92,ry+Math.sin(a)*rr*.92); g.stroke(); }
+      g.fillStyle="#101722"; g.beginPath(); g.arc(rx,ry,rr*.22,0,7); g.fill();
+      g.fillStyle="#aebdd2"; g.beginPath(); g.arc(rx,ry,rr*.09,0,7); g.fill();
     } };
   roller(carX+carW*cw[0]); roller(carX+carW*cw[1]);
-  /* 分層車：拉馬力時輪胎轉、車身震動微俯仰 */
+  /* 車身（大台）：拉馬力時輪胎轉、車身震動微俯仰 */
   const bob=running?Math.sin(performance.now()/26)*1.6*upto:0;
   drawLayeredCar(g,S.car,img,carX,carY,carW,{look:S.look,spin:DYNO_SPIN,
-    hueDeg:HUE_DEG[S.look.hue||0],reflection:false,bob:bob,pitch:running?-0.007*upto:0});
-  /* 綁車繩：前後各一條，車身下緣斜拉到地面錨點，含棘輪扣具 */
+    reflection:false,bob:bob,pitch:running?-0.007*upto:0,beam:true});
+  /* 綁車繩：前後各一條，車身拖車鉤斜拉到地面錨點，棘輪扣具在繩上 */
   const strap=(ax,ay,bx,by)=>{
     g.lineCap="round";
-    g.strokeStyle="rgba(0,0,0,.55)"; g.lineWidth=9;
-    g.beginPath(); g.moveTo(ax,ay+2); g.lineTo(bx,by+2); g.stroke();
+    g.strokeStyle="rgba(0,0,0,.6)"; g.lineWidth=10;
+    g.beginPath(); g.moveTo(ax,ay+2.5); g.lineTo(bx,by+2.5); g.stroke();
     const sg=g.createLinearGradient(ax,ay,bx,by);
-    sg.addColorStop(0,"#ffb300"); sg.addColorStop(1,"#e07b00");
-    g.strokeStyle=sg; g.lineWidth=6.5;
+    sg.addColorStop(0,"#ffc21f"); sg.addColorStop(1,"#e07b00");
+    g.strokeStyle=sg; g.lineWidth=7.5;
     g.beginPath(); g.moveTo(ax,ay); g.lineTo(bx,by); g.stroke();
-    g.strokeStyle="rgba(90,45,0,.65)"; g.lineWidth=1.4;
-    g.beginPath(); g.moveTo(ax,ay-2.4); g.lineTo(bx,by-2.4); g.stroke();
-    g.beginPath(); g.moveTo(ax,ay+2.4); g.lineTo(bx,by+2.4); g.stroke();
-    /* 棘輪扣具（繩中段） */
-    const mx=ax+(bx-ax)*.55,my=ay+(by-ay)*.55,ang=Math.atan2(by-ay,bx-ax);
+    g.strokeStyle="rgba(90,45,0,.7)"; g.lineWidth=1.5;
+    g.beginPath(); g.moveTo(ax,ay-2.8); g.lineTo(bx,by-2.8); g.stroke();
+    g.beginPath(); g.moveTo(ax,ay+2.8); g.lineTo(bx,by+2.8); g.stroke();
+    const mx=ax+(bx-ax)*.52,my=ay+(by-ay)*.52,ang=Math.atan2(by-ay,bx-ax);
     g.save(); g.translate(mx,my); g.rotate(ang);
-    g.fillStyle="#2a3444"; g.beginPath(); g.roundRect(-11,-7,22,14,3); g.fill();
-    g.strokeStyle="rgba(220,240,255,.5)"; g.lineWidth=1.2; g.stroke();
-    g.fillStyle="#c8d4e6"; g.beginPath(); g.arc(0,0,3.4,0,7); g.fill(); g.restore();
-    /* 地面錨點 */
-    g.fillStyle="#39465c"; g.beginPath(); g.ellipse(bx,by+3,13,5,0,0,7); g.fill();
-    g.fillStyle="#d7e4f5"; g.beginPath(); g.arc(bx,by,3.2,0,7); g.fill();
+    const mg=g.createLinearGradient(0,-8,0,8);
+    mg.addColorStop(0,"#5a6c84"); mg.addColorStop(.5,"#232d3e"); mg.addColorStop(1,"#0d141f");
+    g.fillStyle=mg; g.beginPath(); g.roundRect(-13,-8,26,16,3.5); g.fill();
+    g.strokeStyle="rgba(225,242,255,.6)"; g.lineWidth=1.3; g.stroke();
+    g.fillStyle="#d7e4f5"; g.beginPath(); g.arc(0,0,3.8,0,7); g.fill();
+    g.fillStyle="#39465c"; g.fillRect(-9,-2,18,4); g.restore();
+    /* 地面錨點座 */
+    g.fillStyle="#39465c"; g.beginPath(); g.ellipse(bx,by+4,15,5.5,0,0,7); g.fill();
+    g.strokeStyle="rgba(210,232,255,.45)"; g.lineWidth=1.2; g.stroke();
+    g.fillStyle="#e6f0fc"; g.beginPath(); g.arc(bx,by,3.6,0,7); g.fill();
+    /* 車身端鉤環 */
+    g.strokeStyle="#d7e4f5"; g.lineWidth=2.6;
+    g.beginPath(); g.arc(ax,ay,5,0,7); g.stroke();
   };
-  strap(carX+carW*.05,groundY-carH*.20,Math.max(30,carX-carW*.07),groundY+24);
-  strap(carX+carW*.95,groundY-carH*.22,carX+carW*1.03,groundY+24);
-  /* 排氣抽風管：波紋管從排氣尾段彎到左側抽風機箱，拉馬力時煙往管裡吸 */
-  const exhX=carX+carW*.035, exhY=groundY-carH*.17;
-  const boxX=Math.max(14,carX-carW*.115), boxY=groundY+16;
+  /* 排氣抽風：波紋管罩住排氣尾段，彎到車尾左下抽風機箱 */
+  const fit=CAR_FIT[S.car]||CAR_FIT.gtr;
+  const exhX=carX+carW*.022, exhY=carY+carH*fit.exhY;
+  const boxW=62,boxH=46,boxX=8,boxY=groundY+20;
   const hosePath=()=>{ g.beginPath();
-    g.moveTo(exhX,exhY);
-    g.bezierCurveTo(exhX-carW*.07,exhY+carH*.10,boxX+34,boxY-carH*.34,boxX+26,boxY-14); };
+    g.moveTo(exhX+8,exhY);
+    g.bezierCurveTo(exhX-carW*.055,exhY+carH*.16,boxX+boxW*.85,boxY-boxH*.9,boxX+boxW*.62,boxY-6); };
   g.lineCap="round";
-  hosePath(); g.strokeStyle="rgba(0,0,0,.6)"; g.lineWidth=17; g.stroke();
+  hosePath(); g.strokeStyle="rgba(0,0,0,.65)"; g.lineWidth=19; g.stroke();
   hosePath();
   const hoseG=g.createLinearGradient(0,exhY,0,boxY);
-  hoseG.addColorStop(0,"#4a5568"); hoseG.addColorStop(.5,"#2b3342"); hoseG.addColorStop(1,"#171d28");
-  g.strokeStyle=hoseG; g.lineWidth=14; g.stroke();
-  hosePath(); g.strokeStyle="rgba(210,230,255,.20)"; g.lineWidth=14;
-  g.setLineDash([3,7]); g.stroke(); g.setLineDash([]);
-  hosePath(); g.strokeStyle="rgba(0,0,0,.45)"; g.lineWidth=14;
-  g.setLineDash([3,7]); g.lineDashOffset=5; g.stroke(); g.setLineDash([]);
+  hoseG.addColorStop(0,"#5a6a80"); hoseG.addColorStop(.5,"#2e3849"); hoseG.addColorStop(1,"#171e2a");
+  g.strokeStyle=hoseG; g.lineWidth=15.5; g.stroke();
+  hosePath(); g.strokeStyle="rgba(215,235,255,.22)"; g.lineWidth=15.5;
+  g.setLineDash([3.5,7.5]); g.stroke(); g.setLineDash([]);
+  hosePath(); g.strokeStyle="rgba(0,0,0,.5)"; g.lineWidth=15.5;
+  g.setLineDash([3.5,7.5]); g.lineDashOffset=5.5; g.stroke(); g.setLineDash([]);
   /* 抽風機箱 */
-  g.fillStyle="#1c2636"; g.beginPath(); g.roundRect(boxX-6,boxY-34,58,40,6); g.fill();
-  g.strokeStyle="rgba(160,200,245,.4)"; g.lineWidth=1.4; g.stroke();
-  g.fillStyle="#0d141f"; g.beginPath(); g.arc(boxX+23,boxY-14,13,0,7); g.fill();
-  g.strokeStyle="rgba(170,210,250,.55)"; g.lineWidth=1.6;
-  for(let i=0;i<5;i++){ const a=(running?DYNO_SPIN*2.4:0.6)+i*Math.PI*2/5;
-    g.beginPath(); g.moveTo(boxX+23,boxY-14);
-    g.quadraticCurveTo(boxX+23+Math.cos(a+.7)*8,boxY-14+Math.sin(a+.7)*8,
-      boxX+23+Math.cos(a)*12,boxY-14+Math.sin(a)*12); g.stroke(); }
-  g.fillStyle="#8fa8c8"; g.font="900 9px sans-serif"; g.textAlign="center";
-  g.fillText("抽風",boxX+23,boxY+16); g.textAlign="left";
-  /* 排氣接口罩 */
-  g.fillStyle="#39465c"; g.beginPath(); g.ellipse(exhX,exhY,11,8,-.5,0,7); g.fill();
-  g.strokeStyle="rgba(220,240,255,.5)"; g.lineWidth=1.2; g.stroke();
-  /* 冷卻風扇：車頭前大風扇，拉馬力時葉片轉、風往水箱吹 */
-  const fanR=Math.min(carH*.24,44), fanX=carX+carW+fanR*.85, fanY=groundY-fanR*.92;
-  if(fanX+fanR<W*.60){
-    g.strokeStyle="#2b3648"; g.lineWidth=5; g.lineCap="round";
-    g.beginPath(); g.moveTo(fanX-fanR*.55,groundY+16); g.lineTo(fanX,fanY+fanR*.4);
-    g.lineTo(fanX+fanR*.55,groundY+16); g.stroke();
-    g.fillStyle="rgba(8,12,20,.88)"; g.beginPath(); g.arc(fanX,fanY,fanR,0,7); g.fill();
-    const fanSpin=running?DYNO_SPIN*3.1:0.8;
-    for(let i=0;i<7;i++){ const a=fanSpin+i*Math.PI*2/7;
-      g.save(); g.translate(fanX,fanY); g.rotate(a);
-      const bl=g.createLinearGradient(0,0,fanR*.9,0);
-      bl.addColorStop(0,"#5d6c84"); bl.addColorStop(1,"#232d3e");
-      g.fillStyle=bl; g.beginPath();
-      g.moveTo(fanR*.14,-fanR*.10);
-      g.quadraticCurveTo(fanR*.62,-fanR*.34,fanR*.90,-fanR*.06);
-      g.quadraticCurveTo(fanR*.60,fanR*.16,fanR*.16,fanR*.12);
-      g.closePath(); g.fill(); g.restore(); }
-    g.strokeStyle="rgba(175,210,250,.65)"; g.lineWidth=2.4;
-    g.beginPath(); g.arc(fanX,fanY,fanR,0,7); g.stroke();
-    g.strokeStyle="rgba(175,210,250,.28)"; g.lineWidth=1.1;
-    for(const fr of[.72,.48]){ g.beginPath(); g.arc(fanX,fanY,fanR*fr,0,7); g.stroke(); }
-    for(let i=0;i<12;i++){ const a=i*Math.PI/6;
-      g.beginPath(); g.moveTo(fanX+Math.cos(a)*fanR*.2,fanY+Math.sin(a)*fanR*.2);
-      g.lineTo(fanX+Math.cos(a)*fanR,fanY+Math.sin(a)*fanR); g.stroke(); }
-    const hub=g.createRadialGradient(fanX-fanR*.08,fanY-fanR*.1,2,fanX,fanY,fanR*.24);
-    hub.addColorStop(0,"#8fa2bc"); hub.addColorStop(1,"#2b3648");
-    g.fillStyle=hub; g.beginPath(); g.arc(fanX,fanY,fanR*.22,0,7); g.fill();
-    if(running){ /* 風流線：風扇往車頭吹 */
-      g.strokeStyle="rgba(170,220,255,"+(0.16+upto*.22)+")"; g.lineWidth=2;
-      for(let i=0;i<6;i++){
-        const yy=fanY-fanR*.62+i*fanR*.25, ph=(performance.now()/9+i*37)%46;
-        g.beginPath(); g.moveTo(fanX-fanR-4-ph*.4,yy);
-        g.quadraticCurveTo(fanX-fanR-30-ph*.4,yy-4,fanX-fanR-58-ph*.4,yy+2); g.stroke(); } }
-  }
-  if(running&&upto>.25){ /* 排氣煙霧 */
-    g.save(); g.globalAlpha=.30*upto;
-    for(let i=0;i<5;i++){ const px=carX-14-i*22-Math.random()*10, py=groundY-carH*.16+(Math.random()-.5)*10;
-      const pr=9+i*5, pg=g.createRadialGradient(px,py,1,px,py,pr);
-      pg.addColorStop(0,"rgba(220,230,245,.8)"); pg.addColorStop(1,"rgba(220,230,245,0)");
+  const boxG=g.createLinearGradient(boxX,boxY-boxH,boxX,boxY);
+  boxG.addColorStop(0,"#2c3a50"); boxG.addColorStop(1,"#121a28");
+  g.fillStyle=boxG; g.beginPath(); g.roundRect(boxX,boxY-boxH,boxW,boxH,7); g.fill();
+  g.strokeStyle="rgba(175,215,250,.5)"; g.lineWidth=1.5; g.stroke();
+  g.fillStyle="#0a101a"; g.beginPath(); g.arc(boxX+boxW/2,boxY-boxH/2-3,15,0,7); g.fill();
+  g.strokeStyle="rgba(175,215,250,.6)"; g.lineWidth=1.8;
+  for(let i=0;i<5;i++){ const a=(running?DYNO_SPIN*2.6:0.6)+i*Math.PI*2/5;
+    g.beginPath(); g.moveTo(boxX+boxW/2,boxY-boxH/2-3);
+    g.quadraticCurveTo(boxX+boxW/2+Math.cos(a+.7)*9,boxY-boxH/2-3+Math.sin(a+.7)*9,
+      boxX+boxW/2+Math.cos(a)*13.5,boxY-boxH/2-3+Math.sin(a)*13.5); g.stroke(); }
+  g.fillStyle="#a8c2e2"; g.font="900 10px sans-serif"; g.textAlign="center";
+  g.fillText("排氣抽風",boxX+boxW/2,boxY-5); g.textAlign="left";
+  /* 排氣接口罩（罩住尾管） */
+  g.fillStyle="#46536a"; g.beginPath(); g.ellipse(exhX+6,exhY,13,9.5,-.45,0,7); g.fill();
+  g.strokeStyle="rgba(230,245,255,.6)"; g.lineWidth=1.4; g.stroke();
+  g.fillStyle="#0d141f"; g.beginPath(); g.ellipse(exhX+3,exhY,7,5,-.45,0,7); g.fill();
+  /* 冷卻風扇：車頭正前方大風扇，拉馬力時轉、風往水箱吹 */
+  const fanR=Math.max(30,Math.min(carH*.30,58));
+  const fanX=Math.min(sceneW-fanR-8,carX+carW+fanR*.92), fanY=groundY-fanR*.94;
+  g.strokeStyle="#2b3648"; g.lineWidth=6; g.lineCap="round";
+  g.beginPath(); g.moveTo(fanX-fanR*.62,groundY+22); g.lineTo(fanX,fanY+fanR*.38);
+  g.lineTo(fanX+fanR*.62,groundY+22); g.stroke();
+  g.fillStyle="#141c2a"; g.beginPath(); g.ellipse(fanX-fanR*.62,groundY+24,12,4.5,0,0,7); g.fill();
+  g.beginPath(); g.ellipse(fanX+fanR*.62,groundY+24,12,4.5,0,0,7); g.fill();
+  g.fillStyle="rgba(7,11,19,.94)"; g.beginPath(); g.arc(fanX,fanY,fanR,0,7); g.fill();
+  const fanSpin=running?DYNO_SPIN*3.2:0.8;
+  for(let i=0;i<7;i++){ const a=fanSpin+i*Math.PI*2/7;
+    g.save(); g.translate(fanX,fanY); g.rotate(a);
+    const bl=g.createLinearGradient(0,0,fanR*.92,0);
+    bl.addColorStop(0,"#74849c"); bl.addColorStop(1,"#263144");
+    g.fillStyle=bl; g.beginPath();
+    g.moveTo(fanR*.15,-fanR*.11);
+    g.quadraticCurveTo(fanR*.64,-fanR*.36,fanR*.92,-fanR*.07);
+    g.quadraticCurveTo(fanR*.62,fanR*.17,fanR*.17,fanR*.13);
+    g.closePath(); g.fill(); g.restore(); }
+  g.strokeStyle="rgba(185,220,255,.75)"; g.lineWidth=2.8;
+  g.beginPath(); g.arc(fanX,fanY,fanR,0,7); g.stroke();
+  g.strokeStyle="rgba(185,220,255,.30)"; g.lineWidth=1.2;
+  for(const fr of[.74,.50,.28]){ g.beginPath(); g.arc(fanX,fanY,fanR*fr,0,7); g.stroke(); }
+  for(let i=0;i<16;i++){ const a=i*Math.PI/8;
+    g.beginPath(); g.moveTo(fanX+Math.cos(a)*fanR*.2,fanY+Math.sin(a)*fanR*.2);
+    g.lineTo(fanX+Math.cos(a)*fanR,fanY+Math.sin(a)*fanR); g.stroke(); }
+  const hub=g.createRadialGradient(fanX-fanR*.08,fanY-fanR*.1,2,fanX,fanY,fanR*.25);
+  hub.addColorStop(0,"#a8bcd4"); hub.addColorStop(1,"#2b3648");
+  g.fillStyle=hub; g.beginPath(); g.arc(fanX,fanY,fanR*.23,0,7); g.fill();
+  if(running){ /* 風流線往車頭 */
+    g.strokeStyle="rgba(175,225,255,"+(0.20+upto*.26)+")"; g.lineWidth=2.2; g.lineCap="round";
+    for(let i=0;i<7;i++){
+      const yy=fanY-fanR*.66+i*fanR*.22, ph=(performance.now()/8+i*41)%52;
+      g.beginPath(); g.moveTo(fanX-fanR-6-ph*.45,yy);
+      g.quadraticCurveTo(fanX-fanR-34-ph*.45,yy-4,fanX-fanR-64-ph*.45,yy+2); g.stroke(); } }
+  strap(carX+carW*.045,groundY-carH*.20,Math.max(88,carX-carW*.02),groundY+30);
+  strap(carX+carW*.955,groundY-carH*.22,Math.min(sceneW-16,carX+carW*1.045),groundY+30);
+  if(running&&upto>.25){ /* 排氣煙被抽風管吸走 */
+    g.save(); g.globalAlpha=.26*upto;
+    for(let i=0;i<5;i++){ const px=exhX-8-i*13-Math.random()*7, py=exhY+6+i*4+(Math.random()-.5)*8;
+      const pr=8+i*4.5, pg=g.createRadialGradient(px,py,1,px,py,pr);
+      pg.addColorStop(0,"rgba(225,235,248,.85)"); pg.addColorStop(1,"rgba(225,235,248,0)");
       g.fillStyle=pg; g.beginPath(); g.arc(px,py,pr,0,7); g.fill(); }
     g.restore();
   }
+  /* 左右分區分隔光線 */
+  g.fillStyle="rgba(255,150,80,.35)"; g.fillRect(sceneW,44,2,H-118);
 }
 function drawDyno(progress){
   /* 馬力機全螢幕無框：曲線鋪滿整個畫面，依實際尺寸重繪（高解析） */
@@ -5152,12 +5615,12 @@ function drawDyno(progress){
   drawDynoScene(g,W,H,progress==null?1:progress);
   /* 圖表區：左右貼近邊緣，上留標題/圖例，下留軸標籤與抽屜操作列 */
   const narrow=W<720;
-  const cx0=narrow?52:W*.585, cx1=W-Math.max(20,Math.min(40,W*.028));
-  const cy1=H-Math.max(196,H*.27)+6;
-  const legendY=narrow?Math.round(H*.40):(H<540?76:100);
+  const cx0=W*.625, cx1=W-Math.max(30,Math.min(44,W*.032));
+  const cy1=H-Math.max(188,H*.32);
+  const legendY=H<540?82:104;
   /* 曲線玻璃面板（車旁） */
   g.save(); g.fillStyle="rgba(6,12,22,.74)";
-  g.beginPath(); g.roundRect(cx0-44,legendY-36,cx1-cx0+62,cy1-legendY+86,14); g.fill();
+  g.beginPath(); g.roundRect(cx0-46,legendY-40,cx1-cx0+72,cy1-legendY+92,14); g.fill();
   g.strokeStyle="rgba(150,195,255,.20)"; g.lineWidth=1.2; g.stroke(); g.restore();
   const maxV=Math.max(peakHp,peakNm)*1.12;
   const X=rpm=>cx0+(rpm-2500)/(S.tune.rev-2500)*(cx1-cx0);
@@ -5448,7 +5911,7 @@ function setDynoDrawer(open){
   d.classList.toggle("open",!!open);
   const t=$("dynoDrawerToggle");
   t.setAttribute("aria-expanded",open?"true":"false");
-  t.textContent=open?"收起油圖 ▼":"油圖編輯器 ▲";
+  t.textContent=open?"收起油圖 ▼":"油圖編輯 ▲";
   if(open){ const body=d.querySelector(".dyno-drawer-body"); if(body) body.scrollTop=0; }
 }
 $("dynoDrawerToggle").onclick=()=>setDynoDrawer(!$("dynoDrawer").classList.contains("open"));
@@ -5470,17 +5933,28 @@ function muCells(cells){
   return cells.map(c=>`<div><b>${c[0]}<small>${c[1]}</small></b><span>${c[2]}</span></div>`).join("");
 }
 function drawMuOverlay(){
-  const img=$("muMyCar"), c=$("muMyOverlay");
-  if(!img||!c) return;
-  const w=img.clientWidth, h=img.clientHeight;
-  if(!w||!h) return;
-  const cw=c.clientWidth||w, ch=c.clientHeight||h, dpr=Math.min(window.devicePixelRatio||1,2);
-  if(c.width!==Math.round(cw*dpr)||c.height!==Math.round(ch*dpr)){
-    c.width=Math.round(cw*dpr); c.height=Math.round(ch*dpr); }
-  const g=c.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,cw,ch);
-  const off=[0,7,13,4][S.look.height||0]*(w/430);
-  img.style.transform="translateY("+off+"px)";
-  drawLook((cw-w)/2,(ch-h)/2+off,w,h,S.look,0.6,g,{overlay:true,carId:S.car,wheelDy:-off});
+  const drawOne=(imgId,canvasId,carId,look)=>{
+    const img=$(imgId), c=$(canvasId);
+    if(!img||!c) return;
+    const w=img.clientWidth, h=img.clientHeight;
+    if(!w||!h) return;
+    img.style.visibility="hidden"; /* 全車由 canvas 分層繪製：車漆/尾翼/輪框都即時反映 */
+    img.style.transform="none";
+    const cw=c.clientWidth||w, ch=c.clientHeight||h, dpr=Math.min(window.devicePixelRatio||1,2);
+    if(c.width!==Math.round(cw*dpr)||c.height!==Math.round(ch*dpr)){
+      c.width=Math.round(cw*dpr); c.height=Math.round(ch*dpr); }
+    const g=c.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,cw,ch);
+    const carImg=carImgs[carId];
+    if(carImg&&carImg.naturalWidth)
+      drawLayeredCar(g,carId,carImg,(cw-w)/2,(ch-h)/2,w,{look:look,spin:0.6,reflection:true,beam:true});
+  };
+  drawOne("muMyCar","muMyOverlay",S.car,S.look);
+  const oppIdx=currentOppIdx(), opp=OPPONENTS[oppIdx];
+  const practice=S.mode==="practice";
+  const oppLook={wheel:2,wheelColor:1,wheelSize:1,wide:0,lip:0,skirt:0,
+    spoiler:(oppIdx>=6?2:0),hood:0,bumper:0,inter:0,exhaust:1,height:1,
+    hue:practice?0:[1,2,3,5,6,4][oppIdx%6],livery:0,para:0,tyre:2,caliper:0};
+  drawOne("muOppCar","muOppOverlay",practice?S.car:opp.car,oppLook);
 }
 function renderMatchup(st,et){
   const root=$("matchup"); if(!root) return;
@@ -5529,7 +6003,7 @@ function renderMatchup(st,et){
   const oppImg=$("muOppCar");
   const oppKey=practice?S.car:opp.car;
   if(oppImg.dataset.car!==oppKey){ oppImg.dataset.car=oppKey; oppImg.src=CAR_IMGS[oppKey]; }
-  oppImg.style.filter=practice?"":"hue-rotate("+((oppIdx*47)%160-80)+"deg) drop-shadow(0 16px 14px #000c)";
+  oppImg.style.filter="";
   $("muMyPlate").textContent=curCar().name+" · "+CONFIG.trackLength+" 公尺預估 "+(roll?et*0.84:et).toFixed(2)+" 秒";
   $("muMyName").textContent=curCar().name+" · "+CONFIG.trackLength+" 公尺預估 "+(roll?et*0.84:et).toFixed(2)+" 秒";
   $("muOppPlate").textContent=practice?"無對手":(champ?"第 "+(S.champ.stage+1)+" 關 · "+opp.name:opp.name+" · "+(window.__tier?window.__tier(opp.et):""));
@@ -5595,6 +6069,8 @@ $("muRace").onclick=e=>{
   e.currentTarget.blur();
   initAudio(); if(audioCtx&&audioCtx.state==="suspended") audioCtx.resume();
   $("muDrawer").hidden=true;
+  const tut=document.getElementById("tutorial"); if(tut) tut.hidden=true;
+  document.querySelectorAll(".tut-overlay,.coach-card").forEach(el=>{ el.hidden=true; });
   startCountdown();
   showToast(S.startType==="roll"?"滾動中 60 公里/時 · 二檔，按住油門等綠燈衝":"按住油門拉轉，綠燈放開起步");
 };
@@ -6072,7 +6548,7 @@ startCountdown=function(){
   R.ghostSamples=[]; R.lastSampleT=-1; R.nitroCounted=false;
   _startCountdown();
   if(S.startType!=="roll")
-    setMsg(window.__autoClutch?"按住煞車＋油門預壓，綠燈放煞車起步":"按住離合＋油門拉轉（2-step），綠燈放離合起步","#ffd75e");
+    setMsg(window.__autoClutch?"按住油門拉轉，綠燈放開起步":"按住離合＋油門，綠燈放離合","#ffd75e");
   updateNitroBar();
 };
 /* 包裝 finish：任務/紀錄/幽靈存檔 */
@@ -6542,7 +7018,7 @@ function roamLoop(now){
     if(!ROAM.ai.some(a=>a.lane===lane&&a.z>62))
       ROAM.ai.push({lane:lane,z:84+Math.random()*30,v:40+Math.random()*42,
         car:CARS[Math.floor(Math.random()*CARS.length)].id,
-        hue:[0,40,-70,90,150,-120][Math.floor(Math.random()*6)],
+        hue:[0,1,2,3,5,6][Math.floor(Math.random()*6)],
         spoiler:Math.random()<.4,passed:false});
   }
   for(const a of ROAM.ai){
@@ -6624,9 +7100,9 @@ function roamLoop(now){
     drawables.push({lane:a.lane,fn:()=>{
       const look={wheel:1,wheelColor:1,wheelSize:1,wide:0,lip:0,skirt:0,
         spoiler:a.spoiler?2:0,hood:0,bumper:0,inter:0,exhaust:1,height:1,
-        hue:0,livery:0,para:0,tyre:0,caliper:0};
+        hue:a.hue,livery:0,para:0,tyre:0,caliper:0};
       drawSideCar(rg,carImgs[a.car],ax,groundBase+gm.dy,
-        Math.max(150,Math.min(300,W*.22))*gm.scale,a.hue,look,ROAM.spin*.8,a.car,{});
+        Math.max(150,Math.min(300,W*.22))*gm.scale,0,look,ROAM.spin*.8,a.car,{});
     }});
   }
   let playerH=0;
@@ -10177,8 +10653,10 @@ body[data-tab="custom"] #sceneCarWrap,body[data-tab="custom"] .sc-platform{opaci
       if(preview[k]>0) (S.ownedLook[k]=S.ownedLook[k]||{})[preview[k]]=true;
       S.look[k]=preview[k]||0; /* 只套用變更項，原廠對應值不免費入帳 */
     });
-    sndBuy(); refreshUI(); render();
-    showToast("客製化已套用："+diffs.length+" 項變更");
+    sndBuy(); refreshUI(); if(typeof queueSave==="function") queueSave();
+    if(typeof drawSceneOverlay==="function") drawSceneOverlay();
+    render();
+    showToast("客製化已套用並保存："+diffs.length+" 項變更");
   };
   addEventListener("resize",function(){
     if(document.body.dataset.tab==="custom") drawPreview(); });
@@ -10236,6 +10714,12 @@ body[data-tab="custom"] #sceneCarWrap,body[data-tab="custom"] .sc-platform{opaci
 <style>
 /* 逐角落檢查修正層 */
 .mu-car.rival img{transform:none!important}
+.mu-plate{max-width:40cqw!important}
+.mu-plate-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+body.race-mode .shift small{display:block!important;font-size:11px;font-weight:900;opacity:.92;margin-top:2px}
+#resultCard .card{width:min(700px,95cqw)!important;max-height:94cqh;overflow:auto}
+#resultSlip td{white-space:normal!important;font-size:12.5px!important;line-height:1.35}
+#resultSlip tr{gap:8px!important}
 .mu-dice-wrap.off{visibility:hidden}
 #ecuRow{display:none!important}
 .shop-item .si-badge{position:static!important}
@@ -10252,6 +10736,29 @@ body[data-tab="custom"] #sceneCarWrap,body[data-tab="custom"] .sc-platform{opaci
 #matchup[data-tt="dusk"] .mu-stage{background:linear-gradient(180deg,#3a2a5e 0,#c96a3e 34%,#4c3d47 34.2%,#241e28 62%,#14101a 100%)!important;filter:none!important}
 .shop-rec b{white-space:normal}
 .cu-opt b{white-space:normal}
+</style>
+
+<style>
+/* ===== 本輪修正層：馬力機左右分區 / 調校左場景 / 比賽提示不重疊 ===== */
+.dyno-drawer{left:auto!important;right:12px!important;width:min(430px,41.5cqw)!important}
+.dyno-drawer-bar{grid-template-columns:1fr 1fr 1fr!important;padding:16px 12px calc(10px + var(--dyno-safe,0px))!important;gap:8px!important}
+.dyno-drawer-bar .btn{font-size:13.5px!important;padding:6px 2px!important;white-space:nowrap;letter-spacing:0!important}
+.dyno-info{left:28%!important;bottom:calc(72px + var(--dyno-safe,0px))!important;max-width:52cqw!important}
+.dyno-head{top:54px!important;left:16px!important}
+@media (max-width:720px){
+  .dyno-drawer{left:12px!important;right:12px!important;width:auto!important}
+  .dyno-info{left:50%!important;max-width:calc(100cqw - 24px)!important}
+}
+body[data-screen="app"][data-tab="tune"] #sceneCarWrap{
+  left:calc((100cqw - var(--panelw) - 24px)/2)!important;top:52%!important;bottom:auto!important;
+  width:min(calc(100cqw - var(--panelw) - 36px),640px)!important}
+body.race-mode #msg{top:30.5%!important;font-size:clamp(20px,3.1cqw,30px)!important;z-index:44;white-space:nowrap}
+body.race-mode #coach{z-index:45;top:10%!important}
+body.race-mode .pedal{touch-action:none!important;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;position:relative;z-index:46}
+@keyframes pedalPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,170,40,.0),0 10px 22px #000a}50%{box-shadow:0 0 0 7px rgba(255,170,40,.55),0 0 34px rgba(255,150,30,.85)}}
+body.race-mode #gasBtn.pedal-hint{animation:pedalPulse .85s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){body.race-mode #gasBtn.pedal-hint{animation:none;outline:3px solid #ffb300}}
+.mu-car.rival img{transform:none!important}
 </style>
 </body>
 </html>
