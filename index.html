@@ -5493,8 +5493,11 @@ function drawDynoScene(g,W,H,upto){
   const running=upto<1;
   if(running) DYNO_SPIN+=0.30+upto*1.7;
   /* ===== 左分區：馬力機房場景（右分區是曲線+調校） ===== */
-  const sceneW=W;
-  const floorY=H*0.74; /* 車在左下滾筒，馬力圖在左上，調校在右 */
+  const leftW=W-Math.min(460,W*0.46)-24; /* 左區寬: 右邊留給調校面板 */
+  const sceneW=leftW;
+  const chartTop=48, groundY0=H-140;
+  const splitY=chartTop+(groundY0-chartTop)*0.60; /* 上:馬力圖 下:車, 不重疊 */
+  const floorY=groundY0;
   /* 牆面：金屬板牆 + 捲門 + 樑柱 */
   let wall=g.createLinearGradient(0,0,0,floorY);
   wall.addColorStop(0,"#232f42"); wall.addColorStop(.55,"#141e2e"); wall.addColorStop(1,"#0b1220");
@@ -5503,7 +5506,7 @@ function drawDynoScene(g,W,H,upto){
   for(let x=0;x<sceneW;x+=64){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,floorY); g.stroke(); }
   for(let y=42;y<floorY;y+=64){ g.beginPath(); g.moveTo(0,y); g.lineTo(sceneW,y); g.stroke(); }
   /* 捲門（車後方） */
-  const doorX=sceneW*.10,doorW=sceneW*.72,doorY=44,doorH=floorY-doorY-6;
+  const doorX=sceneW*.05,doorW=sceneW*.90,doorY=splitY+4,doorH=floorY-doorY-2;
   const doorG=g.createLinearGradient(doorX,0,doorX+doorW,0);
   doorG.addColorStop(0,"#2a3648"); doorG.addColorStop(.5,"#3a4a61"); doorG.addColorStop(1,"#232f42");
   g.fillStyle=doorG; g.fillRect(doorX,doorY,doorW,doorH);
@@ -5540,9 +5543,9 @@ function drawDynoScene(g,W,H,upto){
   g.beginPath(); g.moveTo(10,floorY+16); g.lineTo(sceneW-8,floorY+16); g.stroke(); g.setLineDash([]);
   const img=carImgs[S.car]; if(!img||!img.naturalWidth) return;
   const aspect=img.naturalHeight/img.naturalWidth;
-  const carW=Math.min(W*.42,(H*.32)/aspect,620);
+  const carW=Math.min(leftW-110,(floorY-splitY-10)/aspect,620);
   const carH=carW*aspect;
-  const carX=Math.max(84,W*.095), groundY=floorY+14;
+  const carX=Math.max(76,((leftW-84)-carW)/2+8), groundY=floorY;
   const carY=groundY-carH*.985;
   const cw=CAR_WHEELS[S.car]||[.19,.80,.74,.23,1.12];
   const stockR=carH*cw[3];
@@ -5609,7 +5612,7 @@ function drawDynoScene(g,W,H,upto){
   /* 排氣抽風：波紋管罩住排氣尾段，彎到車尾左下抽風機箱 */
   const fit=CAR_FIT[S.car]||CAR_FIT.gtr;
   const exhX=carX+carW*.022, exhY=carY+carH*fit.exhY;
-  const boxW=62,boxH=46,boxX=8,boxY=groundY+42;
+  const boxW=62,boxH=46,boxX=8,boxY=groundY+34;
   const hosePath=()=>{ g.beginPath();
     g.moveTo(exhX+8,exhY);
     g.bezierCurveTo(exhX-carW*.055,exhY+carH*.16,boxX+boxW*.85,boxY-boxH*.9,boxX+boxW*.62,boxY-6); };
@@ -5641,8 +5644,8 @@ function drawDynoScene(g,W,H,upto){
   g.strokeStyle="rgba(230,245,255,.6)"; g.lineWidth=1.4; g.stroke();
   g.fillStyle="#0d141f"; g.beginPath(); g.ellipse(exhX+3,exhY,7,5,-.45,0,7); g.fill();
   /* 冷卻風扇：車頭正前方大風扇，拉馬力時轉、風往水箱吹 */
-  const fanR=Math.max(30,Math.min(carH*.34,54));
-  const fanX=carX+carW+fanR*.88, fanY=groundY-carH*.40; /* 車頭正前方對著水箱 */
+  const fanR=Math.max(24,Math.min(carH*.36,54));
+  const fanX=Math.min(leftW-fanR-4,carX+carW+fanR*.88), fanY=groundY-carH*.40; /* 車頭正前方對著水箱 */
   g.strokeStyle="#2b3648"; g.lineWidth=6; g.lineCap="round";
   g.beginPath(); g.moveTo(fanX-fanR*.62,groundY+30); g.lineTo(fanX,fanY+fanR*.38);
   g.lineTo(fanX+fanR*.62,groundY+30); g.stroke();
@@ -5686,7 +5689,7 @@ function drawDynoScene(g,W,H,upto){
     g.restore();
   }
   /* 左右分區分隔光線 */
-  g.fillStyle="rgba(255,150,80,.35)"; g.fillRect(sceneW,44,2,H-118);
+  g.fillStyle="rgba(255,150,80,.35)"; g.fillRect(leftW+8,44,2,H-160);
 }
 function drawDyno(progress){
   /* 馬力機全螢幕無框：曲線鋪滿整個畫面，依實際尺寸重繪（高解析） */
@@ -5707,13 +5710,15 @@ function drawDyno(progress){
   /* 全幅背景：深色漸層 + 頂部微光，無外框、無內框 */
   drawDynoScene(g,W,H,progress==null?1:progress);
   /* 圖表區：左右貼近邊緣，上留標題/圖例，下留軸標籤與抽屜操作列 */
-  const narrow=W<720;
-  const cx0=W*.085, cx1=W*.505; /* 馬力圖左邊，調校右邊 */
-  const cy1=H<500?H*0.62:H*0.52; /* 左半上移：數據占上半、馬力圖占下半 */
-  const legendY=Math.round(Math.max(84,Math.min(148,H*0.22)));
-  /* 曲線玻璃面板（車旁） */
+  const leftW=W-Math.min(460,W*0.46)-24;
+  const chartTop=48, groundY0=H-140;
+  const splitY=chartTop+(groundY0-chartTop)*0.60; /* 上:馬力圖 下:車 */
+  const cx0=64, cx1=leftW-34;
+  const cy1=splitY-22;
+  const legendY=chartTop+17;
+  /* 曲線玻璃面板（左上區, 不壓車） */
   g.save(); g.fillStyle="rgba(6,12,22,.74)";
-  g.beginPath(); g.roundRect(cx0-48,legendY-30,cx1-cx0+82,cy1-legendY+78,14); g.fill();
+  g.beginPath(); g.roundRect(14,chartTop-6,leftW-28,splitY-chartTop+8,14); g.fill();
   g.strokeStyle="rgba(150,195,255,.20)"; g.lineWidth=1.2; g.stroke(); g.restore();
   const maxV=Math.max(peakHp,peakNm)*1.12;
   const X=rpm=>cx0+(rpm-2500)/(S.tune.rev-2500)*(cx1-cx0);
@@ -5727,21 +5732,21 @@ function drawDyno(progress){
     ["#93a4bc",curCar().name+" · 空燃 "+st.afr.toFixed(1)+" · 爆震 "+st.knock+"% · 健康 "+S.engineHealth+"%"]];
   /* 圖例固定兩行大字：第一行峰值、第二行補充，不擠 */
   g.textAlign="left";
-  g.font="900 15px sans-serif";
-  let lx=cx0-34;
+  g.font="900 "+(leftW<400?13:15)+"px sans-serif";
+  let lx=28;
   for(const [color,text] of legend.slice(0,3)){
     g.fillStyle=color; g.fillText(text,lx,legendY); lx+=g.measureText(text).width+14; }
-  g.font="800 13.5px sans-serif"; g.fillStyle="#a9bcd6";
-  g.fillText(legend[3][1],cx0-34,legendY+24);
-  g.fillText(legend[4][1],cx0-34,legendY+45);
+  g.font="800 12.5px sans-serif"; g.fillStyle="#a9bcd6";
+  g.fillText(legend[3][1],28,legendY+19);
+  g.fillText(legend[4][1],28,legendY+37);
   /* 馬力/扭力增減即時數字 */
   if(dHp||dNm){ g.font="1000 15px sans-serif"; g.textAlign="right";
     g.fillStyle=dHp>0?"#37e08b":(dHp<0?"#ff8296":"#a9bcd6");
-    g.fillText("馬力 "+(dHp>0?"+":"")+dHp+" 匹",cx1+22,legendY+24);
+    g.fillText("馬力 "+(dHp>0?"+":"")+dHp+" 匹",cx1+22,legendY+19);
     g.fillStyle=dNm>0?"#37e08b":(dNm<0?"#ff8296":"#a9bcd6");
-    g.fillText("扭力 "+(dNm>0?"+":"")+dNm+" Nm",cx1+22,legendY+45);
+    g.fillText("扭力 "+(dNm>0?"+":"")+dNm+" Nm",cx1+22,legendY+37);
     g.textAlign="left"; }
-  const cy0=legendY+60;
+  const cy0=legendY+46;
   const Y=v=>cy1-(v/maxV)*(cy1-cy0);
   if(progress&&progress<1&&st.knock>55&&Math.random()<.5){
     g.fillStyle="#ff3b57"; g.font="1000 "+Math.round(26*s)+"px sans-serif";
@@ -5755,9 +5760,9 @@ function drawDyno(progress){
   g.textAlign="center";
   for(let rpm=3000;rpm<=S.tune.rev;rpm+=1000){ const x=X(rpm);
     g.strokeStyle="#ffffff0a"; g.beginPath(); g.moveTo(x,cy0); g.lineTo(x,cy1); g.stroke();
-    g.fillStyle="#8fa0b8"; g.fillText((rpm/1000)+"k",x,cy1+22*s); }
+    g.fillStyle="#8fa0b8"; g.fillText((rpm/1000)+"k",x,cy1+16); }
   g.fillStyle="#8fa0b8"; g.textAlign="right";
-  g.fillText("轉速 rpm",cx1,cy1+22*s); g.textAlign="left";
+  g.fillText("轉速 rpm",cx1,cy1+16); g.textAlign="left";
   /* 左軸=馬力/扭力、右軸=增壓（分開標示，不共用刻度誤讀） */
   g.font="800 12.5px sans-serif"; g.fillStyle="#ffb37a";
   /* 軸單位圖例已標，不重複 */
@@ -8154,6 +8159,12 @@ function renderShop(){
   +'</div><div class="shop-plan"><h3>改裝計畫進度</h3>'+plan+'</div>';
  const rb=document.getElementById("shopRecBtn");
  if(rb) rb.onclick=()=>{ shopPreselect=rec.sel; openShopDetail(rec.open); };
+ const recCard=document.querySelector(".shop-rec");
+ if(recCard&&rec){ recCard.style.cursor="pointer";
+  recCard.onclick=e=>{ if(e.target.closest("button")) return;
+   shopPreselect=rec.sel; openShopDetail(rec.open); }; }
+ document.querySelectorAll("[data-shoptop]").forEach(x=>x.classList.toggle("on",
+  x.dataset.shoptop===(shopCat==="mine"?"mine":"shop")));
  if(shopDetail) renderShopDetail();
 }
 function detailOptions(){
@@ -11032,5 +11043,54 @@ body.race-mode .panel,body.race-mode #dynoSeg{backdrop-filter:none;-webkit-backd
   window.__orientationRedraw=schedule;
 })();
 </script>
+
+<style>
+/* ===== 修復層: 商店頁籤可點 / 推薦卡不裁切 / 調校頁不重疊 ===== */
+/* 頂欄透明 spacer 蓋住商店頁籤(商店/我的零件/客製化): 讓點擊穿透 */
+.topbar .spacer{pointer-events:none!important}
+.topbar .moneybox{pointer-events:none!important}
+.shop-topnav{position:relative;z-index:3}
+/* 右欄矮螢幕可捲, 推薦卡按鈕完整露出 */
+.shop-rail{min-height:0;overflow-y:auto!important;scrollbar-width:none}
+.shop-rail::-webkit-scrollbar{display:none}
+.shop-rec,.shop-plan,.shop-minebox{flex:0 0 auto}
+@media (max-height:430px){
+  .shop-rec,.shop-plan,.shop-minebox{padding:8px 10px!important;margin-bottom:6px}
+  .shop-rec h3,.shop-plan h3,.shop-minebox h3{margin:0 0 5px;font-size:11px}
+  .shop-rec .rec-art{width:52px;height:40px}
+  .shop-rec .rec-art img{width:50px;height:38px}
+  .shop-rec b{font-size:13px}
+  .shop-rec small{font-size:11px;line-height:1.35}
+  .shop-rec button{margin-top:6px;padding:8px;font-size:14px}
+  .shop-plan .plan-row{margin-top:2px;font-size:11.5px}
+  .shop-minebox small{font-size:11px;line-height:1.4}
+  .shop-minebox button{padding:7px;margin-top:6px}
+  /* 分類列七個全露出, 我的零件不用橫捲就點得到 */
+  #shopCats{gap:2px}
+  #shopCats button{padding:6px 9px!important;gap:5px}
+  #shopCats button svg{width:16px;height:16px}
+  #shopCats button b{font-size:14px!important;letter-spacing:.04em}
+  #shopCats button small{font-size:10px}
+}
+/* 調校頁: 右面板放大, 滑桿加大 */
+#tab-tune{width:min(460px,46cqw)!important;top:54px!important;
+  bottom:calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
+  padding:16px 18px 20px!important}
+#tab-tune .row{grid-template-columns:92px 1fr 64px;gap:10px;padding:9px 0}
+#tab-tune .row label{font-size:14px}
+#tab-tune .row output{font-size:15px}
+#tab-tune input[type=range]{height:40px}
+#tab-tune input[type=range]::-webkit-slider-thumb{width:34px;height:34px}
+#tab-tune input[type=range]::-moz-range-thumb{width:34px;height:34px}
+/* 底部調校分頁: 貼在導覽上方, 不壓導覽也不壓面板 */
+.tune-bar{left:14px!important;right:calc(min(460px,46cqw) + 26px)!important;
+  bottom:calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
+  gap:6px!important;z-index:13}
+.tune-bar button{min-height:40px!important;padding:8px 2px!important;font-size:14px!important}
+/* 馬力機抽屜與資訊列避開底部導覽 */
+.dyno-drawer{bottom:calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+.dyno-info{bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
+  left:26cqw!important;max-width:46cqw!important}
+</style>
 </body>
 </html>
