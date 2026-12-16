@@ -2714,6 +2714,15 @@ function drawScene(now, race, view){
   /* 滾動起步等燈時計時距離還是 0，但背景要以 60 公里/時往後流 */
   const visX=x+((race&&race.startType==="roll"&&(race.phase==="tree"||race.phase==="green"))?(race.rollX||0):0);
   const scroll=visX*7.2;
+  const TT=window.__trackTime||"night";
+  const PAL=TT==="day"
+    ?{sky0:"#6fb1e6",sky1:"#d7ecf8",tent:"#7e97ad",wall0:"#a7b3c0",wall1:"#8494a5",wall2:"#5f6d7c",
+      laneA0:"#4c5764",laneA1:"#39424e",laneB0:"#57636f",laneB1:"#333c47",fg0:"#2e3742",fg1:"#1b222b"}
+    :TT==="dusk"
+    ?{sky0:"#2c2352",sky1:"#c96a3e",tent:"#46304e",wall0:"#6b5560",wall1:"#4c3d47",wall2:"#2e2530",
+      laneA0:"#3a3340",laneA1:"#28222e",laneB0:"#453a44",laneB1:"#241e28",fg0:"#201a24",fg1:"#100d14"}
+    :{sky0:"#0a1424",sky1:"#16263e",tent:"#1d2c44",wall0:"#4a5464",wall1:"#333c4a",wall2:"#1d242f",
+      laneA0:"#272d38",laneA1:"#1a1f28",laneB0:"#313947",laneB1:"#171c25",fg0:"#141a24",fg1:"#070b12"};
   /* ===== 頂部：雙方進度條（大、可讀）+ 時間 ===== */
   ctx.fillStyle="#070b13"; ctx.fillRect(vx0,0,vw,66);
   ctx.fillStyle="rgba(255,138,61,.85)"; ctx.fillRect(vx0,64,vw,2);
@@ -2756,12 +2765,23 @@ function drawScene(now, race, view){
   ctx.fillText("RT "+(race&&race.react>0?race.react.toFixed(3):"--.---"),852,24); ctx.textAlign="left";
   /* ===== 夜間看台：帳篷頂、暖燈串、觀眾、水泥牆 ===== */
   const sky=ctx.createLinearGradient(0,66,0,150);
-  sky.addColorStop(0,"#0a1424"); sky.addColorStop(1,"#16263e");
+  sky.addColorStop(0,PAL.sky0); sky.addColorStop(1,PAL.sky1);
   ctx.fillStyle=sky; ctx.fillRect(vx0,66,vw,84);
+  /* 太陽 / 夕陽 / 月亮 */
+  if(TT==="day"){ const sg=ctx.createRadialGradient(848,92,4,848,92,58);
+    sg.addColorStop(0,"rgba(255,246,200,.95)"); sg.addColorStop(.35,"rgba(255,236,160,.55)"); sg.addColorStop(1,"rgba(255,236,160,0)");
+    ctx.fillStyle=sg; ctx.fillRect(786,30,124,124);
+    ctx.fillStyle="#fff6cf"; ctx.beginPath(); ctx.arc(848,92,17,0,7); ctx.fill(); }
+  else if(TT==="dusk"){ const sg=ctx.createRadialGradient(848,138,4,848,138,74);
+    sg.addColorStop(0,"rgba(255,190,110,.95)"); sg.addColorStop(.4,"rgba(255,130,60,.5)"); sg.addColorStop(1,"rgba(255,130,60,0)");
+    ctx.fillStyle=sg; ctx.fillRect(770,60,156,110);
+    ctx.fillStyle="#ffb37a"; ctx.beginPath(); ctx.arc(848,138,21,0,7); ctx.fill(); }
+  else { ctx.fillStyle="#e8f1fc"; ctx.beginPath(); ctx.arc(848,92,13,0,7); ctx.fill();
+    ctx.fillStyle=PAL.sky0; ctx.beginPath(); ctx.arc(855,88,11,0,7); ctx.fill(); }
   /* 帳篷：重複的尖頂 + 暖色燈窗，隨距離緩慢後移（視差） */
   const tentW=190, tentOff=(scroll*.35)%tentW;
   for(let tx=Math.floor((vx0-tentW)/tentW)*tentW-tentOff;tx<vx1+tentW;tx+=tentW){
-    ctx.fillStyle="#1d2c44";
+    ctx.fillStyle=PAL.tent;
     ctx.beginPath(); ctx.moveTo(tx,104); ctx.lineTo(tx+tentW/2,72); ctx.lineTo(tx+tentW,104);
     ctx.closePath(); ctx.fill();
     ctx.strokeStyle="rgba(255,190,110,.5)"; ctx.lineWidth=2; ctx.stroke();
@@ -2790,7 +2810,7 @@ function drawScene(now, race, view){
     ctx.moveTo(px-9,74); ctx.lineTo(px+9,74); ctx.lineTo(px+118,196); ctx.lineTo(px-118,196);
     ctx.closePath(); ctx.fill();
     ctx.fillStyle="#101a29"; ctx.fillRect(px-2.5,74,5,80);
-    ctx.fillStyle="#1d2c44"; ctx.beginPath(); ctx.roundRect(px-17,64,34,13,4); ctx.fill();
+    ctx.fillStyle=PAL.tent; ctx.beginPath(); ctx.roundRect(px-17,64,34,13,4); ctx.fill();
     ctx.strokeStyle="rgba(190,225,255,.45)"; ctx.lineWidth=1.2; ctx.stroke();
     for(let li=0;li<3;li++){ ctx.fillStyle="#eaf6ff";
       ctx.beginPath(); ctx.arc(px-10+li*10,70.5,3.1,0,7); ctx.fill(); }
@@ -2808,7 +2828,7 @@ function drawScene(now, race, view){
     ctx.drawImage(crowdCanvas(),cx,128,960,24);
   /* 水泥護牆：板縫隨距離移動 + 頂部反光 */
   const wall=ctx.createLinearGradient(0,150,0,174);
-  wall.addColorStop(0,"#4a5464"); wall.addColorStop(.25,"#333c4a"); wall.addColorStop(1,"#1d242f");
+  wall.addColorStop(0,PAL.wall0); wall.addColorStop(.25,PAL.wall1); wall.addColorStop(1,PAL.wall2);
   ctx.fillStyle=wall; ctx.fillRect(vx0,150,vw,24);
   ctx.fillStyle="rgba(255,220,170,.5)"; ctx.fillRect(vx0,150,vw,3);
   const wallOff=scroll%150;
@@ -2821,8 +2841,8 @@ function drawScene(now, race, view){
   /* ===== 雙車道柏油 ===== */
   const laneGrad=(y0,y1,c0,c1)=>{ const g=ctx.createLinearGradient(0,y0,0,y1);
     g.addColorStop(0,c0); g.addColorStop(1,c1); return g; };
-  ctx.fillStyle=laneGrad(174,258,"#272d38","#1a1f28"); ctx.fillRect(vx0,174,vw,84);
-  ctx.fillStyle=laneGrad(272,378,"#313947","#171c25"); ctx.fillRect(vx0,272,vw,106);
+  ctx.fillStyle=laneGrad(174,258,PAL.laneA0,PAL.laneA1); ctx.fillRect(vx0,174,vw,84);
+  ctx.fillStyle=laneGrad(272,378,PAL.laneB0,PAL.laneB1); ctx.fillRect(vx0,272,vw,106);
   /* 路面流動紋理（下車道快、上車道慢，透視感） */
   const streaks=(y0,y1,speed,alpha)=>{
     const off=(visX*speed)%190;
@@ -2883,7 +2903,7 @@ function drawScene(now, race, view){
   const finX=RACE_GEO.startFrontX+(CONFIG.trackLength-x)*7.2;
   if(finX>-90&&finX<W+90&&x>60) drawStartLine(finX);
   /* ===== 前景柏油控制區 ===== */
-  ctx.fillStyle=laneGrad(378,540,"#141a24","#070b12"); ctx.fillRect(vx0,378,vw,162);
+  ctx.fillStyle=laneGrad(378,540,PAL.fg0,PAL.fg1); ctx.fillRect(vx0,378,vw,162);
   const fgOff=scroll%64;
   for(let kx=Math.floor((vx0-64)/64)*64-fgOff;kx<vx1+64;kx+=64){
     ctx.fillStyle="rgba(194,46,46,.75)"; ctx.fillRect(kx,378,32,8);
@@ -3721,13 +3741,13 @@ function launch(){
     return;
   }
   if(R.phase!=="green") return;
-  if(R.startType!=="roll"&&R.rpm<2400){ /* 轉速太低放離合/油門 = 熄火 */
-    R.stall=true; R.stallT=0; setMsg("熄火了！踩住離合＋油門重新發動","#ff3b57"); sndStall(); return; }
+  if(R.startType!=="roll"&&R.rpm<1900&&(R.gasAmt==null||R.gasAmt<0.3)){ /* 轉速太低又沒油門才熄火 */
+    R.stall=true; R.stallT=0; setMsg("熄火了！按住油門就會重新發動","#ff3b57"); sndStall(); return; }
   R.phase="run";
   R.react=Math.max(0,(performance.now()-R.greenAt)/1000); /* 真實反應時間：綠燈到放開 */
   R.t=0; R.throttleGrace=0.7;
   if(R.startType==="roll"){ R.v=ROLL_SPEED; R.gear=1; R.rpm=rollRpm(); } /* 滾動起步：60 公里/時、二檔出發 */
-  R.launchGrip=(R.startType==="roll"?1:(R.burnout>=0.8?1.13:1))+(R.purged?0.05:0); /* 燒胎暖胎後起步抓地更好（滾動不燒胎） */
+  R.launchGrip=(R.startType==="roll"?1:(R.burnout>=0.8?1.13:1))+(R.purged?0.05:0)+(R.biteBonus||0); /* 燒胎暖胎後起步抓地更好（滾動不燒胎） */
   setMsg(R.startType==="roll"?"滾動起步，衝！":
     (R.react<0.12?"完美起步！":(R.burnout>=0.8?"燒胎彈射！":"衝！")),"#37e08b");
   if(R.startType!=="roll") spawnSmoke(268,348,26,true);
@@ -3736,11 +3756,21 @@ function launch(){
 }
 function doShift(){
   if(R.phase!=="run"||R.gear>=4) return;
-  let quality=R.rpm>8200&&R.rpm<9500?"完美換檔！":(R.rpm>=9500?"太晚了":"太早了");
-  if(quality==="完美換檔！"&&window.__onPerfectShift) window.__onPerfectShift();
-  if(!R.clutch) quality="沒踩離合，換檔卡頓";
-  R.gear++; R.shiftCut=stats().shiftTime*(S.tune.alsShift?0.55:1)*(R.clutch?0.7:1.8);
-  spawnFlame(204,332,1); sndShift(true); setMsg(quality,quality==="完美換檔！"?"#37e08b":(R.clutch?"#ffd75e":"#ff8a5c"));
+  const rev=S.tune.rev, engage=R.engage!=null?R.engage:(R.clutch?0:1);
+  let quality, factor;
+  if(R.rpm>=rev-950&&R.rpm<=rev-150){ quality="完美換檔！"; factor=0.5; }
+  else if(R.rpm>=rev-1700&&R.rpm<rev-950){ quality="換檔不錯"; factor=0.8; }
+  else if(R.rpm>rev-150&&R.rpm<=rev+350){ quality="稍晚，還行"; factor=0.95; }
+  else if(R.rpm<rev-1700){ quality="太早了，轉速還沒到"; factor=1.2; }
+  else { quality="太晚了，撞斷油"; factor=1.35; }
+  const noClutch=engage>0.9;
+  if(noClutch){ quality="沒踩離合，換檔卡頓"; factor*=1.9; }
+  else if(engage>0.45){ quality+="（半離合）"; factor*=1.15; }
+  if(quality==="完美換檔！"){ if(window.__onPerfectShift) window.__onPerfectShift();
+    R.v+=1.4; spawnFlame(204,332,1.5); }
+  R.gear++; R.shiftCut=stats().shiftTime*(S.tune.alsShift?0.55:1)*factor;
+  spawnFlame(204,332,1); sndShift(true);
+  setMsg(quality,quality==="完美換檔！"?"#37e08b":(factor<=0.95?"#ffd75e":"#ff8a5c"));
   setTimeout(()=>{ if(R.phase==="run") setMsg(""); },650);
 }
 function doShiftDown(){
@@ -3818,10 +3848,11 @@ function loop(ts){
       if(R.gas&&R.brake){ R.burnout+=dt;
         if(Math.random()<.7) spawnSmoke(268,348,2,true);
         if(R.burnout>0.25&&R.lights<3) setMsg("燒胎暖胎中…","#ffb300"); }
-      if(R.gas){ R.rpm=Math.min(9800,R.rpm+dt*5200);
-        if(R.clutch) R.rpm=S.tune.launch+Math.sin(ts/22)*170; /* 2-step 限轉 */
-        else if(R.rpm>S.tune.launch+900) R.rpm=S.tune.launch+Math.sin(ts/28)*260; }
-      else R.rpm=Math.max(900,R.rpm-dt*4200);
+      { const gA=R.gasAmt!=null?R.gasAmt:(R.gas?1:0);
+        const tgt=900+gA*((R.clutch?S.tune.launch:S.tune.launch+800)-900);
+        R.rpm+=(tgt-R.rpm)*Math.min(1,dt*10);
+        if(R.clutch&&gA>0.5) R.rpm+=Math.sin(ts/22)*70; /* 2-step 限轉抖動 */
+        if(!R.gas) R.rpm=Math.max(900,R.rpm-dt*4200); }
     }
     if(R.gas||roll){ /* 靜止起步按住油門才亮燈；滾動起步車在滾、燈自己跑 */
       R.lightT+=dt;
@@ -3841,32 +3872,42 @@ function loop(ts){
         setMsg("太慢了，重新開始比賽","#ffd75e"); }
     }else{
       if(R.gas&&R.brake){ R.burnout+=dt; if(Math.random()<.7) spawnSmoke(268,348,2,true); }
-      if(!R.stall) R.rpm=R.gas?S.tune.launch+Math.sin(ts/28)*260:Math.max(900,R.rpm-dt*4200);
+      { const gA=R.gasAmt!=null?R.gasAmt:(R.gas?1:0);
+        if(!R.stall){ const tgt=900+gA*((R.clutch?S.tune.launch:S.tune.launch+800)-900);
+          R.rpm+=(tgt-R.rpm)*Math.min(1,dt*10);
+          if(R.clutch&&gA>0.5) R.rpm+=Math.sin(ts/22)*70;
+          if(!R.gas) R.rpm=Math.max(900,R.rpm-dt*4200); } }
       if(!R.stall&&performance.now()-R.greenAt>6000){ R.phase="idle"; setMsg("太慢了，重新按住油門","#ffd75e"); }
     }
   } else if(R.phase==="run"){
     R.t+=dt;
     if(R.throttleGrace>0) R.throttleGrace-=dt;
-    const throttle=R.gas||R.throttleGrace>0;
-    if(R.brake){ /* 煞車踏板：強力減速 */
-      R.v=Math.max(0,R.v-34*dt); R.slip=0;
+    const gasAmt=Math.max(R.gasAmt!=null?R.gasAmt:(R.gas?1:0),R.throttleGrace>0?0.9:0);
+    const throttle=gasAmt>0.04;
+    const engage=R.engage!=null?R.engage:(R.clutch?0:1);
+    if((R.brakeAmt!=null?R.brakeAmt:(R.brake?1:0))>0.04){ /* 煞車類比：踩多深減多快 */
+      const bAmt=R.brakeAmt!=null?R.brakeAmt:1;
+      R.v=Math.max(0,R.v-42*bAmt*dt); R.slip=0; R.accel=-42*bAmt;
       if(R.v>40&&Math.random()<.5) spawnSmoke(268,348,1,false);
     }else if(R.shiftCut>0){ R.shiftCut-=dt; }
     else{
       const sim=simulate({gear:R.gear,speedKmh:R.v});
-      let a=sim.a*(R.nitroOn?(window.__nitroPower?window.__nitroPower():1.3):1)*(R.clutch?0.10:1);
+      let a=sim.a*(R.nitroOn?(window.__nitroPower?window.__nitroPower():1.3):1)*(0.06+0.94*engage)*(0.20+0.80*Math.pow(gasAmt,0.85)); R.accel=a;
       R.slip=sim.slip;
-      if(!throttle) a*=0.30; /* 放開油門滑行（噴火在放開瞬間） */
+      if(!throttle) a*=0.55; /* 放開油門滑行（噴火洩壓在放開瞬間） */
       if(R.t<1.2) a*=R.launchGrip;
       R.v=Math.max(0,R.v+a*dt);
-      if(throttle&&R.slip>4&&R.v<130) spawnSmoke(268,348,2,R.slip>16);
+      if(throttle&&R.slip>4&&R.v<150) spawnSmoke(268,348,R.slip>16?3:2,R.slip>16);
+      if(throttle&&engage>0.15&&engage<0.85&&R.rpm>4200&&Math.random()<.6) spawnSmoke(268,348,2,false); /* 半離合咬合冒煙 */
       if(throttle&&dynoTune().rich&&Math.random()<.6) spawnSmoke(210,332,2,false);
     }
     const prevX=R.x;
     R.x+=R.v/3.6*dt; R.wheel+=R.v*dt;
     const maxK=gearMaxKmh(R.gear);
-    let rpm=2600+(R.v/maxK)*7400+(R.slip>6&&throttle?700:0);
-    if(!throttle||R.brake) rpm*=0.74;
+    let rpm=2600+(R.v/maxK)*7400+(R.slip>6&&throttle?700:0)
+      +(engage<0.85&&throttle?(0.85-engage)*2800:0); /* 半離合轉速上飄 */
+    rpm*=throttle?(0.70+0.30*gasAmt):0.74;
+    if(R.brake) rpm*=0.92;
     R.rpm=Math.min(S.tune.rev+300,rpm);
     if(throttle&&R.rpm>S.tune.rev-150&&Math.random()<.3) spawnFlame(204,332,.55);
     for(const [d,n] of SPLITS)
@@ -3880,7 +3921,7 @@ function loop(ts){
     if(R.phase==="done") R.x+=R.v/3.6*dt;
   }
   engineSound(R.rpm,R.phase==="tree"||R.phase==="green"||R.phase==="run",
-    {throttle:(R.gas||R.throttleGrace>0)?1:0,boost:GAUGE.boost,speed:R.v,
+    {throttle:Math.max(R.gasAmt!=null?R.gasAmt:(R.gas?1:0),R.throttleGrace>0?0.9:0),boost:GAUGE.boost,speed:R.v,
      slip:R.phase==="run"?R.slip:0,nitro:!!R.nitroOn,
      burnout:!!(R.gas&&R.brake&&(R.phase==="tree"||R.phase==="green"))});
   /* --- 繪圖：依高度縮放，車與賽道永遠完整可見（不裁切） --- */
@@ -3956,12 +3997,34 @@ function loop(ts){
     if(R.v>90){ ctx.save(); ctx.globalAlpha=.13;
       ctx.drawImage(myImg,myX-14-R.v*.12,myY,myW,myH);
       ctx.globalAlpha=.07; ctx.drawImage(myImg,myX-28-R.v*.2,myY,myW,myH); ctx.restore(); }
-    const shake=R.phase==="run"&&R.slip>8?(Math.random()-.5)*3:0;
+    const shake=(R.phase==="run"&&R.slip>8?(Math.random()-.5)*Math.min(5,R.slip*.22):0)
+      +(R.v>190?(Math.random()-.5)*1.6:0)+(R.stall?(Math.random()-.5)*2:0);
     const lift=R.phase==="run"&&R.t<0.7?-3:0;
+    const pitch=R.phase==="run"
+      ?Math.max(-0.028,Math.min(0.02,-(R.accel||0)*0.00045+(R.t<0.55?-0.016:0)+((R.brakeAmt||0)>0.1?0.02*(R.brakeAmt||0):0)))
+      :(R.phase==="tree"||R.phase==="green")&&R.gas&&R.brake?-0.012:0; /* 加速抬頭、煞車點頭、燒胎下沉 */
+    ctx.save();
+    ctx.translate(myX+myW/2,myY+myH); ctx.rotate(pitch); ctx.translate(-(myX+myW/2),-(myY+myH));
     drawCar(myImg,myX,myY+shake+lift,myW,false,0,1,S.look,R.wheel*.09,S.car);
+    ctx.restore();
     if(window.__drawGhost) window.__drawGhost(ctx,myImg,myW,myH,myX,myY);
   }
   drawParticles(dt);
+  /* 速度感：高速邊緣流線 + 暗角加深，背景像被拉糊 */
+  if(R.phase==="run"&&R.v>105){
+    const sf=Math.min(1,(R.v-105)/190);
+    ctx.save(); ctx.strokeStyle="rgba(200,225,255,"+(0.16*sf)+")"; ctx.lineWidth=2;
+    for(let i=0;i<26;i++){
+      const yy=76+((i*53)%400), len=46+sf*130+((i*37)%60);
+      const xx=((i*271-R.x*46)%(1180))-140;
+      if(yy>250&&yy<392&&xx>120&&xx<760) continue; /* 不劃過雙車 */
+      ctx.beginPath(); ctx.moveTo(xx,yy); ctx.lineTo(xx-len,yy); ctx.stroke();
+    }
+    const sv=ctx.createRadialGradient(480,270,250,480,270,720);
+    sv.addColorStop(0,"rgba(0,0,0,0)"); sv.addColorStop(1,"rgba(2,5,10,"+(0.34*sf)+")");
+    ctx.fillStyle=sv; ctx.fillRect(-160,60,1280,480);
+    ctx.restore();
+  }
   updateGauges(dt);
   requestAnimationFrame(loop);
 }
@@ -4286,7 +4349,7 @@ function gasUp(e){ e.preventDefault(); gasPointers.delete(pidOf(e));
   if(gasPointers.size>0) return; /* 還有手指踩著油門 */
   const was=R.gas; R.gas=false; gas.classList.remove("down");
   if(!was) return;
-  if((R.phase==="tree"||R.phase==="green")&&!R.clutch) launch();
+  if(R.phase==="green"&&!R.clutch) launch(); /* 等燈時放油門不犯規，綠燈放開才起步 */
   else if(R.phase==="run"){ spawnFlame(204,332,.9); sndBov(Math.max(.3,Math.min(1.1,GAUGE.boost))); bang(.55); } /* 放油門噴火＋洩壓 */
 }
 gas.addEventListener("pointerdown",gasDown);
@@ -4306,7 +4369,7 @@ function brakeUp(e){ e.preventDefault(); brakePointers.delete(pidOf(e));
   const was=R.brake; R.brake=false; brake.classList.remove("down");
   if(!was) return;
   /* 燒胎後放開煞車（油門還踩著）= 彈射起步；綠燈前放開 = 紅燈犯規 */
-  if(R.gas&&!R.clutch&&R.burnout>0.25&&(R.phase==="tree"||R.phase==="green")) launch();
+  if(R.gas&&!R.clutch&&R.burnout>0.25&&R.phase==="green") launch();
 }
 brake.addEventListener("pointerdown",brakeDown);
 brake.addEventListener("pointerup",brakeUp);
@@ -6977,6 +7040,983 @@ body[data-screen="menu"] #spPlate{animation:qIn .38s ease both}
 #sceneCarWrap{-webkit-box-reflect:below 3px linear-gradient(transparent 58%,rgba(200,228,255,.38))}
 .mu-tree{filter:blur(7px);opacity:.82}
 </style>
+
+<!-- ===== 九成像補齊層（原創）：通行證/電台/幣/等級/賣舊件/教學/日夜/路邊挑戰/類比小踏板 ===== -->
+<style>
+/* ---- 頂部：電台 / 幣 / 等級 ---- */
+.meta-chips{display:flex;gap:7px;align-items:stretch;pointer-events:auto}
+.meta-chip{display:flex;align-items:center;gap:7px;padding:5px 11px;border-radius:11px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(20,33,52,.92),rgba(8,14,24,.92));
+  border:1px solid rgba(150,195,255,.30);color:#eef4fc;font-weight:1000;font-size:13.5px;
+  box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(205,235,255,.18);white-space:nowrap}
+.meta-chip small{display:block;font-size:9px;font-weight:900;letter-spacing:.14em;color:#8fa8c8;line-height:1}
+.meta-chip .mc-coin{width:19px;height:19px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#fff3b0,#e8b73a 55%,#8a5f00);color:#5a3d00;font-size:11px;
+  box-shadow:inset 0 0 0 2px rgba(90,61,0,.35),0 2px 6px rgba(0,0,0,.5)}
+.meta-chip .mc-xp{width:52px;height:6px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.meta-chip .mc-xp i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#37c8ff,#37e08b);transition:width .4s}
+.meta-chip.radio-on{border-color:rgba(255,179,122,.75);color:#ffe9d6}
+.meta-chip .mc-eq{display:inline-flex;gap:2px;align-items:flex-end;height:13px}
+.meta-chip .mc-eq i{width:3px;background:#ffb37a;border-radius:2px;height:4px}
+.meta-chip.radio-on .mc-eq i{animation:mcEq .7s ease-in-out infinite alternate}
+.meta-chip.radio-on .mc-eq i:nth-child(2){animation-delay:.18s}
+.meta-chip.radio-on .mc-eq i:nth-child(3){animation-delay:.36s}
+@keyframes mcEq{from{height:4px}to{height:13px}}
+body:not([data-screen="menu"]) .meta-chips{display:none}
+@media (max-width:760px){ .meta-chip{padding:4px 8px;font-size:12px} .meta-chip .mc-xp{display:none}
+  .meta-chip small{display:none} }
+
+/* ---- 主選單右側：通行證/任務/排行榜 + 即時人數 ---- */
+.sp-actions .sp-row{grid-template-columns:1fr 1fr 1fr}
+.sp-actions .sp-mini{font-size:13.5px;gap:5px;padding:0 4px}
+.sp-actions .sp-mini svg{width:16px;height:16px}
+.sp-actions .sp-mini .sp-dot{width:7px;height:7px;border-radius:50%;background:#ff4655;flex:0 0 auto;
+  box-shadow:0 0 0 0 rgba(255,70,85,.6);animation:spPulse 1.6s infinite}
+@keyframes spPulse{70%{box-shadow:0 0 0 7px rgba(255,70,85,0)}100%{box-shadow:0 0 0 0 rgba(255,70,85,0)}}
+.sp-live{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11.5px;font-weight:900;
+  letter-spacing:.04em;color:#c9f5d8;font-variant-numeric:tabular-nums}
+.sp-live i{width:7px;height:7px;border-radius:50%;background:#37e08b;flex:0 0 auto;
+  box-shadow:0 0 8px #37e08bcc;animation:spPulse 1.8s infinite}
+.sp-roam .sp-live{color:#bfe9ff}
+
+/* ---- 通行證 30 階 ---- */
+.pass-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.pass-head .pass-lv{font-size:21px;font-weight:1000;color:#ffd75e}
+.pass-bar{flex:1;min-width:140px;height:12px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.pass-bar i{display:block;height:100%;background:linear-gradient(90deg,#ff7a2f,#ffd75e);border-radius:99px;transition:width .4s}
+.pass-tier{display:flex;align-items:center;gap:11px;padding:8px 11px;margin-bottom:7px;border-radius:13px;
+  background:linear-gradient(160deg,rgba(30,47,70,.94),rgba(13,22,37,.95));
+  border:1px solid rgba(150,195,255,.20)}
+.pass-tier.now{border-color:rgba(255,215,94,.8);box-shadow:0 0 0 1px rgba(255,215,94,.4),0 8px 22px rgba(0,0,0,.4)}
+.pass-tier.locked{opacity:.55}
+.pass-tier .pt-no{width:38px;height:38px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;
+  font-weight:1000;font-size:15px;color:#0d1626;background:linear-gradient(180deg,#ffe9a8,#e8b73a)}
+.pass-tier.locked .pt-no{background:linear-gradient(180deg,#5a6a80,#39465c);color:#c9d8ec}
+.pass-tier .pt-grow{flex:1;min-width:0}
+.pass-tier .pt-grow b{display:block;font-size:14.5px;color:#f2f6fc}
+.pass-tier .pt-grow small{font-size:12px;font-weight:800;color:#9db6d6}
+.pass-tier .pt-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:5px;overflow:hidden}
+.pass-tier .pt-bar i{display:block;height:100%;background:linear-gradient(90deg,#37c8ff,#37e08b)}
+.pass-tier.mile{border-color:rgba(255,122,47,.65)}
+.pass-tier.mile .pt-no{background:linear-gradient(180deg,#ffb37a,#ff7a2f);color:#fff}
+
+/* ---- 對手分級徽章 / 日夜 / 教學 ---- */
+.opp-badge{display:inline-flex;align-items:center;padding:1px 8px;border-radius:99px;font-size:11px;
+  font-weight:1000;letter-spacing:.06em;margin-left:7px;vertical-align:2px}
+.opp-badge.weak{background:rgba(55,224,139,.18);color:#37e08b;border:1px solid rgba(55,224,139,.55)}
+.opp-badge.even{background:rgba(255,215,94,.16);color:#ffd75e;border:1px solid rgba(255,215,94,.55)}
+.opp-badge.strong{background:rgba(255,70,85,.16);color:#ff8a96;border:1px solid rgba(255,70,85,.55)}
+.mu-tt{display:flex;gap:5px;align-items:center}
+.mu-tt button{border:1px solid rgba(150,195,255,.35);background:rgba(10,18,32,.8);color:#b9cee8;
+  border-radius:9px;padding:5px 10px;font-weight:1000;font-size:12.5px;cursor:pointer}
+.mu-tt button.on{background:linear-gradient(180deg,#ff9a4a,#f06414);color:#fff;border-color:#ffb37a}
+#matchup[data-tt="day"] .mu-stage{filter:brightness(1.85) saturate(.88)}
+#matchup[data-tt="dusk"] .mu-stage{filter:brightness(1.18) hue-rotate(-14deg) saturate(1.15)}
+#tutorial{position:absolute;inset:0;z-index:70;display:none;place-items:center;
+  background:rgba(4,7,13,.68);backdrop-filter:blur(4px);padding:16px}
+#tutorial.open{display:grid}
+.tut-card{width:min(520px,94cqw);border-radius:20px;padding:22px 24px;color:#eef4fc;
+  background:linear-gradient(165deg,rgba(24,40,64,.97),rgba(9,16,28,.97));
+  border:1px solid rgba(255,179,122,.5);box-shadow:0 30px 70px rgba(0,0,0,.65)}
+.tut-card h2{margin:0 0 4px;font-size:23px;font-style:italic}
+.tut-card .tut-step{font-size:12px;font-weight:1000;letter-spacing:.18em;color:#ffb37a}
+.tut-card p{font-size:16px;line-height:1.65;font-weight:700;color:#dbe8f8;min-height:78px}
+.tut-card p b{color:#ffd75e}
+.tut-dots{display:flex;gap:6px;margin:10px 0 16px}
+.tut-dots i{width:26px;height:6px;border-radius:99px;background:rgba(255,255,255,.18)}
+.tut-dots i.on{background:linear-gradient(90deg,#ff7a2f,#ffd75e)}
+.tut-btns{display:flex;gap:10px}
+.tut-btns button{flex:1;border:0;border-radius:13px;padding:13px;font-size:16px;font-weight:1000;cursor:pointer}
+.tut-next{background:linear-gradient(180deg,#ff9a4a,#f06414);color:#fff;box-shadow:0 10px 24px rgba(240,100,20,.4)}
+.tut-skip{background:rgba(255,255,255,.10);color:#c9d8ec;flex:0 0 110px!important}
+
+/* ---- 商店：稀有度 / 我的零件 ---- */
+.rar{font-weight:1000}
+.rar-0{color:#9db6d6}.rar-1{color:#7fd0ff}.rar-2{color:#37e08b}
+.rar-3{color:#c99aff}.rar-4{color:#ffd75e}.rar-5{color:#ff8a5c}
+.mine-empty{padding:34px 22px;text-align:center;color:#c9d8ec;font-weight:800;font-size:15px;line-height:1.7}
+.shop-minebox{margin-top:10px;padding:11px 13px;border-radius:14px;
+  background:linear-gradient(160deg,rgba(30,47,70,.94),rgba(13,22,37,.95));
+  border:1px solid rgba(150,195,255,.22)}
+.shop-minebox h3{margin:0 0 5px;font-size:14px;color:#ffb37a;letter-spacing:.08em}
+.shop-minebox small{display:block;font-size:12px;font-weight:800;color:#9db6d6;line-height:1.55}
+.shop-minebox button{margin-top:8px;width:100%;border:0;border-radius:10px;padding:9px;
+  background:linear-gradient(180deg,#2b4a73,#16283f);color:#eef4fc;font-weight:1000;cursor:pointer;
+  border:1px solid rgba(150,195,255,.4)}
+
+/* ---- 自由漫遊路邊挑戰 ---- */
+#roamChallenge{position:absolute;left:50%;top:74px;transform:translateX(-50%) translateY(-14px);
+  z-index:30;display:none;align-items:center;gap:12px;padding:11px 15px;border-radius:16px;
+  background:linear-gradient(165deg,rgba(58,32,10,.96),rgba(20,14,8,.96));
+  border:1px solid rgba(255,179,122,.75);color:#ffe9d6;box-shadow:0 18px 44px rgba(0,0,0,.6);
+  opacity:0;transition:opacity .25s,transform .25s;max-width:94cqw}
+#roamChallenge.show{display:flex;opacity:1;transform:translateX(-50%)}
+#roamChallenge b{font-size:15.5px;white-space:nowrap}
+#roamChallenge small{display:block;font-size:11.5px;font-weight:800;color:#ffcf9f}
+#roamChallenge button{border:0;border-radius:11px;padding:10px 15px;font-weight:1000;font-size:14px;cursor:pointer;white-space:nowrap}
+#rcAccept{background:linear-gradient(180deg,#ff9a4a,#f06414);color:#fff}
+#rcDecline{background:rgba(255,255,255,.12);color:#e8ecf2}
+#roamChallenge .rc-timer{font-size:21px;font-weight:1000;color:#ffd75e;font-variant-numeric:tabular-nums}
+
+/* ---- 真實小踏板：金屬踏面 / 防滑紋 / 連桿鉸鏈 / 類比角度 ---- */
+.controls{touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.btn.pedal{--press:0;--pc:55,224,139;overflow:visible!important;touch-action:none;
+  border-radius:11px 11px 15px 15px!important;
+  background:
+    linear-gradient(100deg,rgba(255,255,255,.20),transparent 34%,rgba(0,0,0,.35) 88%),
+    linear-gradient(180deg,#59657a 0%,#39445a 30%,#232c3d 62%,#141b28 100%)!important;
+  border:1px solid #7d8aa0!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -10px 18px rgba(0,0,0,.55),
+    inset 3px 0 6px rgba(255,255,255,.10),inset -3px 0 6px rgba(0,0,0,.4),
+    0 14px 26px rgba(0,0,0,.6)!important;
+  transform:perspective(560px) rotateX(calc(var(--press)*-14deg)) translateY(calc(var(--press)*6px))!important;
+  transform-origin:50% 108%;transition:transform .045s linear,filter .1s}
+.btn.pedal.gas{--pc:55,224,139;border-bottom:5px solid #1f9d5c!important}
+.btn.pedal.brake{--pc:255,70,85;border-bottom:5px solid #c22e3e!important}
+.btn.pedal.clutch{--pc:255,183,0;border-bottom:5px solid #c98a00!important}
+/* 連桿 + 鉸鏈：從踏板頂部往上接一根金屬臂，鉸鏈圓軸在頂端 */
+.btn.pedal:before{content:""!important;position:absolute!important;left:50%!important;right:auto!important;
+  top:-40px!important;width:11px!important;height:46px!important;z-index:-1!important;
+  transform:translateX(-50%)!important;border-radius:5px 5px 2px 2px;
+  background:linear-gradient(90deg,#11161f,#5b6675 42%,#aeb9ca 52%,#39445a 78%,#0c1017)!important;
+  box-shadow:0 -3px 0 4px #232c3d,0 -3px 0 6px #7d8aa0,0 6px 10px rgba(0,0,0,.5)}
+/* 觸控熱區：比踏板大一圈，透明，不誤觸旁邊 */
+.btn.pedal:after{content:""!important;position:absolute!important;inset:-18px -13px -14px!important;
+  z-index:0!important;background:transparent!important;pointer-events:auto!important}
+.pedal-ribs{inset:9px 7px 42px!important;border-radius:8px;z-index:1;
+  background:
+    linear-gradient(0deg,rgba(var(--pc),.42) calc(var(--press)*100%),rgba(var(--pc),0) calc(var(--press)*100%)),
+    repeating-linear-gradient(0deg,#0a0e14 0 3px,#66738a 3px 4.5px,#2c3648 4.5px 8px),
+    linear-gradient(90deg,#141b28,#39445a 50%,#141b28)!important;
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.75),inset 0 -3px 6px rgba(255,255,255,.12),
+    inset 4px 0 5px rgba(0,0,0,.5),inset -4px 0 5px rgba(0,0,0,.5);
+  border:1px solid rgba(0,0,0,.65)}
+.pedal-face{bottom:6px!important;z-index:2}
+.pedal-label{font-size:16px!important;letter-spacing:.30em!important;text-indent:.30em;color:#eef4fc!important;
+  text-shadow:0 2px 4px rgba(0,0,0,.7)}
+.pedal-en{font-size:8px!important;letter-spacing:.34em!important;color:#93a7c2!important}
+.btn.pedal small{font-size:8.5px!important;color:#93a7c2!important;margin-top:1px;white-space:nowrap}
+.btn.pedal.down{filter:brightness(1.22)}
+body.race-mode .controls{gap:16px;padding:0 16px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.race-mode .controls .pedal{width:clamp(60px,8.2cqw,86px)!important;
+  height:clamp(116px,29cqh,172px)!important;min-height:0!important}
+body.race-mode .sp-nitrostack{width:clamp(58px,8cqw,80px);height:clamp(116px,29cqh,172px)}
+body.race-mode .controls .gearbox .btn{padding:9px 6px}
+body[data-tab="race"]:not(.race-mode) .controls .pedal{width:clamp(58px,7.5cqw,78px)!important;height:118px!important}
+@media (max-height:430px){
+  body.race-mode .controls .pedal{height:clamp(104px,34cqh,140px)!important;width:clamp(56px,7.6cqw,76px)!important}
+  body.race-mode .sp-nitrostack{height:clamp(104px,34cqh,140px)}
+  .pedal-ribs{inset:7px 6px 36px!important}
+  .pedal-label{font-size:14px!important}
+  .btn.pedal small{display:none}
+}
+.mu-board small{display:block!important;font-size:11px;line-height:1.25;color:#ffd9a8}
+/* 頂部晶片與車名牌錯開；右下按鈕加高容納人數行 */
+body[data-screen="menu"] #spPlate{top:60px}
+.sp-actions .sp-race{height:auto;min-height:80px;padding-top:9px;padding-bottom:9px}
+.sp-actions .sp-roam{height:auto;min-height:68px;padding-top:8px;padding-bottom:8px}
+@media (max-height:500px){
+  .sp-actions .sp-race{min-height:72px}
+  .sp-actions .sp-roam{min-height:60px}
+  .sp-actions .sp-race b{font-size:23px}
+  .sp-live{font-size:10.5px;margin-top:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sp-live i,.sp-actions .sp-mini .sp-dot,.meta-chip.radio-on .mc-eq i{animation:none}
+}
+</style>
+<script>
+"use strict";
+/* ============================================================
+   九成像補齊（原創）：通行證30階 / 電台 / 幣 / 等級 /
+   我的零件賣舊件 / 品牌稀有度磨耗工資 / 教學 / 對手弱均強 /
+   日夜賽道 / 輸了也有獎金 / 路邊挑戰 / 里程給幣 / 類比踏板
+   沿用既有車圖、聲音、質感、存檔、$∞。額外進度存本機。
+   ============================================================ */
+const YKEY="dragdyno-meta-v1";
+const YDEF={coins:0,xp:0,passClaimed:{},radio:0,trackTime:"night",tutorialSeen:false,
+  wear:{},stats:{challenges:0,sold:0,dayWins:0,coinsEarned:0,repairs:0},taskClaimed:{}};
+let Y=JSON.parse(JSON.stringify(YDEF));
+try{ const raw=localStorage.getItem(YKEY);
+  if(raw){ const d=JSON.parse(raw);
+    if(d&&typeof d==="object"){
+      if(Number.isFinite(d.coins)) Y.coins=Math.max(0,Math.floor(d.coins));
+      if(Number.isFinite(d.xp)) Y.xp=Math.max(0,d.xp);
+      if(d.passClaimed&&typeof d.passClaimed==="object") Y.passClaimed=d.passClaimed;
+      if(Number.isFinite(d.radio)) Y.radio=Math.max(0,Math.min(3,Math.floor(d.radio)));
+      if(["day","dusk","night"].includes(d.trackTime)) Y.trackTime=d.trackTime;
+      Y.tutorialSeen=!!d.tutorialSeen;
+      if(d.wear&&typeof d.wear==="object") Y.wear=d.wear;
+      if(d.stats&&typeof d.stats==="object")
+        for(const k in Y.stats) if(Number.isFinite(d.stats[k])) Y.stats[k]=Math.max(0,d.stats[k]);
+      if(d.taskClaimed&&typeof d.taskClaimed==="object") Y.taskClaimed=d.taskClaimed;
+    } }
+  else{ /* 首次：依既有進度回推經驗，通行證不從零開始 */
+    Y.xp=Math.round((X.tasks.races||0)*25+(X.tasks.wins||0)*20+(X.tasks.roamM||0)/60
+      +(X.tasks.perfect||0)*4+(X.tasks.near||0)*6);
+    Y.coins=20;
+  }
+}catch(e){}
+let yTimer=null;
+function saveY(){ clearTimeout(yTimer);
+  yTimer=setTimeout(()=>{ try{ localStorage.setItem(YKEY,JSON.stringify(Y)); }catch(e){} },150); }
+addEventListener("pagehide",()=>{ try{ localStorage.setItem(YKEY,JSON.stringify(Y)); }catch(e){} });
+window.__trackTime=Y.trackTime;
+const escY=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+function levelOf(xp){ return Math.floor(Math.sqrt(Math.max(0,xp)/120))+1; }
+function levelXpRange(lv){ return [120*(lv-1)*(lv-1),120*lv*lv]; }
+const PASS_TIERS=30, PASS_XP=100;
+function passTier(){ return Math.min(PASS_TIERS,Math.floor(Y.xp/PASS_XP)+1); }
+function passReward(t){ /* t:1..30 */
+  if(t%10===0) return {coins:60+t*2,money:20000+t*1500,label:"里程碑大獎"};
+  if(t%5===0) return {coins:35+t,money:8000+t*600,label:"賽季獎勵箱"};
+  return {coins:10+t*2,money:1500+t*350,label:"通行證獎勵"};
+}
+function addCoins(n,quiet){
+  if(n>0){ Y.coins+=n; Y.stats.coinsEarned+=n; }
+  else Y.coins=Math.max(0,Y.coins+n);
+  saveY(); updateMetaChips();
+  if(!quiet&&n>0) showToast("獲得 "+n+" 幣（共 "+Y.coins+" 幣）");
+}
+function addXp(n,why){
+  const before=passTier(), lvBefore=levelOf(Y.xp);
+  Y.xp+=n; saveY(); updateMetaChips(); updatePassDot();
+  const after=passTier();
+  if(after>before) showToast("通行證升到第 "+after+" 階！去主選單領獎勵");
+  else if(levelOf(Y.xp)>lvBefore) showToast("等級提升：Lv."+levelOf(Y.xp));
+  return n;
+}
+
+/* ---------- 頂部：等級 / 幣 / 電台 ---------- */
+const metaChips=document.createElement("div");
+metaChips.className="meta-chips";
+metaChips.innerHTML=
+  '<div class="meta-chip" id="metaLevel" title="車手等級"><span><small>車手等級</small><b id="metaLv">Lv.1</b></span>'
+  +'<span class="mc-xp"><i id="metaXpFill"></i></span></div>'
+  +'<div class="meta-chip" id="metaCoins" title="賽季幣：比賽、任務、漫遊、賣舊件獲得"><span class="mc-coin">幣</span>'
+  +'<span><small>賽季幣</small><b id="metaCoinN">0</b></span></div>'
+  +'<button type="button" class="meta-chip" id="metaRadio" aria-label="切換電台">'
+  +'<span class="mc-eq" aria-hidden="true"><i></i><i></i><i></i></span>'
+  +'<span><small>電台</small><b id="metaRadioName">關閉</b></span></button>';
+const topbarEl=document.querySelector(".topbar");
+topbarEl.insertBefore(metaChips,topbarEl.firstChild);
+function updateMetaChips(){
+  const lv=levelOf(Y.xp), [lo,hi]=levelXpRange(lv);
+  const lvEl=document.getElementById("metaLv"); if(lvEl) lvEl.textContent="Lv."+lv;
+  const fill=document.getElementById("metaXpFill");
+  if(fill) fill.style.width=Math.round((Y.xp-lo)/Math.max(1,hi-lo)*100)+"%";
+  const cn=document.getElementById("metaCoinN"); if(cn) cn.textContent=Y.coins.toLocaleString();
+  const rn=document.getElementById("metaRadioName");
+  if(rn) rn.textContent=STATIONS[Y.radio].name;
+  const rb=document.getElementById("metaRadio");
+  if(rb) rb.classList.toggle("radio-on",Y.radio>0);
+}
+document.getElementById("metaCoins").onclick=()=>{
+  showToast("賽季幣 "+Y.coins+" 幣：贏比賽、做任務、漫遊里程、賣舊件都能賺"); };
+document.getElementById("metaLevel").onclick=()=>{
+  showToast("Lv."+levelOf(Y.xp)+" · 通行證第 "+passTier()+"／"+PASS_TIERS+" 階 · 經驗 "+Math.round(Y.xp)); };
+
+/* ---------- 電台：原創合成音樂（WebAudio 步進音序） ---------- */
+const STATIONS=[
+  {name:"關閉"},
+  {name:"夜跑電台",bpm:122,root:110,wave:"sawtooth",scale:[0,3,5,7,10,12,15],bass:[0,-1,0,-1,3,-1,0,-1,5,-1,3,-1,0,-1,-1,-1]},
+  {name:"渦輪電台",bpm:140,root:98,wave:"square",scale:[0,2,3,7,9,12,14],bass:[0,0,-1,0,0,-1,7,-1,0,0,-1,0,10,-1,7,-1]},
+  {name:"城市電台",bpm:96,root:130.81,wave:"triangle",scale:[0,4,7,11,12,16,19],bass:[0,-1,-1,7,-1,-1,4,-1,5,-1,-1,7,-1,-1,4,-1]}];
+let radioTimer=null, radioStep=0, radioGain=null, radioNoise=null;
+function radioNote(freq,t,dur,type,vol){
+  const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+  o.type=type; o.frequency.value=freq;
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.0008,t+dur);
+  o.connect(g); g.connect(radioGain); o.start(t); o.stop(t+dur+0.02);
+}
+function radioHat(t,vol){
+  if(!radioNoise){ radioNoise=audioCtx.createBuffer(1,audioCtx.sampleRate*0.05,audioCtx.sampleRate);
+    const d=radioNoise.getChannelData(0);
+    for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*(1-i/d.length); }
+  const src=audioCtx.createBufferSource(); src.buffer=radioNoise;
+  const f=audioCtx.createBiquadFilter(); f.type="highpass"; f.frequency.value=6500;
+  const g=audioCtx.createGain(); g.gain.value=vol;
+  src.connect(f); f.connect(g); g.connect(radioGain); src.start(t);
+}
+function radioTick(){
+  const st=STATIONS[Y.radio]; if(!st||!st.bpm||!audioCtx) return;
+  const spb=60/st.bpm/2, t=audioCtx.currentTime+0.03, i=radioStep%16;
+  const duck=document.body.classList.contains("race-mode")?0.35:1;
+  radioGain.gain.value=0.05*duck;
+  const b=st.bass[i];
+  if(b>=0) radioNote(st.root*Math.pow(2,b/12),t,spb*0.92,"sine",0.55);
+  if(i%2===0){ const n=st.scale[(radioStep*3+((radioStep>>4)%4)*2)%st.scale.length];
+    radioNote(st.root*4*Math.pow(2,n/12),t,spb*0.8,st.wave,0.10); }
+  if(i%4===2) radioHat(t,0.16); else if(i%2===1) radioHat(t,0.06);
+  if(i===0) radioNote(st.root/2,t,spb*3.6,"sine",0.5);
+  radioStep++;
+  radioTimer=setTimeout(radioTick,spb*1000);
+}
+function radioStart(){
+  radioStop();
+  if(Y.radio===0) return;
+  initAudio(); if(!audioCtx) return;
+  if(audioCtx.state==="suspended") audioCtx.resume();
+  if(!radioGain){ radioGain=audioCtx.createGain(); radioGain.gain.value=0.05;
+    radioGain.connect(audioCtx.destination); }
+  radioStep=0; radioTick();
+}
+function radioStop(){ if(radioTimer){ clearTimeout(radioTimer); radioTimer=null; } }
+document.getElementById("metaRadio").onclick=()=>{
+  Y.radio=(Y.radio+1)%STATIONS.length; saveY(); updateMetaChips();
+  if(Y.radio===0){ radioStop(); showToast("電台關閉"); }
+  else{ radioStart(); showToast("電台："+STATIONS[Y.radio].name); }
+};
+addEventListener("pointerdown",function radioKick(){
+  removeEventListener("pointerdown",radioKick);
+  if(Y.radio>0) radioStart();
+},{once:false});
+
+/* ---------- 主選單右側：通行證 + 即時人數感 ---------- */
+const spRow=document.querySelector(".sp-actions .sp-row");
+const passBtn=document.createElement("button");
+passBtn.type="button"; passBtn.className="sp-mini"; passBtn.id="spPassBtn";
+passBtn.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M3 11h18M7 15h4"/></svg>通行證<span class="sp-dot" id="spPassDot" hidden></span>';
+spRow.insertBefore(passBtn,spRow.firstChild);
+function passClaimable(){
+  const t=passTier();
+  for(let i=1;i<t;i++) if(!Y.passClaimed[i]) return true;
+  if(t>=PASS_TIERS&&Y.xp>=PASS_TIERS*PASS_XP&&!Y.passClaimed[PASS_TIERS]) return true;
+  return false;
+}
+function updatePassDot(){
+  const d=document.getElementById("spPassDot");
+  if(d) d.hidden=!passClaimable();
+}
+const liveRace=document.createElement("span");
+liveRace.className="sp-live"; liveRace.innerHTML='<i></i><span id="liveRaceN"></span>';
+document.getElementById("spRaceBtn").appendChild(liveRace);
+const liveRoam=document.createElement("span");
+liveRoam.className="sp-live"; liveRoam.innerHTML='<i></i><span id="liveRoamN"></span>';
+document.querySelector("#spRoamBtn span").appendChild(liveRoam);
+let liveCounts={race:1680+Math.floor(Math.random()*700),roam:740+Math.floor(Math.random()*420)};
+function renderLive(){
+  const r=document.getElementById("liveRaceN"), m=document.getElementById("liveRoamN");
+  if(r) r.textContent=liveCounts.race.toLocaleString()+" 人在直線賽";
+  if(m) m.textContent=liveCounts.roam.toLocaleString()+" 人在漫遊";
+}
+renderLive();
+setInterval(()=>{
+  liveCounts.race=Math.max(820,Math.min(3400,liveCounts.race+Math.round((Math.random()-0.46)*90)));
+  liveCounts.roam=Math.max(380,Math.min(2100,liveCounts.roam+Math.round((Math.random()-0.46)*60)));
+  renderLive();
+},2800);
+
+/* ---------- 任務擴充 + 30 階通行證抽屜 ---------- */
+const EXTRA_TASKS=[
+  {id:"chal1",name:"路邊挑戰",desc:"在自由漫遊贏下 1 次路邊挑戰",goal:1,get:()=>Y.stats.challenges,coins:25,xp:40},
+  {id:"chal5",name:"街頭傳說",desc:"路邊挑戰贏 5 次",goal:5,get:()=>Y.stats.challenges,coins:80,xp:90},
+  {id:"sell3",name:"舊件回收",desc:"在商店賣掉 3 件舊零件",goal:3,get:()=>Y.stats.sold,coins:20,xp:35},
+  {id:"day1",name:"白天賽道",desc:"在白天賽道贏下 1 場",goal:1,get:()=>Y.stats.dayWins,coins:20,xp:35},
+  {id:"pass10",name:"賽季達人",desc:"通行證達到第 10 階",goal:10,get:()=>passTier(),coins:50,xp:0},
+  {id:"coins200",name:"小富翁",desc:"累計賺到 200 賽季幣",goal:200,get:()=>Y.stats.coinsEarned,coins:40,xp:50}];
+function renderPass(body){
+  const t=passTier(), inTier=Y.xp-(t-1)*PASS_XP;
+  let html='<div class="pass-head"><span class="pass-lv">第 '+t+' 階</span>'
+    +'<span class="pass-bar"><i style="width:'+Math.min(100,Math.round(inTier/PASS_XP*100))+'%"></i></span>'
+    +'<small style="font-weight:900;color:#9db6d6">經驗 '+Math.round(Y.xp)
+    +(t<PASS_TIERS?' · 距下一階 '+(PASS_XP-Math.floor(inTier))+' 經驗':' · 已達最高階')+'</small></div>'
+    +'<p style="margin:0 0 12px;font-weight:800;color:#c9d8ec;font-size:13.5px;line-height:1.6">'
+    +'比賽、任務、漫遊里程、路邊挑戰都能拿經驗。升階後回來領幣與獎金，共 30 階。</p>';
+  for(let i=1;i<=PASS_TIERS;i++){
+    const r=passReward(i), claimed=!!Y.passClaimed[i];
+    const reached=Y.xp>=i*PASS_XP||(i<t);
+    const now=i===t&&!reached;
+    const pct=reached?100:(now?Math.min(100,Math.round(inTier/PASS_XP*100)):0);
+    html+='<div class="pass-tier'+(now?" now":"")+(reached?"":" locked")+(i%10===0?" mile":"")+'">'
+      +'<span class="pt-no">'+i+'</span><span class="pt-grow"><b>'+r.label+' · 第 '+i+' 階</b>'
+      +'<small>'+r.coins+' 賽季幣 + '+fmt$(r.money)+(now?' · 進度 '+Math.floor(inTier)+'／'+PASS_XP+' 經驗':'')+'</small>'
+      +'<span class="pt-bar"><i style="width:'+pct+'%"></i></span></span>'
+      +'<button type="button" class="sp-claim" data-passclaim="'+i+'" '
+      +(reached&&!claimed?"":"disabled")+'>'+(claimed?"已領取":reached?"領獎勵":"未解鎖")+'</button></div>';
+  }
+  body.innerHTML=html;
+  body.querySelectorAll("[data-passclaim]").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.passclaim;
+    if(Y.passClaimed[i]||!(Y.xp>=i*PASS_XP||i<passTier())) return;
+    Y.passClaimed[i]=true; const r=passReward(i);
+    X.earned+=r.money; saveX();
+    addCoins(r.coins,true); saveY(); updatePassDot();
+    showToast("通行證第 "+i+" 階：+"+r.coins+" 幣、"+fmt$(r.money));
+    openDrawer("pass");
+  });
+}
+const _openDrawer=openDrawer;
+openDrawer=function(kind){
+  if(kind==="pass"){
+    document.getElementById("spDrawerTitle").textContent="賽季通行證";
+    document.getElementById("spEarned").textContent=Y.coins+" 賽季幣 · Lv."+levelOf(Y.xp);
+    renderPass(document.getElementById("spDrawerBody"));
+    drawer.classList.add("open");
+    return;
+  }
+  _openDrawer(kind);
+  const body=document.getElementById("spDrawerBody");
+  if(kind==="tasks"){
+    const head=document.createElement("div");
+    head.innerHTML='<div class="pass-head"><span class="pass-lv">通行證第 '+passTier()+' 階</span>'
+      +'<span class="pass-bar"><i style="width:'+Math.min(100,Math.round((Y.xp-(passTier()-1)*PASS_XP)/PASS_XP*100))+'%"></i></span>'
+      +'<button type="button" class="sp-claim" id="taskGoPass">看通行證</button></div>';
+    body.insertBefore(head,body.firstChild);
+    head.querySelector("#taskGoPass").onclick=()=>openDrawer("pass");
+    const extra=document.createElement("div");
+    extra.innerHTML="<h3>進階任務</h3>"+EXTRA_TASKS.map(t=>{
+      const cur=Math.min(t.get(),t.goal), done=cur>=t.goal, claimed=!!Y.taskClaimed[t.id];
+      return '<div class="sp-task"><span class="sp-tgrow"><b>'+t.name+'</b><small>'+t.desc
+        +' · 進度 '+cur.toLocaleString()+'／'+t.goal.toLocaleString()
+        +' · 獎勵 '+t.coins+' 幣'+(t.xp?' + '+t.xp+' 經驗':'')+'</small>'
+        +'<span class="sp-tbar"><i style="width:'+Math.round(cur/t.goal*100)+'%"></i></span></span>'
+        +'<button type="button" class="sp-claim" data-xclaim="'+t.id+'" '
+        +(done&&!claimed?"":"disabled")+'>'+(claimed?"已領取":done?"領獎勵":"未完成")+'</button></div>';
+    }).join("");
+    body.appendChild(extra);
+    extra.querySelectorAll("[data-xclaim]").forEach(b=>b.onclick=()=>{
+      const t=EXTRA_TASKS.find(x=>x.id===b.dataset.xclaim);
+      if(!t||Y.taskClaimed[t.id]||t.get()<t.goal) return;
+      Y.taskClaimed[t.id]=true; saveY();
+      addCoins(t.coins,true); if(t.xp) addXp(t.xp);
+      showToast("任務完成："+t.name+"，+"+t.coins+" 幣");
+      openDrawer("tasks");
+    });
+  }else if(kind==="rank"){
+    const extra=document.createElement("div");
+    extra.innerHTML="<h3>車手檔案</h3>"
+      +'<div class="sp-rank-row"><span class="sp-rno">Lv</span><span class="sp-rgrow"><b>Lv.'
+      +levelOf(Y.xp)+' 車手</b><small>通行證第 '+passTier()+'／'+PASS_TIERS+' 階 · 經驗 '
+      +Math.round(Y.xp)+' · '+Y.coins+' 賽季幣 · 路邊挑戰贏 '+Y.stats.challenges+' 次</small></span></div>';
+    body.insertBefore(extra,body.firstChild);
+  }
+};
+passBtn.onclick=()=>openDrawer("pass");
+
+/* ---------- 比賽結算：幣 / 經驗 / 磨耗 / 輸了也有獎金 ---------- */
+const _finishMeta=finish;
+finish=function(){
+  const mode=R.mode, et=R.t;
+  const win=mode!=="practice"&&(et+R.react<R.oppEt+OPP_REACT);
+  _finishMeta();
+  let coins=0,xp=0;
+  if(mode==="practice"){ coins=4; xp=18; }
+  else if(win){ coins=mode==="champ"?30:22; xp=mode==="champ"?65:48; }
+  else{ coins=8; xp=26; }
+  if(window.__trackTime==="day"&&win) Y.stats.dayWins++;
+  /* 已裝零件磨耗 */
+  for(const p of PARTS){ const lv=S.lv[p.id]||0; if(lv>0){
+    const k=S.car+":"+p.id+":"+lv;
+    Y.wear[k]=Math.min(92,(Y.wear[k]||0)+0.4+Math.random()*0.9); } }
+  saveY();
+  addCoins(coins,true); addXp(xp);
+  const slip=document.getElementById("resultSlip");
+  if(slip&&slip.innerHTML.includes("</table>")){
+    slip.innerHTML=slip.innerHTML.replace("</table>",
+      '<tr><td>賽季獎勵</td><td class="good">+'+coins+' 幣 · +'+xp+' 經驗'
+      +(mode!=="practice"&&!win?'（輸了也有獎金與幣）':'')+'</td></tr></table>');
+    const slip2=document.getElementById("slip");
+    if(slip2) slip2.innerHTML=slip.innerHTML;
+  }
+  updateMetaChips();
+};
+
+/* ---------- 商店：品牌 / 稀有度 / 磨耗 / 工資 / 我的零件賣舊件 ---------- */
+const BRANDS=["夜跑工坊","渦輪堂","鍛造社","街頭實驗室","極速工藝","黑曜性能","赤焰改裝","藍霆科技"];
+function brandOf(id,i){
+  let h=0; const str=id+":"+i;
+  for(let k=0;k<str.length;k++) h=(h*31+str.charCodeAt(k))>>>0;
+  return BRANDS[h%BRANDS.length];
+}
+const RARITY=["原廠","普通","進階","稀有","史詩","傳說"];
+function rarityOf(id,i){
+  const p=PARTS.find(x=>x.id===id);
+  if(!p||i<=0) return 0;
+  const f=i/Math.max(1,p.tiers.length-1);
+  return f<0.3?1:f<0.52?2:f<0.74?3:f<0.92?4:5;
+}
+function wearOf(id,i){
+  const k=S.car+":"+id+":"+i;
+  if(Y.wear[k]==null){
+    let h=0; const str=k;
+    for(let j=0;j<str.length;j++) h=(h*37+str.charCodeAt(j))>>>0;
+    Y.wear[k]=i===0?0:(h%23); /* 二手件初始磨耗 0–22% */
+  }
+  return Math.round(Y.wear[k]);
+}
+function laborOf(price){ return Math.round(price*0.08/10)*10; }
+function sellPriceOf(id,i){
+  const p=PARTS.find(x=>x.id===id), t=p.tiers[i];
+  const base=Math.round(t.price*CONFIG.priceMultiplier);
+  return Math.max(50,Math.round(base*0.55*(1-wearOf(id,i)/160)));
+}
+function sellCoinsOf(id,i){
+  const p=PARTS.find(x=>x.id===id);
+  return Math.max(2,Math.round(p.tiers[i].price/900));
+}
+function ownedPartList(){
+  const out=[];
+  for(const p of PARTS){
+    const lv=S.lv[p.id]||0;
+    for(let i=1;i<p.tiers.length;i++)
+      if(partOwned(p.id,i)) out.push({id:p.id,i,equipped:i===lv});
+  }
+  return out;
+}
+SHOP_CATS.push({id:"mine",name:"我的零件",desc:"賣舊件 · 維修保養"});
+SHOP_ICONS.mine='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-1.5 12h-13L4 8Z"/><path d="M4 8l3-4h10l3 4M9 12h6"/></svg>';
+const _shopCatCount=shopCatCount;
+shopCatCount=function(id){
+  if(id==="mine") return ownedPartList().filter(o=>!o.equipped).length;
+  return _shopCatCount(id);
+};
+const _shelfItems=shelfItems;
+shelfItems=function(){
+  if(shopCat!=="mine") return _shelfItems();
+  const list=ownedPartList();
+  if(!list.length)
+    return '<div class="mine-empty">還沒有買過零件。<br>去動力、傳動、底盤貨架買零件，換下來的舊件會出現在這裡，可以賣掉換幣。</div>';
+  return list.map(o=>{
+    const p=PARTS.find(x=>x.id===o.id), t=p.tiers[o.i], rar=rarityOf(o.id,o.i);
+    return shelfItem({open:"sell:"+o.id+":"+o.i,sub:p.name,name:t.name,
+      art:shopArt(o.id,o.i),
+      badge:o.equipped?"已裝上":RARITY[rar],badgeOwn:o.equipped,
+      tag:o.equipped?"使用中":"賣 "+fmt$(sellPriceOf(o.id,o.i)),
+      tagFree:o.equipped});
+  }).join("");
+};
+const _detailOptions=detailOptions;
+detailOptions=function(){
+  const [kind,key,extra]=shopDetail.split(":");
+  if(kind==="sell"){
+    const id=key, i=+extra, p=PARTS.find(x=>x.id===id), t=p.tiers[i];
+    const equipped=(S.lv[id]||0)===i, rar=rarityOf(id,i), wear=wearOf(id,i);
+    const sp=sellPriceOf(id,i), repair=Math.max(80,Math.round(t.price*0.05*wear/50/10)*10);
+    return {kind,key:id,extra:i,title:t.name,
+      sub:p.name+" · "+brandOf(id,i)+" · "+RARITY[rar],
+      art:shopArt(id,i),
+      desc:(equipped?"目前裝在車上，卸下換別件後才能賣。":"換下來的舊件，賣掉換賽季幣與獎金。")
+        +" 磨耗 "+wear+"%，磨耗越高賣價越低，可先維修保養再賣。",
+      opts:[
+        {i:0,name:"賣掉這件舊件",
+         delta:brandOf(id,i)+" · "+RARITY[rar]+" · 磨耗 "+wear+"% · 回收價 "+fmt$(sp)
+           +" + "+sellCoinsOf(id,i)+" 賽季幣",
+         price:0,state:equipped?"fit":"own",stateText:equipped?"已裝上不能賣":"可賣",
+         et:estimateET(),sellPrice:sp},
+        {i:1,name:"維修保養（磨耗歸零）",
+         delta:"工資 "+fmt$(repair)+" · 保養後賣價提升、裝上更耐用",
+         price:repair,state:"",stateText:wear===0?"狀態完美":"磨耗 "+wear+"%",
+         et:estimateET()}]};
+  }
+  const d=_detailOptions();
+  const curET=estimateET();
+  if(d.kind==="part"){
+    d.opts.forEach(o=>{
+      const rar=rarityOf(d.key,o.i), wear=o.i>0?wearOf(d.key,o.i):0;
+      const gain=curET-o.et;
+      o.delta=o.delta+" · "+brandOf(d.key,o.i)
+        +" · "+RARITY[rar]+"級"
+        +(o.i>0?" · 磨耗 "+wear+"%":"")
+        +(o.price?" · 工資 "+fmt$(laborOf(o.price)):"")
+        +(Math.abs(gain)>0.005?" · 預估"+(gain>0?"快 ":"慢 ")+Math.abs(gain).toFixed(2)+" 秒":"");
+      if(o.price) o.price=o.price+laborOf(o.price); /* 總價含工資 */
+    });
+    d.desc=d.desc+" 價格含安裝工資，換下來的舊件到「我的零件」賣掉換幣。";
+  }else if(d.kind==="kit"||d.kind==="car"){
+    d.opts.forEach(o=>{
+      const gain=curET-o.et;
+      o.delta=o.delta+" · "+brandOf(d.key,o.i)
+        +(o.price?" · 工資 "+fmt$(laborOf(o.price)):"")
+        +(Math.abs(gain)>0.005?" · 預估"+(gain>0?"快 ":"慢 ")+Math.abs(gain).toFixed(2)+" 秒":"");
+      if(o.price) o.price=o.price+laborOf(o.price);
+    });
+  }
+  return d;
+};
+const _confirmLabel=confirmLabel;
+confirmLabel=function(d,opt){
+  if(d.kind==="sell"){
+    if(opt.i===0) return (S.lv[d.key]||0)===d.extra?"已裝上，不能賣":"賣掉換幣";
+    return wearOf(d.key,d.extra)===0?"狀態完美":"維修保養";
+  }
+  return _confirmLabel(d,opt);
+};
+const _confirmDisabled=confirmDisabled;
+confirmDisabled=function(d,opt){
+  if(d.kind==="sell"){
+    if(opt.i===0) return (S.lv[d.key]||0)===d.extra;
+    return wearOf(d.key,d.extra)===0;
+  }
+  return _confirmDisabled(d,opt);
+};
+const _confirmShopBuy=confirmShopBuy;
+confirmShopBuy=function(d,opt){
+  if(d.kind==="sell"){
+    const id=d.key, i=d.extra, p=PARTS.find(x=>x.id===id), t=p.tiers[i];
+    if(opt.i===0){
+      if((S.lv[id]||0)===i) return;
+      const sp=sellPriceOf(id,i), coins=sellCoinsOf(id,i);
+      if(S.ownedParts[id]) delete S.ownedParts[id][i];
+      delete Y.wear[S.car+":"+id+":"+i];
+      Y.stats.sold++; X.earned+=sp; saveX(); saveY();
+      addCoins(coins,true); addXp(6);
+      sndBuy(); closeShopDetail(); refreshUI(); renderShop();
+      showToast("賣掉 "+t.name+"："+fmt$(sp)+" + "+coins+" 賽季幣");
+    }else{
+      Y.wear[S.car+":"+id+":"+i]=0; Y.stats.repairs++; saveY();
+      sndBuy(); renderShop(); renderShopDetail();
+      showToast(t.name+" 保養完成，磨耗歸零（工資 "+fmt$(opt.price)+"，餘額 $∞）");
+    }
+    return;
+  }
+  _confirmShopBuy(d,opt);
+  addXp(8); /* 買零件也給經驗 */
+};
+const _openShopDetail=openShopDetail;
+openShopDetail=function(open){
+  if(open.startsWith("sell:")){
+    shopDetail=open; shopSel=0; renderShopDetail(); return;
+  }
+  _openShopDetail(open);
+};
+const _renderShop=renderShop;
+renderShop=function(){
+  _renderShop();
+  const rail=document.getElementById("shopRail");
+  if(!rail||rail.querySelector(".shop-minebox")) return;
+  const sellable=ownedPartList().filter(o=>!o.equipped);
+  const total=sellable.reduce((n,o)=>n+sellPriceOf(o.id,o.i),0);
+  const box=document.createElement("div");
+  box.className="shop-minebox";
+  box.innerHTML="<h3>我的零件</h3><small>"
+    +(sellable.length?sellable.length+" 件舊件可賣，總回收 "+fmt$(total)+" + 賽季幣"
+      :"換下來的舊件會放這裡賣掉換幣")
+    +"<br>通行證第 "+passTier()+" 階 · "+Y.coins+" 賽季幣</small>"
+    +'<button type="button" id="railMineBtn">去賣舊件 ›</button>';
+  rail.appendChild(box);
+  box.querySelector("#railMineBtn").onclick=()=>{
+    shopCat="mine"; renderShop();
+    document.getElementById("shopScroll").scrollLeft=0; };
+};
+
+/* ---------- 對戰頁：弱/均/強、日夜賽道、輸了也有獎金、教學 ---------- */
+function oppRelation(o){
+  const my=estimateET(), diff=o.et-my;
+  if(diff>0.8) return {cls:"weak",label:"弱 · 好打"};
+  if(diff<-0.8) return {cls:"strong",label:"強 · 硬仗"};
+  return {cls:"even",label:"均 · 勢均力敵"};
+}
+const tutEl=document.createElement("div");
+tutEl.id="tutorial"; tutEl.setAttribute("role","dialog"); tutEl.setAttribute("aria-label","比賽教學");
+tutEl.innerHTML='<div class="tut-card"><div class="tut-step" id="tutStep"></div>'
+  +'<h2 id="tutTitle"></h2><p id="tutBody"></p><div class="tut-dots" id="tutDots"></div>'
+  +'<div class="tut-btns"><button type="button" class="tut-skip" id="tutSkip">跳過</button>'
+  +'<button type="button" class="tut-next" id="tutNext">下一步</button></div></div>';
+document.getElementById("gameRoot").appendChild(tutEl);
+const TUT_STEPS=[
+  {t:"先選對手",b:"對手名牌旁有<b>弱／均／強</b>：弱的好打、均的勢均力敵、強的是硬仗。贏了獎金高，<b>輸了也有獎金和賽季幣</b>，放心跑。"},
+  {t:"按住油門拉轉",b:"按「開始比賽」後，<b>按住油門</b>轉速就會上升，燈會一顆一顆亮。踏板是類比的：<b>踩越下面、油門越深</b>，滑動手指就能控制深淺。"},
+  {t:"綠燈起步",b:"綠燈亮起：<b>放開油門</b>起步，或繼續<b>按住油門</b>也會自動衝。進階玩法是踩住<b>離合＋油門</b>（2-step），綠燈慢慢放離合，<b>咬合點</b>放得好起步最快。"},
+  {t:"打滑就收油門",b:"起步輪胎冒煙打滑時，<b>稍微收一點油門</b>抓地就回來。起步前按住<b>煞車＋油門</b>燒胎暖胎，抓地更好；按<b>洩壓</b>增壓更就緒。"},
+  {t:"換檔看轉速",b:"轉速進<b>紅區前</b>踩離合按<b>升檔</b>，時機抓準就是<b>完美換檔</b>還會小加速。按住<b>氮氣</b>噴射，放油門會噴火洩壓。熄火也不怕，按住油門就重新發動。"}];
+let tutIdx=0;
+function showTutorial(step){
+  tutIdx=step||0;
+  const s=TUT_STEPS[tutIdx];
+  document.getElementById("tutStep").textContent="比賽教學 "+(tutIdx+1)+"／"+TUT_STEPS.length;
+  document.getElementById("tutTitle").textContent=s.t;
+  document.getElementById("tutBody").innerHTML=s.b;
+  document.getElementById("tutDots").innerHTML=TUT_STEPS.map((_,i)=>
+    '<i class="'+(i<=tutIdx?"on":"")+'"></i>').join("");
+  document.getElementById("tutNext").textContent=tutIdx>=TUT_STEPS.length-1?"懂了，開始比賽":"下一步";
+  tutEl.classList.add("open");
+}
+function closeTutorial(){
+  tutEl.classList.remove("open");
+  if(!Y.tutorialSeen){ Y.tutorialSeen=true; saveY(); addXp(15); }
+}
+document.getElementById("tutNext").onclick=()=>{
+  if(tutIdx>=TUT_STEPS.length-1) closeTutorial(); else showTutorial(tutIdx+1); };
+document.getElementById("tutSkip").onclick=closeTutorial;
+tutEl.addEventListener("pointerdown",e=>{ if(e.target===tutEl) closeTutorial(); });
+
+const _renderMatchup=renderMatchup;
+renderMatchup=function(st,et){
+  _renderMatchup(st,et);
+  const root=document.getElementById("matchup");
+  root.dataset.tt=Y.trackTime;
+  /* 日夜賽道 + 教學按鈕（注入一次） */
+  const info=document.querySelector(".mu-trackinfo");
+  if(info&&!info.querySelector(".mu-tt")){
+    const tt=document.createElement("div");
+    tt.className="mu-tt"; tt.setAttribute("role","group"); tt.setAttribute("aria-label","賽道時間");
+    tt.innerHTML='<span style="font-weight:1000;font-size:12px;color:#9db6d6">賽道</span>'
+      +[["day","白天"],["dusk","黃昏"],["night","夜間"]].map(([v,n])=>
+        '<button type="button" data-tt="'+v+'">'+n+'</button>').join("")
+      +'<button type="button" id="muTutBtn">教學</button>';
+    info.appendChild(tt);
+    tt.querySelectorAll("[data-tt]").forEach(b=>b.onclick=()=>{
+      Y.trackTime=b.dataset.tt; window.__trackTime=Y.trackTime; saveY();
+      root.dataset.tt=Y.trackTime; syncTt();
+      showToast({day:"白天賽道：看得最清楚",dusk:"黃昏賽道：夕陽最美",night:"夜間賽道：燈光最有氣氛"}[Y.trackTime]);
+    });
+    tt.querySelector("#muTutBtn").onclick=()=>showTutorial(0);
+  }
+  function syncTt(){
+    document.querySelectorAll("[data-tt]").forEach(b=>
+      b.classList.toggle("on",b.dataset.tt===Y.trackTime));
+  }
+  syncTt();
+  /* 輸了也有獎金 + 弱均強 */
+  const practice=S.mode==="practice", champ=S.mode==="champ";
+  const opp=OPPONENTS[currentOppIdx()];
+  if(!practice){
+    const lose=champ?Math.round(champReward(S.champ.stage)*0.2)
+      :Math.round(opp.reward*0.25*CONFIG.rewardMultiplier);
+    const sub=document.getElementById("muWinSub");
+    if(sub&&!sub.textContent.includes("輸了也有"))
+      sub.textContent+=" · 輸了也有 "+fmt$(lose);
+    const plate=document.getElementById("muOppPlate");
+    const rel=oppRelation(opp);
+    if(plate&&!plate.querySelector(".opp-badge"))
+      plate.innerHTML=escY(plate.textContent)
+        +'<span class="opp-badge '+rel.cls+'">'+rel.label+"</span>";
+  }
+  document.querySelectorAll(".mu-opp-row[data-muopp]").forEach(row=>{
+    if(row.querySelector(".opp-badge")) return;
+    const o=OPPONENTS[+row.dataset.muopp], rel=oppRelation(o);
+    const b=row.querySelector(".grow b");
+    if(b) b.innerHTML=escY(b.textContent)
+      +'<span class="opp-badge '+rel.cls+'">'+rel.label+"</span>";
+    const rw=row.querySelector(".reward");
+    if(rw) rw.innerHTML=escY(rw.textContent)
+      +'<small style="display:block;font-size:10.5px;color:#9db6d6;font-weight:800">輸了也有 '
+      +fmt$(Math.round(o.reward*0.25*CONFIG.rewardMultiplier))+"</small>";
+  });
+  if(!Y.tutorialSeen&&document.body.dataset.tab==="race"
+     &&document.body.dataset.screen==="app"&&!document.body.classList.contains("race-mode"))
+    setTimeout(()=>{ if(!Y.tutorialSeen&&!document.body.classList.contains("race-mode")) showTutorial(0); },350);
+};
+
+/* ---------- 類比踏板：踩多深、油門離合多少（位置敏感、跟手） ---------- */
+R.gasAmt=0; R.brakeAmt=0; R.clutchAmt=0; R.engage=1; R.accel=0; R.biteBonus=0;
+const pedalState={gas:{el:document.getElementById("gasBtn"),amt:0,pointers:new Map()},
+  brake:{el:document.getElementById("brakeBtn"),amt:0,pointers:new Map()},
+  clutch:{el:document.getElementById("clutchBtn"),amt:0,pointers:new Map()}};
+function pedalAmtFromEvent(el,e){
+  const r=el.getBoundingClientRect();
+  const f=(e.clientY-r.top)/Math.max(1,r.height);
+  return Math.max(0.18,Math.min(1,0.22+f*0.95)); /* 踩越下面越深 */
+}
+function setPedal(name,amt){
+  const p=pedalState[name];
+  p.amt=Math.max(0,Math.min(1,amt));
+  if(p.el) p.el.style.setProperty("--press",p.amt.toFixed(3));
+  if(name==="gas") R.gasAmt=p.amt;
+  else if(name==="brake") R.brakeAmt=p.amt;
+  else R.clutchAmt=p.amt;
+}
+for(const name of ["gas","brake","clutch"]){
+  const p=pedalState[name]; if(!p.el) continue;
+  p.el.addEventListener("pointerdown",e=>{
+    p.pointers.set(e.pointerId,pedalAmtFromEvent(p.el,e));
+    setPedal(name,Math.max(...p.pointers.values()));
+  },{passive:true});
+  p.el.addEventListener("pointermove",e=>{
+    if(!p.pointers.has(e.pointerId)) return;
+    p.pointers.set(e.pointerId,pedalAmtFromEvent(p.el,e));
+    setPedal(name,Math.max(...p.pointers.values()));
+  },{passive:true});
+  const end=e=>{
+    p.pointers.delete(e.pointerId);
+    setPedal(name,p.pointers.size?Math.max(...p.pointers.values()):0);
+  };
+  p.el.addEventListener("pointerup",end,{passive:true});
+  p.el.addEventListener("pointercancel",end,{passive:true});
+}
+addEventListener("keydown",e=>{
+  if(e.repeat) return;
+  if(e.code==="KeyW") setPedal("gas",1);
+  if(e.code==="KeyS") setPedal("brake",1);
+  if(e.code==="ShiftLeft"||e.code==="ShiftRight"||e.code==="KeyC") setPedal("clutch",1);
+});
+addEventListener("keyup",e=>{
+  if(e.code==="KeyW"&&!pedalState.gas.pointers.size) setPedal("gas",0);
+  if(e.code==="KeyS"&&!pedalState.brake.pointers.size) setPedal("brake",0);
+  if((e.code==="ShiftLeft"||e.code==="ShiftRight"||e.code==="KeyC")
+     &&!pedalState.clutch.pointers.size) setPedal("clutch",0);
+});
+const _startCountdownMeta=startCountdown;
+startCountdown=function(){
+  R.biteBonus=0; R.accel=0; greenHoldT=0; slipHinted=false;
+  _startCountdownMeta();
+};
+
+/* 駕駛監視：咬合點起步 / 按住油門自動起步 / 熄火自動重發 / 收油洩壓 */
+let prevEngage=1, prevGasAmt=0, greenHoldT=0, stallHoldT=0, idleHoldT=0, slipHinted=false;
+let lastDriveWatch=performance.now();
+function driveWatch(now){
+  const dt=Math.min(0.05,(now-lastDriveWatch)/1000); lastDriveWatch=now;
+  /* 鍵盤/舊邏輯同步：布林踩著但類比值為 0 時補滿 */
+  if(R.gas&&R.gasAmt===0&&!pedalState.gas.pointers.size) setPedal("gas",1);
+  if(R.brake&&R.brakeAmt===0&&!pedalState.brake.pointers.size) setPedal("brake",1);
+  if(R.clutch&&R.clutchAmt===0&&!pedalState.clutch.pointers.size) setPedal("clutch",1);
+  if(!R.gas&&pedalState.gas.pointers.size===0&&R.gasAmt>0&&R.phase!=="run") setPedal("gas",0);
+  /* 離合咬合點：踏板 62%→28% 是咬合區，越放開咬合越緊 */
+  const c=R.clutchAmt;
+  const t=Math.max(0,Math.min(1,(c-0.28)/0.34));
+  R.engage=1-(t*t*(3-2*t));
+  if(pedalState.clutch.pointers.size) R.clutch=c>0.12;
+  /* 咬合點起步：綠燈時咬合跨過 55% 就走 */
+  if(R.phase==="green"&&R.startType!=="roll"&&!R.stall
+     &&prevEngage<0.55&&R.engage>=0.55&&R.gasAmt>0.25){
+    const sweet=Math.abs(R.rpm-S.tune.launch)<950;
+    R.biteBonus=sweet?0.07:0.02;
+    launch();
+    if(R.phase==="run") setTimeout(()=>{
+      if(R.phase==="run") setMsg(sweet?"咬合點完美！起步抓地提升":"咬合起步，衝！","#37e08b");
+    },60);
+  }
+  /* 按住油門不放：綠燈 0.35 秒自動起步，永遠不卡新手 */
+  if(R.phase==="green"&&R.startType!=="roll"&&!R.stall
+     &&R.gasAmt>0.45&&R.engage>0.8){
+    greenHoldT+=dt;
+    if(greenHoldT>0.35){ greenHoldT=0; R.biteBonus=0.01; launch(); }
+  }else greenHoldT=0;
+  /* 熄火：按住油門 0.55 秒自動重新發動（不用離合） */
+  if(R.stall){
+    if(R.gasAmt>0.45){ stallHoldT+=dt;
+      if(stallHoldT>0.55){ stallHoldT=0; R.stall=false; R.stallT=0;
+        R.rpm=Math.max(2600,S.tune.launch*0.8);
+        setMsg("重新發動！綠燈放離合或按住油門衝","#37e08b"); bang(0.6); }
+    }else stallHoldT=0;
+  }else stallHoldT=0;
+  /* 比賽中按住油門但處於 idle（犯規/超時後）：自動重新倒數 */
+  if(document.body.classList.contains("race-mode")&&R.phase==="idle"&&R.gasAmt>0.45){
+    idleHoldT+=dt;
+    if(idleHoldT>0.7){ idleHoldT=0; startCountdown(); }
+  }else idleHoldT=0;
+  /* 收油洩壓：行進中油門快速收小（沒全放）也洩壓噴火 */
+  if(R.phase==="run"&&prevGasAmt-R.gasAmt>0.45&&R.gasAmt>0.05
+     &&typeof GAUGE!=="undefined"&&GAUGE.boost>0.25){
+    sndBov(Math.max(0.3,Math.min(1.1,GAUGE.boost)));
+    spawnFlame(204,332,0.85); bang(0.45);
+  }
+  /* 打滑提示（每場一次） */
+  if(R.phase==="run"&&!slipHinted&&R.t>0.4&&R.t<2.4&&R.slip>18&&R.gasAmt>0.8){
+    slipHinted=true;
+    setMsg("輪胎打滑！收一點油門抓地就回來","#ffb300");
+    setTimeout(()=>{ if(R.phase==="run") setMsg(""); },1100);
+  }
+  /* 完美換檔區間：換檔燈亮起 */
+  const sl=document.getElementById("shiftLight");
+  if(sl){
+    const inZone=R.phase==="run"&&R.gear<4
+      &&R.rpm>=S.tune.rev-950&&R.rpm<=S.tune.rev-150;
+    sl.setAttribute("opacity",inZone?"1":"0.14");
+    sl.setAttribute("fill",inZone?"#37e08b":"#ff3b57");
+  }
+  prevEngage=R.engage; prevGasAmt=R.gasAmt;
+  requestAnimationFrame(driveWatch);
+}
+requestAnimationFrame(driveWatch);
+
+/* ---------- 自由漫遊：里程給幣 / 路邊挑戰 / 車流 ---------- */
+const rcEl=document.createElement("div");
+rcEl.id="roamChallenge";
+rcEl.innerHTML='<span><b id="rcTitle">路邊車手挑戰！</b><small id="rcSub">15 秒內超車他，贏 30 幣 + $3,000</small></span>'
+  +'<span class="rc-timer" id="rcTimer" hidden>15</span>'
+  +'<button type="button" id="rcAccept">接受挑戰</button>'
+  +'<button type="button" id="rcDecline">不用了</button>';
+document.getElementById("spRoam").appendChild(rcEl);
+const CHAL={state:"idle",car:null,timer:0,cooldown:0,lastCoinM:0,lastNear:X.tasks.near};
+function chalReset(){
+  CHAL.state="idle"; CHAL.car=null; CHAL.timer=0;
+  rcEl.classList.remove("show");
+  document.getElementById("rcTimer").hidden=true;
+  document.getElementById("rcAccept").hidden=false;
+  document.getElementById("rcDecline").hidden=false;
+}
+document.getElementById("rcAccept").onclick=()=>{
+  if(CHAL.state!=="offer") return;
+  CHAL.state="racing"; CHAL.timer=15;
+  document.getElementById("rcTitle").textContent="超車他！";
+  document.getElementById("rcSub").textContent="追上並超過橘色挑戰車";
+  document.getElementById("rcTimer").hidden=false;
+  document.getElementById("rcAccept").hidden=true;
+  document.getElementById("rcDecline").hidden=true;
+  roamMsg("挑戰開始：15 秒內超車！");
+};
+document.getElementById("rcDecline").onclick=()=>{
+  if(CHAL.car) CHAL.car.v=170;
+  CHAL.cooldown=25; chalReset();
+  roamMsg("放他走了，繼續漫遊");
+};
+setInterval(()=>{
+  if(!ROAM.on){ if(CHAL.state!=="idle") chalReset(); return; }
+  /* 里程給幣：每 500 公尺 +5 幣 */
+  if(ROAM.dist-CHAL.lastCoinM>=500){
+    CHAL.lastCoinM=Math.floor(ROAM.dist/500)*500;
+    addCoins(5,true); addXp(6);
+    roamMsg("里程獎勵 +5 賽季幣");
+  }
+  if(X.tasks.near>CHAL.lastNear){ CHAL.lastNear=X.tasks.near; addCoins(2,true); }
+  /* 車流補密：路上永遠有車 */
+  if(ROAM.v>30&&ROAM.ai.length<3&&Math.random()<0.5){
+    const lane=Math.floor(Math.random()*3);
+    if(!ROAM.ai.some(a=>a.lane===lane&&a.z>100))
+      ROAM.ai.push({lane:lane,z:125+Math.random()*25,v:44+Math.random()*36,
+        color:AI_COLORS[Math.floor(Math.random()*AI_COLORS.length)],passed:false});
+  }
+  if(CHAL.cooldown>0) CHAL.cooldown-=0.25;
+  /* 路邊挑戰出現 */
+  if(CHAL.state==="idle"&&CHAL.cooldown<=0&&ROAM.dist>350&&ROAM.v>40){
+    const lane=Math.floor(Math.random()*3);
+    const car={lane:lane,z:64,v:88+Math.random()*14,color:"#e07a1a",passed:false,challenger:true};
+    ROAM.ai.push(car);
+    CHAL.car=car; CHAL.state="offer";
+    document.getElementById("rcTitle").textContent="路邊車手挑戰！";
+    document.getElementById("rcSub").textContent="15 秒內超車他，贏 30 幣 + $3,000";
+    rcEl.classList.add("show");
+    roamMsg("路邊有車手挑戰你！");
+  }
+  if(CHAL.state==="offer"&&CHAL.car){
+    CHAL.car.v=Math.max(CHAL.car.v,ROAM.v*0.92); /* 等你決定，不跑掉 */
+    if(CHAL.car.z<-20||!ROAM.ai.includes(CHAL.car)){ CHAL.cooldown=20; chalReset(); }
+  }
+  if(CHAL.state==="racing"&&CHAL.car){
+    CHAL.timer-=0.25;
+    document.getElementById("rcTimer").textContent=Math.max(0,Math.ceil(CHAL.timer));
+    const passed=CHAL.car.passed||CHAL.car.z<0||!ROAM.ai.includes(CHAL.car);
+    if(passed){
+      Y.stats.challenges++; X.earned+=3000; saveX(); saveY();
+      addCoins(30,true); addXp(50);
+      roamMsg("挑戰勝利！+30 幣 +$3,000");
+      showToast("路邊挑戰勝利：+30 賽季幣、"+fmt$(3000));
+      CHAL.cooldown=30; chalReset();
+    }else if(CHAL.timer<=0){
+      addCoins(5,true); addXp(12);
+      roamMsg("挑戰惜敗，安慰獎 +5 幣");
+      CHAL.cooldown=25; chalReset();
+    }
+  }
+},250);
+const _closeRoamMeta=closeRoam;
+closeRoam=function(){
+  const dist=Math.round(ROAM.dist);
+  _closeRoamMeta();
+  if(dist>200){ addXp(Math.round(dist/80)); }
+  CHAL.lastCoinM=0; chalReset();
+};
+
+/* ---------- 同步頂部與右欄 ---------- */
+const _refreshUIMeta=refreshUI;
+refreshUI=function(){ _refreshUIMeta(); updateMetaChips(); updatePassDot(); };
+document.getElementById("spRoamExit").onclick=()=>closeRoam();
+updateMetaChips(); updatePassDot();
+</script>
 
 </div>
 </body>
