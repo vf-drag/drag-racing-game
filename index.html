@@ -5181,7 +5181,7 @@ function refreshUI(){
     const superseded=k.group&&kits.some((o,j)=>o.group===k.group&&o.hp>k.hp&&S.ownedKits[S.car+":"+j]);
     const eff=[k.hp?"+"+k.hp+" 匹":"",k.nm?"+"+k.nm+" 牛頓米":"",k.kg?(k.kg>0?"+":"")+k.kg+" 公斤":"",
       k.grip?"抓地 +"+Math.round(k.grip*100)+"%":"",k.look?"含外觀改裝":""].filter(Boolean).join(" · ");
-    const btn=superseded?'<b class="good">已被更高階取代</b>'
+    const btn=superseded?''
       :owned?(k.look?`<button class="buy" data-kitreapply="${i}">套用外觀</button>`:'<b class="good">✓ 已裝上</b>')
       :`<button class="buy" data-kitbuy="${i}">${fmt$(k.price)} 購買裝上</button>`;
     return `<div class="opp ${owned?"sel":""}"><div class="kit-ico">${partIcon(k.icon,i+1)}</div><div class="grow"><b>${k.name}</b><small>${k.desc}</small><small class="good">${eff}</small></div><div>${btn}</div></div>`;
@@ -5495,8 +5495,9 @@ function drawDynoScene(g,W,H,upto){
   /* ===== 左分區：馬力機房場景（右分區是曲線+調校） ===== */
   const leftW=W-Math.min(460,W*0.46)-24; /* 左區寬: 右邊留給調校面板 */
   const sceneW=leftW;
-  const chartTop=48, groundY0=H-140;
-  const splitY=chartTop+(groundY0-chartTop)*0.60; /* 上:馬力圖 下:車, 不重疊 */
+  const shortH=H<450;
+  const chartTop=shortH?38:48, groundY0=shortH?H-76:H-140;
+  const splitY=chartTop+(groundY0-chartTop)*(shortH?0.54:0.60); /* 上:馬力圖 下:車, 不重疊 */
   const floorY=groundY0;
   /* 牆面：金屬板牆 + 捲門 + 樑柱 */
   let wall=g.createLinearGradient(0,0,0,floorY);
@@ -5700,6 +5701,7 @@ function drawDyno(progress){
     c.width=Math.round(W*dpr); c.height=Math.round(H*dpr); }
   const g=c.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0);
   const st=stats(), pts=curvePoints();
+  const _di=$("dynoInfo"); if(_di&&!_di.textContent.trim()) _di.textContent="按「拉一趟馬力」看峰值與曲線；改調校後灰虛線是調校前，差多少直接比。";
   const peakHp=Math.max(...pts.map(p=>p.hp)), peakNm=Math.max(...pts.map(p=>p.nm));
   /* 調校對比基準：第一次進來存舊曲線，之後改調校即時看差異 */
   if(!window.__dynoBase||window.__dynoBase.car!==S.car)
@@ -5711,8 +5713,9 @@ function drawDyno(progress){
   drawDynoScene(g,W,H,progress==null?1:progress);
   /* 圖表區：左右貼近邊緣，上留標題/圖例，下留軸標籤與抽屜操作列 */
   const leftW=W-Math.min(460,W*0.46)-24;
-  const chartTop=48, groundY0=H-140;
-  const splitY=chartTop+(groundY0-chartTop)*0.60; /* 上:馬力圖 下:車 */
+  const shortH=H<450;
+  const chartTop=shortH?38:48, groundY0=shortH?H-76:H-140;
+  const splitY=chartTop+(groundY0-chartTop)*(shortH?0.54:0.60); /* 上:馬力圖 下:車 */
   const cx0=64, cx1=leftW-34;
   const cy1=splitY-22;
   const legendY=chartTop+17;
@@ -5736,23 +5739,24 @@ function drawDyno(progress){
   let lx=28;
   for(const [color,text] of legend.slice(0,3)){
     g.fillStyle=color; g.fillText(text,lx,legendY); lx+=g.measureText(text).width+14; }
-  g.font="800 12.5px sans-serif"; g.fillStyle="#a9bcd6";
-  g.fillText(legend[3][1],28,legendY+19);
-  g.fillText(legend[4][1],28,legendY+37);
+  g.font="800 "+(shortH?11.5:12.5)+"px sans-serif"; g.fillStyle="#a9bcd6";
+  if(shortH){ g.fillText(legend[3][1].split("·").slice(1).join("·").trim()+" · "+legend[4][1].split("·").slice(1).join("·").trim(),28,legendY+18); }
+  else{ g.fillText(legend[3][1],28,legendY+19);
+  g.fillText(legend[4][1],28,legendY+37); }
   /* 馬力/扭力增減即時數字 */
   if(dHp||dNm){ g.font="1000 15px sans-serif"; g.textAlign="right";
     g.fillStyle=dHp>0?"#37e08b":(dHp<0?"#ff8296":"#a9bcd6");
-    g.fillText("馬力 "+(dHp>0?"+":"")+dHp+" 匹",cx1+22,legendY+19);
+    g.fillText("馬力 "+(dHp>0?"+":"")+dHp+" 匹",cx1+22,legendY+(shortH?18:19));
     g.fillStyle=dNm>0?"#37e08b":(dNm<0?"#ff8296":"#a9bcd6");
     g.fillText("扭力 "+(dNm>0?"+":"")+dNm+" Nm",cx1+22,legendY+37);
     g.textAlign="left"; }
-  const cy0=legendY+46;
+  const cy0=legendY+(shortH?28:46);
   const Y=v=>cy1-(v/maxV)*(cy1-cy0);
   if(progress&&progress<1&&st.knock>55&&Math.random()<.5){
     g.fillStyle="#ff3b57"; g.font="1000 "+Math.round(26*s)+"px sans-serif";
     g.textAlign="center"; g.fillText("⚠ 爆震！",W/2,cy0+34*s); g.textAlign="left"; }
   /* 格線 + 軸標籤（無框） */
-  g.font="800 13px sans-serif"; g.textAlign="right";
+  g.font="800 "+(shortH?11:13)+"px sans-serif"; g.textAlign="right";
   for(let i=0;i<=4;i++){ const v=maxV*i/4, y=Y(v);
     g.strokeStyle=i===0?"#ffffff2e":"#ffffff12"; g.lineWidth=1;
     g.beginPath(); g.moveTo(cx0,y); g.lineTo(cx1,y); g.stroke();
@@ -5769,7 +5773,7 @@ function drawDyno(progress){
   g.textAlign="right"; g.fillStyle="#37e08b";
   for(let bv=0;bv<=4.01;bv+=1){ const by=cy1-(bv/4.2)*(cy1-cy0);
     g.fillText(bv.toFixed(0),cx1+18*s,by+4); }
-  g.fillText("增壓 巴",cx1+18*s,cy0-6*s); g.textAlign="left";
+  if(!shortH) g.fillText("增壓 巴",cx1+18*s,cy0-6*s); g.textAlign="left";
   const drawLine=(arr,key,color,width,dash,glowColor)=>{
     g.save(); g.strokeStyle=color; g.lineWidth=width; g.lineJoin="round"; g.lineCap="round";
     if(dash)g.setLineDash(dash);
@@ -7871,7 +7875,6 @@ body.race-mode #msg{top:12.5%;font-size:clamp(19px,3.2cqw,28px)}
     <nav class="shop-topnav" aria-label="商店頁籤">
       <button type="button" data-shoptop="shop" class="on">商店</button>
       <button type="button" data-shoptop="mine">我的零件</button>
-      <button type="button" data-shoptop="custom">客製化</button>
     </nav>
   </div>
   <div class="shop-body">
@@ -8123,7 +8126,7 @@ function planProgress(){
 document.addEventListener("click",e=>{
   const b=e.target.closest?e.target.closest("[data-shoptop]"):null; if(!b) return;
   document.querySelectorAll("[data-shoptop]").forEach(x=>x.classList.toggle("on",x===b));
-  if(b.dataset.shoptop==="mine"){ shopCat="mine"; renderShop(); }
+  if(b.dataset.shoptop==="mine"){ shopCat="mine"; renderShop(); const sc=document.getElementById("shopScroll"); if(sc) sc.scrollLeft=0; }
   else if(b.dataset.shoptop==="custom"){
     const u=document.querySelector('[data-uni="custom"]'); if(u) u.click();
   }else if(shopCat==="mine"){ shopCat="power"; renderShop(); }
@@ -11091,6 +11094,78 @@ body.race-mode .panel,body.race-mode #dynoSeg{backdrop-filter:none;-webkit-backd
 .dyno-drawer{bottom:calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
 .dyno-info{bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
   left:26cqw!important;max-width:46cqw!important}
+</style>
+
+<style>
+/* ===== 矮橫式修復層: 商店價格完整 / 分類全露出 / 馬力圖不壓縮 ===== */
+.shop-head{padding-right:214px!important}
+.shop-shelfhead b{white-space:nowrap;flex:0 0 auto}
+.shop-shelfhead span{min-width:0}
+.shop-shelfhead em{flex:0 0 auto}
+#shopCats{overflow:visible!important}
+#shopCats button{flex:1 1 0!important;min-width:0;justify-content:center}
+#shopCats button b,#shopCats button small{white-space:nowrap}
+.shop-item .si-tag{line-height:1.3}
+.shop-shelves:has(>.mine-empty){width:100%;grid-template-rows:minmax(0,1fr)!important;align-items:center}
+.mine-empty{width:min(520px,56vw);margin:0 auto;padding:16px 18px;box-sizing:border-box;
+  text-align:center;line-height:1.65}
+.sp-drawer-panel{max-height:calc(100% - 14px);overflow-y:auto}
+@media (max-height:450px){
+  #shop{padding:4px 10px calc(56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+  .shop-head{min-height:34px!important}
+  .shop-title h2{font-size:20px!important}
+  .shop-topnav button{padding:5px 18px!important;font-size:14px!important}
+  .shop-body{gap:5px 10px!important;margin-top:4px!important;
+    grid-template-columns:minmax(0,1fr) 196px!important}
+  .shop-shelfhead{padding:4px 12px!important;margin-bottom:4px!important;min-height:0!important}
+  .shop-shelfhead b{font-size:18px!important}
+  .shop-shelfhead span{font-size:11px!important}
+  .shop-shelfhead em{font-size:10.5px!important}
+  .shop-scroll{padding:4px 6px!important}
+  .shop-shelves{grid-template-rows:minmax(0,1fr)!important;gap:0 10px!important;height:100%}
+  .shop-item{width:158px!important}
+  .shop-item.wide{width:220px!important}
+  .shop-item .si-art{min-height:0!important;padding-top:11px!important}
+  .shop-item .si-art img{transform:scale(1.06)!important;transform-origin:50% 100%}
+  .shop-item:hover .si-art img{transform:translateY(-3px) scale(1.10)!important}
+  .shop-item .si-plank{height:8px!important}
+  .shop-item .si-name{margin-top:3px!important;font-size:13.5px!important;white-space:nowrap!important;
+    overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .shop-item .si-name.long{font-size:11.5px!important}
+  .shop-item .si-tag{font-size:15px!important}
+  .shop-item .si-badge{font-size:10px!important;padding:1px 7px!important}
+  #shopCats{padding:0 2px 1px!important;gap:2px!important}
+  #shopCats button{min-height:32px!important;padding:3px 4px!important;gap:4px!important}
+  #shopCats button svg{width:15px!important;height:15px!important}
+  #shopCats button b{font-size:13.5px!important;letter-spacing:.02em!important}
+  #shopCats button small{font-size:10px!important}
+  .shelf-arrow{width:30px;height:52px}
+  /* 客製化選項價格不裁 */
+  #customPage{padding:6px 12px calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+  .cu-opt{min-height:46px!important;padding:4px 9px 4px 5px!important}
+  .cu-opt b{font-size:13px!important;line-height:1.25}
+  .cu-opt small{font-size:11px!important;line-height:1.25}
+  /* 馬力機: 按鈕正常尺寸, 結果提示放右區不壓圖與車 */
+  .dyno-drawer{width:min(362px,42.5cqw)!important}
+  .dyno-drawer-bar{padding:10px 10px calc(8px + var(--dyno-safe,0px))!important;gap:7px!important;
+    height:calc(56px + var(--dyno-safe,0px))!important}
+  .dyno-drawer-bar .btn,.dyno-drawer-bar .dyno-toggle{height:38px!important;font-size:13.5px!important}
+  .dyno-drawer{transform:translateY(calc(100% - 56px - var(--dyno-safe,0px)))}
+  .dyno-drawer.open{transform:translateY(0)}
+  .dyno-info{left:auto!important;right:12px!important;transform:none!important;
+    bottom:calc(126px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
+    width:min(338px,40cqw)!important;max-width:min(338px,40cqw)!important;
+    font-size:12.5px!important;line-height:1.5;padding:8px 12px!important;
+    border-radius:14px!important;text-align:left!important}
+  #tab-dyno:has(.dyno-drawer.open) .dyno-info{display:none!important}
+  .dyno-head{top:6px!important;left:14px!important}
+  .dyno-head h2{font-size:20px!important}
+  #tab-tune{padding:10px 16px 14px!important}
+  #tab-tune h2{font-size:21px!important;margin:0!important}
+  #tab-tune>p{display:none!important}
+  #tab-tune .row{padding:4px 0!important}
+  #tab-tune input[type=range]{height:32px!important}
+}
 </style>
 </body>
 </html>
