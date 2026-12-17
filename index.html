@@ -4306,23 +4306,27 @@ const SPLITS=[[18.288,"60 英尺"],[100.584,"330 英尺"],[201.168,"八分之一
    ============================================================ */
 let audioCtx=null;
 const ENGINE_PROFILES={
- /* cyl 缸數(轉子以等效點火計) idle 怠速 red 紅線 sub 低頻諧波 harm2 二次諧波
-    harmHi 高次諧波與倍率 cut 排氣低通基準/範圍 turbo 渦輪聲量 bov 洩壓型式
-    uneven 不均點火調幅 whine 增壓器/齒輪 whine 與頻率比 vol 總音量 */
- civic:  {cyl:4, idle:850, red:9800, sub:.34,harm2:.30,harmHi:.10,harmRatio:4,cut:520,cutRange:3400,turbo:.65,bov:"pssh",   uneven:.06,whine:0,   whineRatio:0,   vol:1.0, vtec:5800},
- rx7:    {cyl:4, idle:900, red:9000, sub:.18,harm2:.42,harmHi:.34,harmRatio:3,cut:700,cutRange:4200,turbo:.8, bov:"pssh",   uneven:.42,whine:0,   whineRatio:0,   vol:.95, rotary:true},
- evo:    {cyl:4, idle:900, red:7600, sub:.42,harm2:.26,harmHi:.08,harmRatio:4,cut:460,cutRange:2600,turbo:1.0,bov:"pssh",   uneven:.10,whine:0,   whineRatio:0,   vol:1.0},
- supra:  {cyl:6, idle:800, red:8000, sub:.30,harm2:.36,harmHi:.12,harmRatio:3,cut:560,cutRange:3000,turbo:.9, bov:"pssh",   uneven:.03,whine:0,   whineRatio:0,   vol:1.0},
- mustang:{cyl:8, idle:700, red:7200, sub:.62,harm2:.20,harmHi:.05,harmRatio:3,cut:340,cutRange:1700,turbo:.25,bov:"hiss",   uneven:.38,whine:.35, whineRatio:.42, vol:1.12},
- r34:    {cyl:6, idle:900, red:8200, sub:.26,harm2:.34,harmHi:.20,harmRatio:3,cut:640,cutRange:3600,turbo:.9, bov:"flutter",uneven:.04,whine:0,   whineRatio:0,   vol:1.02},
- demon:  {cyl:8, idle:750, red:6500, sub:.70,harm2:.18,harmHi:.04,harmRatio:3,cut:300,cutRange:1400,turbo:0,  bov:"hiss",   uneven:.34,whine:1.0, whineRatio:.58, vol:1.15},
- huracan:{cyl:10,idle:1000,red:8500, sub:.22,harm2:.30,harmHi:.30,harmRatio:2.5,cut:760,cutRange:4400,turbo:.7,bov:"pssh",  uneven:.16,whine:0,   whineRatio:0,   vol:1.05},
- porsche:{cyl:6, idle:800, red:7200, sub:.34,harm2:.30,harmHi:.22,harmRatio:3,cut:500,cutRange:2400,turbo:.55,bov:"muffled",uneven:.05,whine:.12,whineRatio:.30, vol:.98},
- gtr:    {cyl:6, idle:850, red:7100, sub:.40,harm2:.24,harmHi:.08,harmRatio:3,cut:420,cutRange:2100,turbo:.75,bov:"muffled",uneven:.05,whine:.4, whineRatio:.36, vol:1.0},
+ /* 基頻一律點火頻率 f0 = rpm/60 × cyl/2（四行程每缸兩轉點火一次）：
+    直四 ×2、直六/V6/水平六 ×3、V8 ×4、V10 ×5、轉子 13B 等效 ×2。
+    pulse 排氣脈衝寬度(越窄越陡峭高諧波越多) rolloff 諧波衰減(越小越尖)
+    even 偶次諧波比重 formants 排氣管共振[頻率,增益dB,Q]×2
+    intake 進氣聲 exhNoise 排氣噪聲 rasp 脈衝調幅粗糙度 crackle 回火量
+    spool 渦輪哨音頻率範圍 limiterHz 斷油/2-step 切割頻率 idleWander 怠速不穩 */
+ civic:  {engine:"直四 VTEC 渦輪",cyl:4, idle:850, red:9800, sub:.30,harm2:.30,harmHi:.12,harmRatio:4,cut:540,cutRange:3600,turbo:.60,bov:"pssh",   uneven:.06,whine:0,   whineRatio:0,   vol:1.0, vtec:5800,pulse:.17,rolloff:1.12,even:.72,formants:[[520,5,1.1],[1480,4,1.4]],intake:.85,exhNoise:.72,rasp:.55,crackle:.55,spool:[1700,4300],limiterHz:24,idleWander:.35},
+ rx7:    {engine:"13B 雙轉子渦輪",cyl:4, idle:950, red:9000, sub:.14,harm2:.44,harmHi:.38,harmRatio:3,cut:760,cutRange:4600,turbo:.85,bov:"pssh",   uneven:.50,whine:0,   whineRatio:0,   vol:.96, rotary:true,pulse:.075,rolloff:.52,even:.95,formants:[[920,4,1.2],[2450,5,1.6]],intake:.70,exhNoise:1.0,rasp:1.0,crackle:1.0,spool:[1900,4800],limiterHz:30,idleWander:1.0},
+ evo:    {engine:"直四渦輪 4G63",cyl:4, idle:900, red:7600, sub:.42,harm2:.26,harmHi:.09,harmRatio:4,cut:460,cutRange:2700,turbo:1.10,bov:"pssh",  uneven:.10,whine:0,   whineRatio:0,   vol:1.0, pulse:.22,rolloff:1.30,even:.66,formants:[[420,6,1.0],[1120,3.5,1.3]],intake:.95,exhNoise:.85,rasp:.68,crackle:.72,spool:[1500,4600],limiterHz:20,idleWander:.4},
+ supra:  {engine:"直六 2JZ 渦輪",cyl:6, idle:800, red:8000, sub:.33,harm2:.36,harmHi:.12,harmRatio:3,cut:520,cutRange:2900,turbo:1.0,bov:"pssh",    uneven:.03,whine:0,   whineRatio:0,   vol:.92,pulse:.24,rolloff:1.28,even:.80,formants:[[355,6,1.0],[950,4,1.2]],intake:.88,exhNoise:.88,rasp:.60,crackle:.68,spool:[1400,4400],limiterHz:19,idleWander:.25},
+ mustang:{engine:"V8 機械增壓",cyl:8, idle:700, red:7200, sub:.52,harm2:.20,harmHi:.05,harmRatio:3,cut:340,cutRange:1750,turbo:.15,bov:"hiss",    uneven:.40,whine:.55, whineRatio:.50, vol:.88,pulse:.30,rolloff:1.58,even:.55,formants:[[238,5,.9],[720,2.8,1.1]],intake:.60,exhNoise:.95,rasp:.72,crackle:.82,spool:[1200,3200],limiterHz:17,idleWander:.65},
+ r34:    {engine:"直六 RB26 雙渦輪",cyl:6, idle:900, red:8200, sub:.24,harm2:.34,harmHi:.22,harmRatio:3,cut:660,cutRange:3800,turbo:1.05,bov:"flutter",uneven:.04,whine:0, whineRatio:0,   vol:1.02,pulse:.155,rolloff:.94,even:.84,formants:[[620,5,1.2],[1720,4.5,1.5]],intake:1.12,exhNoise:.82,rasp:.82,crackle:.82,spool:[1750,5000],limiterHz:23,idleWander:.3},
+ demon:  {engine:"V8 2.8L 機械增壓",cyl:8, idle:750, red:6500, sub:.56,harm2:.18,harmHi:.04,harmRatio:3,cut:300,cutRange:1450,turbo:0,  bov:"hiss",    uneven:.36,whine:1.30,whineRatio:.62, vol:.82,pulse:.34,rolloff:1.80,even:.50,formants:[[198,5.2,.85],[595,2.8,1.0]],intake:.48,exhNoise:1.0,rasp:.78,crackle:.92,spool:[1000,2600],limiterHz:16,idleWander:.7},
+ huracan:{engine:"V10 雙渦輪",cyl:10,idle:1000,red:8500, sub:.20,harm2:.30,harmHi:.32,harmRatio:2.5,cut:780,cutRange:4600,turbo:.72,bov:"pssh",  uneven:.17,whine:0,   whineRatio:0,   vol:1.05,pulse:.135,rolloff:.78,even:.88,formants:[[705,5,1.3],[2120,5,1.6]],intake:.92,exhNoise:.78,rasp:.88,crackle:.78,spool:[1850,5200],limiterHz:26,idleWander:.35},
+ porsche:{engine:"水平六缸雙渦輪",cyl:6, idle:800, red:7200, sub:.34,harm2:.30,harmHi:.24,harmRatio:3,cut:510,cutRange:2550,turbo:.62,bov:"muffled",uneven:.06,whine:.20, whineRatio:.30, vol:.98, pulse:.19,rolloff:1.04,even:.76,formants:[[482,5,1.15],[1360,4.5,1.45]],intake:.66,exhNoise:.74,rasp:1.0,crackle:.62,spool:[1600,4200],limiterHz:21,idleWander:.3},
+ gtr:    {engine:"V6 VR38 雙渦輪",cyl:6, idle:850, red:7100, sub:.42,harm2:.24,harmHi:.10,harmRatio:3,cut:430,cutRange:2250,turbo:.98,bov:"muffled",uneven:.14,whine:.42, whineRatio:.36, vol:1.0, pulse:.21,rolloff:1.16,even:.70,formants:[[432,6,1.05],[1210,4,1.3]],intake:.78,exhNoise:.90,rasp:.92,crackle:.92,spool:[1550,4700],limiterHz:22,idleWander:.35},
 };
 function sndProfile(){ return ENGINE_PROFILES[S.car]||ENGINE_PROFILES.civic; }
-const SND={muted:false,started:false,holdUntil:0,nitroWas:false,ambTimer:0};
+const SND={muted:false,started:false,holdUntil:0,nitroWas:false,ambTimer:0,spool:0,wander:0,wanderTgt:0,waveKey:"",waves:{},lastCrackle:0,last:null};
 try{ SND.muted=localStorage.getItem("dragSoundMuted")==="1"; }catch(e){}
+window.__sndDebug={profiles:ENGINE_PROFILES,state:SND,nodes:()=>sndN,ctx:()=>audioCtx};
 let sndN=null; /* 節點圖 */
 function sndNoiseBuffer(ctx){
   const buf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate), d=buf.getChannelData(0);
@@ -4340,43 +4344,101 @@ function sndUnlock(){
     src.buffer=audioCtx.createBuffer(1,1,audioCtx.sampleRate);
     src.connect(audioCtx.destination); src.start(0); }catch(e){}
 }
+/* 排氣脈衝波形：依車型 pulse/rolloff/even 算 72 次諧波的振幅與相位，
+   相位對齊成陡峭脈衝串（不是鋸齒波蜂鳴）；bright=VTEC 切換後更尖。 */
+function sndPulseWave(ctx,p,bright){
+  const key=(bright?"b":"n")+p.pulse+"_"+p.rolloff+"_"+p.even;
+  if(SND.waves[key]) return SND.waves[key];
+  const N=72, real=new Float32Array(N+1), imag=new Float32Array(N+1);
+  const roll=p.rolloff-(bright?.38:0);
+  for(let k=1;k<=N;k++){
+    const env=Math.abs(Math.sin(Math.PI*k*p.pulse));
+    let amp=Math.pow(k,-roll)*(.22+.78*env);
+    if(k%2===0) amp*=p.even;
+    const ph=-Math.PI*k*p.pulse;
+    real[k]=amp*Math.cos(ph); imag[k]=amp*Math.sin(ph);
+  }
+  const w=ctx.createPeriodicWave(real,imag,{disableNormalization:false});
+  SND.waves[key]=w; return w;
+}
+/* 小型空間殘響脈衝（車庫/賽道牆面反射），原創合成噪聲衰減 */
+function sndImpulse(ctx){
+  const len=Math.floor(ctx.sampleRate*.34), buf=ctx.createBuffer(2,len,ctx.sampleRate);
+  for(let ch=0;ch<2;ch++){ const d=buf.getChannelData(ch); let last=0;
+    for(let i=0;i<len;i++){ const w=Math.random()*2-1;
+      last=(last+.18*w)/1.18;
+      d[i]=(w*.45+last*1.5)*Math.pow(1-i/len,2.7); } }
+  return buf;
+}
 function initAudio(){
   if(audioCtx){ sndUnlock(); return; }
   try{
     const ctx=new (window.AudioContext||window.webkitAudioContext)();
     audioCtx=ctx;
+    /* 限幅壓縮：大油門+爆燃疊加不破音 */
     const comp=ctx.createDynamicsCompressor();
-    comp.threshold.value=-12; comp.ratio.value=4; comp.attack.value=.003; comp.release.value=.18;
+    comp.threshold.value=-13; comp.knee.value=18; comp.ratio.value=12;
+    comp.attack.value=.002; comp.release.value=.16;
     comp.connect(ctx.destination);
-    const master=ctx.createGain(); master.gain.value=SND.muted?0:1; master.connect(comp);
+    const master=ctx.createGain(); master.gain.value=SND.muted?0:.9; master.connect(comp);
     const noise=sndNoiseBuffer(ctx);
     const mkNoise=(rate)=>{ const s=ctx.createBufferSource(); s.buffer=noise; s.loop=true;
       s.playbackRate.value=rate||1; s.start(); return s; };
     const mkFilter=(type,freq,q)=>{ const f=ctx.createBiquadFilter(); f.type=type;
       f.frequency.value=freq; f.Q.value=q||.7; return f; };
     const mkGain=(v)=>{ const g=ctx.createGain(); g.gain.value=v||0; return g; };
-    /* 引擎諧波組 */
-    const engFilter=mkFilter("lowpass",700,1.6), engGain=mkGain(0);
-    engFilter.connect(engGain); engGain.connect(master);
-    const oscs=[["sawtooth",1],["square",.5],["sawtooth",2],["triangle",3]].map(([type])=>{
-      const o=ctx.createOscillator(); o.type=type; o.frequency.value=60;
-      const g=mkGain(0); o.connect(g); g.connect(engFilter); o.start(); return {o,g};
-    });
-    /* 不均點火 / brap 調幅 */
+    /* 空間殘響 send */
+    const revIn=mkGain(1), conv=ctx.createConvolver(); conv.buffer=sndImpulse(ctx);
+    const wet=mkGain(.13); revIn.connect(conv); conv.connect(wet); wet.connect(master);
+    /* 引擎鏈：脈衝諧波組 -> 驅動飽和 -> 排氣共振×2 -> 低通 -> 音量 */
+    const engDrive=mkGain(.8), shaper=ctx.createWaveShaper();
+    { const curve=new Float32Array(257);
+      for(let i=0;i<257;i++){ const x=i/128-1; curve[i]=Math.tanh(2.1*x)/Math.tanh(2.1); }
+      shaper.curve=curve; shaper.oversample="2x"; }
+    const form1=mkFilter("peaking",500,1.1), form2=mkFilter("peaking",1400,1.4);
+    form1.gain.value=5; form2.gain.value=4;
+    const engFilter=mkFilter("lowpass",700,1.5), engGain=mkGain(0);
+    engDrive.connect(shaper); shaper.connect(form1); form1.connect(form2);
+    form2.connect(engFilter); engFilter.connect(engGain);
+    engGain.connect(master); engGain.connect(revIn);
+    const wave0=sndPulseWave(ctx,ENGINE_PROFILES.civic,false);
+    const oscs=[1,.5,2,3].map(()=>{ const o=ctx.createOscillator();
+      o.setPeriodicWave(wave0); o.frequency.value=60;
+      const g=mkGain(0); o.connect(g); g.connect(engDrive); o.start(); return {o,g}; });
+    /* 不均點火 / brap 調幅（頻率=曲軸轉速） */
     const lfo=ctx.createOscillator(); lfo.type="sine"; lfo.frequency.value=12;
     const lfoDepth=mkGain(0); lfo.connect(lfoDepth); lfoDepth.connect(engGain.gain); lfo.start();
-    /* 排氣噪聲 */
+    /* 斷油/2-step 硬切割：方波經半波整形只往下切，不會疊加爆音 */
+    const limOsc=ctx.createOscillator(); limOsc.type="square"; limOsc.frequency.value=20;
+    const limShape=ctx.createWaveShaper();
+    { const curve=new Float32Array(129);
+      for(let i=0;i<129;i++){ const x=i/64-1; curve[i]=x<0?x:0; }
+      limShape.curve=curve; }
+    const limDepth=mkGain(0);
+    limOsc.connect(limShape); limShape.connect(limDepth);
+    limDepth.connect(engGain.gain); limOsc.start();
+    /* 排氣噪聲 + 點火脈衝調幅（rasp 粗糙感） */
     const exhBP=mkFilter("bandpass",300,.8), exhGain=mkGain(0);
-    mkNoise(.9).connect(exhBP); exhBP.connect(exhGain); exhGain.connect(master);
+    mkNoise(.9).connect(exhBP); exhBP.connect(exhGain);
+    exhGain.connect(master); exhGain.connect(revIn);
+    const pulseAM=ctx.createOscillator(); pulseAM.type="sine"; pulseAM.frequency.value=60;
+    const amDepth=mkGain(0); pulseAM.connect(amDepth);
+    amDepth.connect(exhGain.gain); pulseAM.start();
+    /* 進氣噪聲（油門開度越大越明顯，VTEC/RB26 六喉最兇） */
+    const intakeBP=mkFilter("bandpass",800,1.05), intakeGain=mkGain(0);
+    mkNoise(1.15).connect(intakeBP); intakeBP.connect(intakeGain); intakeGain.connect(master);
     /* 渦輪 spool：噪聲哨音 + 正弦哨 */
     const turboBP=mkFilter("bandpass",2200,9), turboGain=mkGain(0);
     mkNoise(1.3).connect(turboBP); turboBP.connect(turboGain); turboGain.connect(master);
     const whistle=ctx.createOscillator(); whistle.type="sine"; whistle.frequency.value=2400;
     const whistleGain=mkGain(0); whistle.connect(whistleGain); whistleGain.connect(master); whistle.start();
-    /* 機械增壓 / 齒輪 whine */
+    /* 機械增壓 / 齒輪 whine（基頻+二次諧波，Demon 尖嘯） */
     const whine=ctx.createOscillator(); whine.type="sawtooth"; whine.frequency.value=800;
-    const whineLP=mkFilter("lowpass",4200,.7), whineGain=mkGain(0);
-    whine.connect(whineLP); whineLP.connect(whineGain); whineGain.connect(master); whine.start();
+    const whine2=ctx.createOscillator(); whine2.type="sine"; whine2.frequency.value=1600;
+    const whine2Gain=mkGain(.45);
+    const whineLP=mkFilter("lowpass",5200,.7), whineGain=mkGain(0);
+    whine.connect(whineLP); whine2.connect(whine2Gain); whine2Gain.connect(whineLP);
+    whineLP.connect(whineGain); whineGain.connect(master); whine.start(); whine2.start();
     /* 輪胎：滑動噪聲 + 尖叫 */
     const tyreBP=mkFilter("bandpass",1000,5), tyreGain=mkGain(0);
     mkNoise(1.1).connect(tyreBP); tyreBP.connect(tyreGain); tyreGain.connect(master);
@@ -4384,7 +4446,7 @@ function initAudio(){
     const screechGain=mkGain(0); screech.connect(screechGain); screechGain.connect(master); screech.start();
     const vib=ctx.createOscillator(); vib.frequency.value=13;
     const vibDepth=mkGain(22); vib.connect(vibDepth); vibDepth.connect(screech.frequency); vib.start();
-    /* 氮氣噴射 */
+    /* 增壓噴射 */
     const nitroHP=mkFilter("highpass",2600,.7), nitroGain=mkGain(0);
     mkNoise(1.5).connect(nitroHP); nitroHP.connect(nitroGain); nitroGain.connect(master);
     /* 環境：風 / 雨 / 人群 */
@@ -4397,10 +4459,12 @@ function initAudio(){
     const crowdLfo=ctx.createOscillator(); crowdLfo.frequency.value=.13;
     const crowdDepth=mkGain(0); crowdLfo.connect(crowdDepth);
     crowdDepth.connect(crowdGain.gain); crowdLfo.start();
-    sndN={master,oscs,engFilter,engGain,lfo,lfoDepth,exhBP,exhGain,turboBP,turboGain,
-      whistle,whistleGain,whine,whineGain,tyreBP,tyreGain,screech,screechGain,
-      nitroGain,windBP,windGain,rainGain,crowdGain,crowdDepth,noise};
-    SND.started=true; sndUnlock();
+    sndN={master,oscs,engDrive,form1,form2,engFilter,engGain,lfo,lfoDepth,
+      limOsc,limDepth,exhBP,exhGain,pulseAM,amDepth,intakeBP,intakeGain,
+      turboBP,turboGain,whistle,whistleGain,whine,whine2,whineGain,
+      tyreBP,tyreGain,screech,screechGain,nitroGain,windBP,windGain,
+      rainGain,crowdGain,crowdDepth,noise,revIn};
+    SND.started=true; SND.waveKey=""; sndUnlock();
     ctx.onstatechange=()=>{ if(ctx.state==="interrupted"&&!document.hidden) sndUnlock(); };
     if(!SND.ambTimer) SND.ambTimer=setInterval(sndAmbientTick,600);
     sndAmbientTick();
@@ -4417,68 +4481,114 @@ function engineSound(rpm,on,opts){
   if(!audioCtx||!sndN) return;
   const o=opts||{};
   if(o.hold) SND.holdUntil=performance.now()+o.hold;
-  const p=sndProfile(), t=audioCtx.currentTime;
+  const p=sndProfile();
   if(!on){
     sndSet(sndN.engGain.gain,0,.07); sndSet(sndN.lfoDepth.gain,0,.07);
-    sndSet(sndN.exhGain.gain,0,.07); sndSet(sndN.turboGain.gain,0,.09);
+    sndSet(sndN.limDepth.gain,0,.05);
+    sndSet(sndN.exhGain.gain,0,.07); sndSet(sndN.amDepth.gain,0,.07);
+    sndSet(sndN.intakeGain.gain,0,.07);
+    sndSet(sndN.turboGain.gain,0,.09);
     sndSet(sndN.whistleGain.gain,0,.09); sndSet(sndN.whineGain.gain,0,.09);
     sndSet(sndN.tyreGain.gain,0,.09); sndSet(sndN.screechGain.gain,0,.09);
     sndSet(sndN.nitroGain.gain,0,.06); sndSet(sndN.windGain.gain,0,.25);
-    SND.nitroWas=false; return;
+    SND.nitroWas=false; SND.spool*=.6; return;
   }
   const idleLike=rpm<=1050;
   const r=idleLike?p.idle:sndClamp(rpm,600,12000);
   const load=sndClamp(o.throttle!=null?o.throttle:(idleLike?0:.75),0,1);
   const norm=sndClamp(r/p.red,0,1.12);
-  const f0=r/60*p.cyl/2; /* 點火頻率 */
-  /* VTEC 切換：5800 後高次諧波與亮度躍升 */
-  const vtec=p.vtec?sndClamp((r-p.vtec)/500,0,1):0;
-  const gains=[.52,p.sub,p.harm2,p.harmHi*(1+vtec*2.2)];
+  const boost=o.boost!=null?o.boost:(typeof GAUGE!=="undefined"?GAUGE.boost:0);
+  /* 怠速不穩：隨機遊走（轉子 brap / V8 抖動最明顯，拉轉後消失） */
+  if(Math.random()<.06) SND.wanderTgt=Math.random()*2-1;
+  SND.wander+=(SND.wanderTgt-SND.wander)*.08;
+  const wanderAmt=p.idleWander*(idleLike?1:sndClamp(1.2-norm*2.2,0,1))*(1-load*.7);
+  const f0=r/60*p.cyl/2*(1+SND.wander*wanderAmt*.018); /* 點火頻率 */
+  /* VTEC 切換：5800 後換更尖的脈衝波形 + 進氣/亮度躍升 */
+  const vtec=p.vtec?sndClamp((r-p.vtec)/450,0,1):0;
+  const waveKey=S.car+(vtec>.5?"+vtec":"");
+  if(waveKey!==SND.waveKey){ SND.waveKey=waveKey;
+    const w=sndPulseWave(audioCtx,p,vtec>.5);
+    sndN.oscs.forEach(node=>{ try{ node.o.setPeriodicWave(w); }catch(e){} });
+  }
+  const gains=[.55,p.sub*(idleLike?1.18:1),p.harm2,
+    p.harmHi*(1+vtec*2.4)*(.65+.65*load)];
   const ratios=[1,.5,2,p.harmRatio];
   sndN.oscs.forEach((node,i)=>{
-    sndSet(node.o.frequency,Math.max(24,f0*ratios[i]),.028);
-    sndSet(node.g.gain,gains[i],.06);
+    sndSet(node.o.frequency,Math.max(22,f0*ratios[i]),.026);
+    sndSet(node.g.gain,gains[i],.055);
   });
-  const cut=p.cut+norm*norm*p.cutRange*(.32+.68*load)+vtec*1900;
-  sndSet(sndN.engFilter.frequency,sndClamp(cut,180,8200),.05);
-  const limiter=r>p.red? .55:1; /* 斷油限轉：音量被切 */
-  const vol=Math.min(.30,(.050+.125*load+.075*norm)*p.vol*(o.gainScale||1)*limiter);
-  sndSet(sndN.engGain.gain,vol,.045);
+  /* 負載驅動飽和：油門/增壓越大排氣越兇，收油變乾淨 */
+  sndSet(sndN.engDrive.gain,sndClamp(.72+load*1.18+Math.max(0,boost)*.16,.6,2.15),.06);
+  /* 排氣共振（逐車 formant，負載時更突出） */
+  sndSet(sndN.form1.frequency,p.formants[0][0]*(1+norm*.10),.08);
+  sndSet(sndN.form1.gain,p.formants[0][1]*(.55+.65*load),.08);
+  sndSet(sndN.form1.Q,p.formants[0][2],.08);
+  sndSet(sndN.form2.frequency,p.formants[1][0]*(1+norm*.14),.08);
+  sndSet(sndN.form2.gain,p.formants[1][1]*(.45+.75*load)+vtec*2.5,.08);
+  sndSet(sndN.form2.Q,p.formants[1][2],.08);
+  let cut=p.cut+norm*norm*p.cutRange*(.24+.76*load)+vtec*2000;
+  if(load<.15&&r>2200) cut*=.52; /* 收油滑行：排氣悶住，只剩回火 */
+  sndSet(sndN.engFilter.frequency,sndClamp(cut,170,8600),.05);
+  /* 換檔斷油 / 2-step / 撞紅線：硬切割 */
+  const limiterOn=!!o.twoStep||(r>=p.red-80&&load>.45);
+  let vol=Math.min(.27,(.046+.118*load+.072*norm)*p.vol*(o.gainScale||1));
+  vol*=1+SND.wander*wanderAmt*.16;
+  if(o.cut) vol*=.13;
+  sndSet(sndN.engGain.gain,vol,.04);
+  sndSet(sndN.limOsc.frequency,p.limiterHz,.03);
+  sndSet(sndN.limDepth.gain,limiterOn?vol*.88:0,.025);
+  if(limiterOn&&load>.4){ const now=performance.now();
+    if(now-SND.lastCrackle>115&&Math.random()<.55){
+      SND.lastCrackle=now; bang(.30+p.crackle*.38); } }
   /* 不均點火：怠速最明顯（V8 burble / 轉子 brap），拉轉後收斂 */
-  const uneven=p.uneven*(idleLike?1:sndClamp(1.15-norm, .18,1));
-  sndSet(sndN.lfo.frequency,sndClamp(f0/4,6,34),.06);
+  const uneven=p.uneven*(idleLike?1:sndClamp(1.15-norm,.15,1));
+  sndSet(sndN.lfo.frequency,sndClamp(r/60,6,42),.06);
   sndSet(sndN.lfoDepth.gain,vol*uneven,.08);
-  sndSet(sndN.exhBP.frequency,sndClamp(f0*3.2,130,2600),.05);
-  sndSet(sndN.exhGain.gain,(.014+.065*load*norm)*p.vol*(o.gainScale||1),.06);
-  /* 渦輪 spool：隨增壓與轉速爬升的哨音 */
-  const boost=o.boost!=null?o.boost:(typeof GAUGE!=="undefined"?GAUGE.boost:0);
-  const spool=sndClamp(boost/1.6,0,1)*sndClamp((r-2400)/2600,0,1)*(.25+.75*load);
-  const spoolF=1500+spool*2700+r*.10;
+  /* 排氣噪聲 + 點火脈衝調幅 */
+  const exhVol=(.011+.068*load*norm+.010*norm)*p.exhNoise*p.vol*(o.gainScale||1)*(o.cut?.25:1);
+  sndSet(sndN.exhBP.frequency,sndClamp(f0*3.1,125,2700),.05);
+  sndSet(sndN.exhGain.gain,exhVol,.06);
+  sndSet(sndN.pulseAM.frequency,sndClamp(f0,24,920),.03);
+  sndSet(sndN.amDepth.gain,exhVol*.78*p.rasp,.06);
+  /* 進氣：隨油門開度與轉速，VTEC 切換後進氣咆哮 */
+  sndSet(sndN.intakeBP.frequency,sndClamp(430+r*.165+load*520+vtec*420,320,3400),.06);
+  sndSet(sndN.intakeGain.gain,
+    p.intake*(.0035+.046*Math.pow(load,1.6)*norm)*(1+vtec*.95)*(o.cut?.2:1),.06);
+  /* 渦輪 spool：有遲滯地跟增壓爬升（升慢降快），哨音頻率逐車 */
+  const spoolTgt=sndClamp(boost/1.45,0,1)*sndClamp((r-2300)/2500,0,1)*(.22+.78*load);
+  SND.spool+=(spoolTgt-SND.spool)*(spoolTgt>SND.spool?.055:.20);
+  const spool=SND.spool;
+  const spoolF=p.spool[0]+spool*(p.spool[1]-p.spool[0])+r*.055;
   sndSet(sndN.turboBP.frequency,spoolF,.07);
-  sndSet(sndN.turboGain.gain,p.turbo*.055*spool,.09);
-  sndSet(sndN.whistle.frequency,spoolF*1.01,.07);
-  sndSet(sndN.whistleGain.gain,p.turbo*.012*spool,.09);
-  /* 機械增壓 whine（Demon 4500 前壓過排氣，之後排氣接手）/ 齒輪 whine */
-  let whineVol=p.whine*.038*norm*(.3+.7*load);
-  if(S.car==="demon") whineVol*=r<4500?1.5:sndClamp(1.5-(r-4500)/2600,.45,1.5);
-  sndSet(sndN.whine.frequency,sndClamp(r*p.whineRatio,60,5200),.04);
+  sndSet(sndN.turboGain.gain,p.turbo*.052*spool,.09);
+  sndSet(sndN.whistle.frequency,spoolF*1.012,.07);
+  sndSet(sndN.whistleGain.gain,p.turbo*.011*spool,.09);
+  /* 機械增壓 whine（Demon 低中轉壓過排氣，高轉排氣接手）/ 齒輪 whine */
+  let whineVol=p.whine*.040*norm*(.28+.72*load);
+  if(S.car==="demon") whineVol*=r<4500?1.55:sndClamp(1.55-(r-4500)/2400,.42,1.55);
+  if(o.cut) whineVol*=.3;
+  sndSet(sndN.whine.frequency,sndClamp(r*p.whineRatio,55,5400),.04);
+  sndSet(sndN.whine2.frequency,sndClamp(r*p.whineRatio*2.02,110,9800),.04);
   sndSet(sndN.whineGain.gain,whineVol,.07);
   /* 輪胎：燒胎與起步滑動 */
   const slip=o.slip||0, burn=o.burnout?1:0;
-  const tyreVol=sndClamp(burn*.09+(slip>4?Math.min(.08,slip*.0035):0),0,.11);
+  const tyreVol=sndClamp(burn*.085+(slip>4?Math.min(.075,slip*.0033):0),0,.105);
   sndSet(sndN.tyreBP.frequency,780+slip*26+burn*260,.08);
   sndSet(sndN.tyreGain.gain,tyreVol,.08);
   sndSet(sndN.screech.frequency,720+slip*24+burn*180,.08);
-  sndSet(sndN.screechGain.gain,tyreVol*.34,.08);
-  /* 氮氣噴射聲 */
+  sndSet(sndN.screechGain.gain,tyreVol*.32,.08);
+  /* 增壓噴射聲 */
   const nitroOn=!!o.nitro;
   if(nitroOn&&!SND.nitroWas) sndNitroStart();
   SND.nitroWas=nitroOn;
-  sndSet(sndN.nitroGain.gain,nitroOn?.075:0,.05); /* 增壓噴射聲 */
+  sndSet(sndN.nitroGain.gain,nitroOn?.062:0,.05);
   /* 風噪隨速度 */
   const speed=o.speed||0;
   sndSet(sndN.windBP.frequency,420+speed*3.4,.15);
-  sndSet(sndN.windGain.gain,sndClamp(speed/320,0,1)*.030,.2);
+  sndSet(sndN.windGain.gain,sndClamp(speed/320,0,1)*.028,.2);
+  SND.last={car:S.car,rpm:Math.round(r),f0:Math.round(f0*10)/10,load,
+    boost,cut:Math.round(cut),spool:Math.round(spool*100)/100,
+    spoolF:Math.round(spoolF),vol:Math.round(vol*1000)/1000,limiter:limiterOn};
 }
 /* ---- 一次性合成音 ---- */
 function sndNoiseBurst(o){
@@ -4509,53 +4619,91 @@ function sndTone(o){
   g.gain.exponentialRampToValueAtTime(.0008,t0+dur);
   osc.connect(g); g.connect(sndN.master); osc.start(t0); osc.stop(t0+dur+.05);
 }
-/* 排氣爆燃：低頻轟 + 高頻裂 */
-function bang(power){
+/* 排氣爆燃：低頻轟 + 高頻裂（頻率依車型共振） */
+function bang(power,when){
   if(!audioCtx||!sndN) return;
-  const p=power||.7;
-  sndNoiseBurst({dur:.20,type:"lowpass",freq:460,freqEnd:110,gain:.34*p});
-  sndNoiseBurst({dur:.07,type:"highpass",freq:1800,gain:.10*p,rate:1.4});
-  sndTone({type:"sine",f0:118,f1:44,dur:.20,gain:.20*p});
+  const p=power||.7, prof=sndProfile(), w=when||0;
+  sndNoiseBurst({dur:.20,type:"lowpass",freq:prof.formants[0][0]*1.15,freqEnd:105,gain:.32*p,when:w});
+  sndNoiseBurst({dur:.07,type:"highpass",freq:1750,gain:.095*p,rate:1.4,when:w});
+  sndTone({type:"sine",f0:112,f1:42,dur:.20,gain:.19*p,when:w});
 }
-/* 2-step 限轉爆燃：短、尖、帶點火頻率的方波裂聲 */
+/* 回火 crackle 串：收油/換檔後排氣裡的連續小爆，量依車型 */
+function sndCrackle(count,power,spread){
+  if(!audioCtx||!sndN) return;
+  const prof=sndProfile();
+  for(let i=0;i<count;i++){
+    const w=.03+Math.random()*(spread||.30);
+    const g=(power||.6)*(.35+Math.random()*.65)*Math.pow(.86,i);
+    sndNoiseBurst({dur:.055+Math.random()*.05,type:"bandpass",
+      freq:prof.formants[1][0]*(.7+Math.random()*.8),q:1.6,gain:.13*g,when:w,rate:1.25});
+    if(Math.random()<.55) bang(g*.55,w);
+  }
+}
+/* 收油：洩壓 + 回火串 + 排氣 burble（放油門/終點收油/馬力機拉完） */
+function sndLiftOff(strength){
+  if(!audioCtx||!sndN) return;
+  const s=sndClamp(strength==null?.85:strength,.2,1.2), prof=sndProfile();
+  sndBov(s);
+  sndCrackle(Math.round(2+prof.crackle*4.5),s,.38);
+  sndNoiseBurst({dur:.34,type:"lowpass",freq:prof.formants[0][0]*.9,freqEnd:95,
+    gain:.13*s,when:.05});
+}
+/* 2-step 限轉爆燃：短、尖、帶點火頻率的裂聲，轉子/V8 更兇 */
 function sndTwoStep(){
   if(!audioCtx||!sndN) return;
   const p=sndProfile(), f0=S.tune.launch/60*p.cyl/2;
-  sndNoiseBurst({dur:.09,type:"bandpass",freq:900+Math.random()*700,q:1.1,gain:.20,rate:1.2});
-  sndTone({type:"square",f0:f0*2,f1:f0*.9,dur:.07,gain:.045});
-  sndNoiseBurst({dur:.14,type:"lowpass",freq:380,freqEnd:100,gain:.16,when:.012});
-}
-/* 洩壓閥：依車型 pssh / flutter(stu-tu-tu) / muffled / hiss */
-function sndBov(strength){
-  if(!audioCtx||!sndN) return;
-  const s=sndClamp(strength==null?.8:strength,.15,1.2), kind=sndProfile().bov;
-  if(kind==="flutter"){
-    for(let i=0;i<6;i++)
-      sndNoiseBurst({dur:.085,type:"bandpass",freq:2100-i*190,q:2.4,
-        gain:.13*s*Math.pow(.82,i),when:i*.072,rate:1.25});
-  }else if(kind==="muffled"){
-    sndNoiseBurst({dur:.30,type:"bandpass",freq:1500,freqEnd:620,q:1.4,gain:.075*s});
-  }else if(kind==="hiss"){
-    sndNoiseBurst({dur:.24,type:"highpass",freq:3000,freqEnd:5200,gain:.045*s,rate:1.3});
-  }else{
-    sndNoiseBurst({dur:.34,type:"bandpass",freq:3600,freqEnd:850,q:1.6,gain:.15*s,rate:1.35});
-    sndNoiseBurst({dur:.20,type:"highpass",freq:4200,gain:.05*s,rate:1.5});
+  const pops=p.rotary||p.cyl>=8?3:2;
+  for(let i=0;i<pops;i++){
+    const w=i*(.035+Math.random()*.03);
+    sndNoiseBurst({dur:.085,type:"bandpass",freq:820+Math.random()*760,q:1.1,
+      gain:.19,rate:1.2,when:w});
+    sndTone({type:"square",f0:f0*2,f1:f0*.9,dur:.065,gain:.04,when:w});
+    bang((.42+p.crackle*.4)*Math.pow(.8,i),w+.012);
   }
 }
-/* 換檔：機械頓挫 + 洩壓 + 排氣爆燃 */
+/* 洩壓閥：依車型 pssh / flutter(stu-tu-tu chatter) / muffled / hiss */
+function sndBov(strength){
+  if(!audioCtx||!sndN) return;
+  const s=sndClamp(strength==null?.8:strength,.15,1.2), prof=sndProfile(), kind=prof.bov;
+  if(kind==="flutter"){
+    for(let i=0;i<7;i++)
+      sndNoiseBurst({dur:.082,type:"bandpass",freq:2250-i*205,q:2.5,
+        gain:.125*s*Math.pow(.81,i),when:i*.068,rate:1.25});
+  }else if(kind==="muffled"){
+    sndNoiseBurst({dur:.30,type:"bandpass",freq:1520,freqEnd:610,q:1.4,gain:.072*s});
+    /* 內循環洩壓的悶 chatter */
+    for(let i=0;i<4;i++)
+      sndNoiseBurst({dur:.06,type:"bandpass",freq:1180-i*130,q:2.2,
+        gain:.038*s*Math.pow(.8,i),when:.05+i*.062,rate:1.15});
+  }else if(kind==="hiss"){
+    sndNoiseBurst({dur:.24,type:"highpass",freq:3000,freqEnd:5200,gain:.042*s,rate:1.3});
+  }else{
+    sndNoiseBurst({dur:.34,type:"bandpass",freq:prof.spool[1]*.82,freqEnd:850,q:1.6,gain:.145*s,rate:1.35});
+    sndNoiseBurst({dur:.20,type:"highpass",freq:4200,gain:.048*s,rate:1.5});
+  }
+}
+/* 換檔：機械頓挫 + 斷油 crackle + 洩壓；降檔補油 blip */
 function sndShift(up){
   if(!audioCtx||!sndN) return;
-  sndNoiseBurst({dur:.09,type:"lowpass",freq:340,freqEnd:120,gain:.20});
-  sndTone({type:"sine",f0:up?190:150,f1:64,dur:.11,gain:.13});
-  sndNoiseBurst({dur:.045,type:"bandpass",freq:2600,q:2,gain:.07,when:.02});
-  sndBov(up?.85:.5);
-  bang(up?.75:.5);
+  const prof=sndProfile();
+  sndNoiseBurst({dur:.09,type:"lowpass",freq:340,freqEnd:120,gain:.19});
+  sndTone({type:"sine",f0:up?190:150,f1:64,dur:.11,gain:.12});
+  sndNoiseBurst({dur:.045,type:"bandpass",freq:2600,q:2,gain:.065,when:.02});
+  if(up){
+    const boost=typeof GAUGE!=="undefined"?GAUGE.boost:.7;
+    sndBov(sndClamp(.35+boost*.45,.35,1.05));
+    sndCrackle(Math.round(1+prof.crackle*3),.72,.20);
+  }else{
+    sndTone({type:"sawtooth",f0:prof.idle/60*prof.cyl/2*2.2,
+      f1:prof.idle/60*prof.cyl/2*3.6,dur:.16,gain:.035,when:.03});
+    sndCrackle(2,.5,.16);
+  }
 }
 function sndLaunch(){
   if(!audioCtx||!sndN) return;
   sndNoiseBurst({dur:.28,type:"bandpass",freq:950,freqEnd:1500,q:4,gain:.10});
   sndTone({type:"sine",f0:96,f1:42,dur:.26,gain:.22});
-  bang(.65);
+  bang(.65); sndCrackle(3,.7,.22);
 }
 function sndPurge(){
   if(!audioCtx||!sndN) return;
@@ -4759,7 +4907,7 @@ function finish(){
   const roll=R.startType==="roll";
   const newBest=!roll&&CONFIG.trackLength>=402&&(!S.best||et<S.best); /* 滾動/201 不計 402 個人最佳 */
   if(newBest) S.best=et;
-  setMsg(title,win===false?"#ff8a5c":"#37e08b"); sndBov(.8); sndCheer(win!==false);
+  setMsg(title,win===false?"#ff8a5c":"#37e08b"); sndLiftOff(1); sndCheer(win!==false);
   let rows=SPLITS.filter(([d])=>d<=CONFIG.trackLength+1).map(([d,n])=>`<tr><td>${n}</td><td>${R.splits[n]?R.splits[n].toFixed(3)+" 秒":"—"}</td></tr>`).join("");
   const slipHtml=`<table>
     <tr><td>比賽距離</td><td>${CONFIG.trackLength} 公尺</td></tr><tr><td>起步方式</td><td>${roll?"滾動起步（60 公里/時）":"靜止起步"}</td></tr>
@@ -4897,6 +5045,8 @@ function loop(ts){
   engineSound(R.rpm,raceMode||R.phase==="tree"||R.phase==="green"||R.phase==="run",
     {throttle:Math.max(R.gasAmt!=null?R.gasAmt:(R.gas?1:0),R.throttleGrace>0?0.9:0),boost:GAUGE.boost,speed:R.v,
      slip:R.phase==="run"?R.slip:0,nitro:!!R.boostHeld&&(R.boostAdd||0)>0.3,
+     cut:R.phase==="run"&&R.shiftCut>0,
+     twoStep:R.startType!=="roll"&&(R.phase==="tree"||R.phase==="green")&&R.brake&&(R.gasAmt||0)>0.5,
      burnout:!!(R.gas&&R.brake&&(R.phase==="tree"||R.phase==="green"))});
   /* --- 繪圖：依高度縮放，車與賽道永遠完整可見（不裁切） --- */
   let raceView=null;
@@ -5405,7 +5555,7 @@ function gasUp(e){ e.preventDefault(); gasPointers.delete(pidOf(e));
   if(gasPointers.size>0) return; /* 還有手指踩著油門 */
   const was=R.gas; R.gas=false; gas.classList.remove("down");
   if(!was) return;
-  if(R.phase==="run"){ spawnFlame(204,332,.9); sndBov(Math.max(.3,Math.min(1.1,GAUGE.boost))); bang(.55); } /* 放油門噴火＋洩壓 */
+  if(R.phase==="run"){ spawnFlame(204,332,.9); sndLiftOff(Math.max(.35,Math.min(1.1,GAUGE.boost))); } /* 放油門噴火＋洩壓＋回火 */
 }
 gas.addEventListener("pointerdown",gasDown);
 gas.addEventListener("pointerup",gasUp);
@@ -5489,15 +5639,22 @@ function curvePoints(){
 }
 /* 馬力機場景：車上滾筒 + 前後綁車繩，拉馬力時輪胎與滾筒同步轉動 */
 let DYNO_SPIN=0.6;
+/* 馬力機版面幾何：矮高度（旋轉橫式可用高 300-390）圖表縮小、車貼近底部導覽上方，
+   車身完整露出不被下方控制面板遮住。scene 與 chart 共用同一組數字。 */
+function dynoGeom(W,H){
+  const shortH=H<450, tiny=H<360;
+  const chartTop=tiny?32:shortH?36:48;
+  const groundY0=shortH?H-62:H-140;
+  const splitY=chartTop+(groundY0-chartTop)*(tiny?0.47:shortH?0.50:0.60);
+  return {shortH,tiny,chartTop,groundY0,splitY};
+}
 function drawDynoScene(g,W,H,upto){
   const running=upto<1;
   if(running) DYNO_SPIN+=0.30+upto*1.7;
   /* ===== 左分區：馬力機房場景（右分區是曲線+調校） ===== */
   const leftW=W-Math.min(460,W*0.46)-24; /* 左區寬: 右邊留給調校面板 */
   const sceneW=leftW;
-  const shortH=H<450;
-  const chartTop=shortH?38:48, groundY0=shortH?H-76:H-140;
-  const splitY=chartTop+(groundY0-chartTop)*(shortH?0.54:0.60); /* 上:馬力圖 下:車, 不重疊 */
+  const {shortH,chartTop,groundY0,splitY}=dynoGeom(W,H); /* 上:馬力圖 下:車, 不重疊 */
   const floorY=groundY0;
   /* 牆面：金屬板牆 + 捲門 + 樑柱 */
   let wall=g.createLinearGradient(0,0,0,floorY);
@@ -5544,9 +5701,9 @@ function drawDynoScene(g,W,H,upto){
   g.beginPath(); g.moveTo(10,floorY+16); g.lineTo(sceneW-8,floorY+16); g.stroke(); g.setLineDash([]);
   const img=carImgs[S.car]; if(!img||!img.naturalWidth) return;
   const aspect=img.naturalHeight/img.naturalWidth;
-  const carW=Math.min(leftW-110,(floorY-splitY-10)/aspect,620);
+  const carW=Math.min(leftW-(shortH?92:110),(floorY-splitY-(shortH?4:10))/aspect,620);
   const carH=carW*aspect;
-  const carX=Math.max(76,((leftW-84)-carW)/2+8), groundY=floorY;
+  const carX=Math.max(shortH?52:76,Math.min((leftW-carW)/2,leftW-carW-6)), groundY=floorY;
   const carY=groundY-carH*.985;
   const cw=CAR_WHEELS[S.car]||[.19,.80,.74,.23,1.12];
   const stockR=carH*cw[3];
@@ -5613,7 +5770,7 @@ function drawDynoScene(g,W,H,upto){
   /* 排氣抽風：波紋管罩住排氣尾段，彎到車尾左下抽風機箱 */
   const fit=CAR_FIT[S.car]||CAR_FIT.gtr;
   const exhX=carX+carW*.022, exhY=carY+carH*fit.exhY;
-  const boxW=62,boxH=46,boxX=8,boxY=groundY+34;
+  const boxW=shortH?52:62,boxH=shortH?38:46,boxX=8,boxY=groundY+(shortH?14:34);
   const hosePath=()=>{ g.beginPath();
     g.moveTo(exhX+8,exhY);
     g.bezierCurveTo(exhX-carW*.055,exhY+carH*.16,boxX+boxW*.85,boxY-boxH*.9,boxX+boxW*.62,boxY-6); };
@@ -5648,10 +5805,10 @@ function drawDynoScene(g,W,H,upto){
   const fanR=Math.max(24,Math.min(carH*.36,54));
   const fanX=Math.min(leftW-fanR-4,carX+carW+fanR*.88), fanY=groundY-carH*.40; /* 車頭正前方對著水箱 */
   g.strokeStyle="#2b3648"; g.lineWidth=6; g.lineCap="round";
-  g.beginPath(); g.moveTo(fanX-fanR*.62,groundY+30); g.lineTo(fanX,fanY+fanR*.38);
-  g.lineTo(fanX+fanR*.62,groundY+30); g.stroke();
-  g.fillStyle="#141c2a"; g.beginPath(); g.ellipse(fanX-fanR*.62,groundY+32,12,4.5,0,0,7); g.fill();
-  g.beginPath(); g.ellipse(fanX+fanR*.62,groundY+32,12,4.5,0,0,7); g.fill();
+  g.beginPath(); g.moveTo(fanX-fanR*.62,groundY+(shortH?15:30)); g.lineTo(fanX,fanY+fanR*.38);
+  g.lineTo(fanX+fanR*.62,groundY+(shortH?15:30)); g.stroke();
+  g.fillStyle="#141c2a"; g.beginPath(); g.ellipse(fanX-fanR*.62,groundY+(shortH?17:32),12,4.5,0,0,7); g.fill();
+  g.beginPath(); g.ellipse(fanX+fanR*.62,groundY+(shortH?17:32),12,4.5,0,0,7); g.fill();
   g.fillStyle="rgba(7,11,19,.94)"; g.beginPath(); g.arc(fanX,fanY,fanR,0,7); g.fill();
   const fanSpin=running?DYNO_SPIN*3.2:0.8;
   for(let i=0;i<7;i++){ const a=fanSpin+i*Math.PI*2/7;
@@ -5679,8 +5836,8 @@ function drawDynoScene(g,W,H,upto){
       const yy=fanY-fanR*.66+i*fanR*.22, ph=(performance.now()/8+i*41)%52;
       g.beginPath(); g.moveTo(fanX-fanR-6-ph*.45,yy);
       g.quadraticCurveTo(fanX-fanR-34-ph*.45,yy-4,fanX-fanR-64-ph*.45,yy+2); g.stroke(); } }
-  strap(carX+carW*.035,groundY-carH*.34,Math.max(30,carX-52),groundY+36);
-  strap(carX+carW*.965,groundY-carH*.36,carX+carW+20,groundY+40);
+  strap(carX+carW*.035,groundY-carH*.34,Math.max(30,carX-52),groundY+(shortH?17:36));
+  strap(carX+carW*.965,groundY-carH*.36,carX+carW+20,groundY+(shortH?19:40));
   if(running&&upto>.25){ /* 排氣煙被抽風管吸走 */
     g.save(); g.globalAlpha=.26*upto;
     for(let i=0;i<5;i++){ const px=exhX-8-i*13-Math.random()*7, py=exhY+6+i*4+(Math.random()-.5)*8;
@@ -5690,7 +5847,7 @@ function drawDynoScene(g,W,H,upto){
     g.restore();
   }
   /* 左右分區分隔光線 */
-  g.fillStyle="rgba(255,150,80,.35)"; g.fillRect(leftW+8,44,2,H-160);
+  g.fillStyle="rgba(255,150,80,.35)"; g.fillRect(leftW+8,44,2,Math.max(40,floorY-52));
 }
 function drawDyno(progress){
   /* 馬力機全螢幕無框：曲線鋪滿整個畫面，依實際尺寸重繪（高解析） */
@@ -5713,9 +5870,7 @@ function drawDyno(progress){
   drawDynoScene(g,W,H,progress==null?1:progress);
   /* 圖表區：左右貼近邊緣，上留標題/圖例，下留軸標籤與抽屜操作列 */
   const leftW=W-Math.min(460,W*0.46)-24;
-  const shortH=H<450;
-  const chartTop=shortH?38:48, groundY0=shortH?H-76:H-140;
-  const splitY=chartTop+(groundY0-chartTop)*(shortH?0.54:0.60); /* 上:馬力圖 下:車 */
+  const {shortH,chartTop,groundY0,splitY}=dynoGeom(W,H); /* 上:馬力圖 下:車 */
   const cx0=64, cx1=leftW-34;
   const cy1=splitY-22;
   const legendY=chartTop+17;
@@ -5889,7 +6044,7 @@ function dynoPullRun(){
     const res=drawDyno(p);
     if(p<1) requestAnimationFrame(frame);
     else{
-      engineSound(900,false); sndBov(1); bang(.9);
+      sndLiftOff(1.05); engineSound(900,false);
       const st=stats();
       let dmg=0;
       if(st.knock>70 && Math.random()<(st.knock-60)/60){
@@ -7130,7 +7285,7 @@ function roamLoop(now){
   ROAM.ai=ROAM.ai.filter(a=>a.z>-42);
   const rpm=1500+Math.min(1,ROAM.v/gearTop[ROAM.gear])*6800+(ROAM.gas?500:0);
   engineSound(rpm,(ROAM.gas||ROAM.v>5)&&!ROAM.selecting,
-    {throttle:ROAM.gas?1:.15,speed:ROAM.v,hold:250});
+    {throttle:ROAM.gas?1:.15,speed:ROAM.v,hold:250,boost:ROAM.gas?Math.min(1.4,rpm/6000):0});
   document.getElementById("roamPark").classList.toggle("show",!ROAM.selecting&&ROAM.v<4);
   document.getElementById("roamGearLabel").textContent=ROAM.gear+" 檔 ▲";
   /* ================= 繪圖：雨夜城市側面 ================= */
@@ -9379,8 +9534,8 @@ function driveWatch(now){
   /* 收油洩壓：行進中油門快速收小（沒全放）也洩壓噴火 */
   if(R.phase==="run"&&prevGasAmt-R.gasAmt>0.45&&R.gasAmt>0.05
      &&typeof GAUGE!=="undefined"&&GAUGE.boost>0.25){
-    sndBov(Math.max(0.3,Math.min(1.1,GAUGE.boost)));
-    spawnFlame(204,332,0.85); bang(0.45);
+    sndLiftOff(Math.max(0.35,Math.min(1.1,GAUGE.boost)));
+    spawnFlame(204,332,0.85);
   }
   /* 打滑提示（每場一次） */
   if(R.phase==="run"&&!slipHinted&&R.t>0.4&&R.t<2.4&&R.slip>18&&R.gasAmt>0.8){
@@ -11165,6 +11320,130 @@ body.race-mode .panel,body.race-mode #dynoSeg{backdrop-filter:none;-webkit-backd
   #tab-tune>p{display:none!important}
   #tab-tune .row{padding:4px 0!important}
   #tab-tune input[type=range]{height:32px!important}
+}
+</style>
+
+<style>
+/* ===== 矮可用高度修復層（container 高度判斷）=====
+   iPhone App 內瀏覽器直式視窗把遊戲旋轉橫式時，視窗高度是長邊，
+   @media (max-height) 不會觸發；改用 gameRoot 的 container 高度，
+   旋轉後 844x300 / 780x340 / 844x390 都套用矮版面：面板縮小不遮車。 */
+@container (max-height:450px){
+  #shop{padding:4px 10px calc(56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+  .shop-head{min-height:34px!important;padding-right:214px!important}
+  .shop-title h2{font-size:20px!important}
+  .shop-topnav button{padding:5px 18px!important;font-size:14px!important}
+  .shop-body{gap:5px 10px!important;margin-top:4px!important;
+    grid-template-columns:minmax(0,1fr) 196px!important}
+  .shop-shelfhead{padding:4px 12px!important;margin-bottom:4px!important;min-height:0!important}
+  .shop-shelfhead b{font-size:18px!important;white-space:nowrap}
+  .shop-shelfhead span{font-size:11px!important;min-width:0}
+  .shop-shelfhead em{font-size:10.5px!important;flex:0 0 auto}
+  .shop-scroll{padding:4px 6px!important}
+  .shop-shelves{grid-template-rows:minmax(0,1fr)!important;gap:0 10px!important;height:100%}
+  .shop-item{width:158px!important}
+  .shop-item.wide{width:220px!important}
+  .shop-item .si-art{min-height:0!important;padding-top:11px!important}
+  .shop-item .si-art img{transform:scale(1.06)!important;transform-origin:50% 100%}
+  .shop-item .si-plank{height:8px!important}
+  .shop-item .si-name{margin-top:3px!important;font-size:13.5px!important;white-space:nowrap!important;
+    overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .shop-item .si-name.long{font-size:11.5px!important}
+  .shop-item .si-tag{font-size:15px!important;line-height:1.3}
+  .shop-item .si-badge{font-size:10px!important;padding:1px 7px!important}
+  #shopCats{padding:0 2px 1px!important;gap:2px!important;overflow:visible!important}
+  #shopCats button{flex:1 1 0!important;min-width:0;min-height:32px!important;
+    padding:3px 4px!important;gap:4px!important;justify-content:center}
+  #shopCats button svg{width:15px!important;height:15px!important}
+  #shopCats button b{font-size:13.5px!important;letter-spacing:.02em!important;white-space:nowrap}
+  #shopCats button small{font-size:10px!important;white-space:nowrap}
+  .shelf-arrow{width:30px;height:52px}
+  #customPage{padding:6px 12px calc(58px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+  .cu-opt{min-height:46px!important;padding:4px 9px 4px 5px!important}
+  .cu-opt b{font-size:13px!important;line-height:1.25}
+  .cu-opt small{font-size:11px!important;line-height:1.25}
+  .shop-rail{overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;gap:5px!important}
+  .shop-rec,.shop-plan{padding:6px 8px!important}
+  .shop-rec .rec-art{width:52px!important;height:38px!important}
+  .shop-rec .rec-art img{width:50px!important;height:36px!important}
+  .shop-rec button{padding:5px!important;margin-top:4px!important}
+  .shop-plan .plan-row{margin-top:2px!important}
+  /* 馬力機：抽屜/資訊列只佔右區，左區車身完整露出 */
+  .dyno-drawer{width:min(362px,42.5cqw)!important;
+    bottom:calc(54px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+  .dyno-drawer-bar{padding:10px 10px calc(8px + var(--dyno-safe,0px))!important;gap:7px!important;
+    height:calc(56px + var(--dyno-safe,0px))!important}
+  .dyno-drawer-bar .btn,.dyno-drawer-bar .dyno-toggle{height:38px!important;font-size:13.5px!important}
+  .dyno-drawer{transform:translateY(calc(100% - 56px - var(--dyno-safe,0px)))}
+  .dyno-drawer.open{transform:translateY(0)}
+  .dyno-info{left:auto!important;right:12px!important;transform:none!important;
+    bottom:calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
+    width:min(338px,40cqw)!important;max-width:min(338px,40cqw)!important;
+    font-size:12.5px!important;line-height:1.5;padding:8px 12px!important;
+    border-radius:14px!important;text-align:left!important}
+  #tab-dyno:has(.dyno-drawer.open) .dyno-info{display:none!important}
+  .dyno-head{top:6px!important;left:14px!important}
+  .dyno-head h2{font-size:20px!important}
+  .dyno-head .page-sub{display:none!important}
+  #tab-tune{padding:10px 16px 14px!important}
+  #tab-tune h2{font-size:21px!important;margin:0!important}
+  #tab-tune>p{display:none!important}
+  #tab-tune .row{padding:4px 0!important}
+  #tab-tune input[type=range]{height:32px!important}
+}
+@container (max-height:360px){
+  /* 844x300 / 780x340：再縮一級，圖表與車都完整、價格不裁 */
+  #shop{padding:2px 8px calc(52px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+  .shop-head{min-height:30px!important}
+  .shop-title h2{font-size:18px!important}
+  .shop-title small{display:none!important}
+  .shop-stats div{padding:2px 8px!important;min-width:52px!important}
+  .shop-stats b{font-size:13px!important}
+  .shop-body{grid-template-columns:minmax(0,1fr) 178px!important;gap:4px 8px!important;margin-top:2px!important}
+  .shop-shelfhead{padding:2px 10px!important;margin-bottom:2px!important}
+  .shop-shelfhead b{font-size:16px!important}
+  .shop-item{width:148px!important}
+  .shop-item.wide{width:204px!important}
+  .shop-item .si-art{padding-top:8px!important}
+  .shop-item .si-name{font-size:12.5px!important;margin-top:2px!important}
+  .shop-item .si-tag{font-size:14px!important}
+  #shopCats button{min-height:28px!important;padding:2px 3px!important}
+  #shopCats button b{font-size:12.5px!important}
+  #shopCats button small{font-size:9.5px!important}
+  .shop-rec,.shop-plan{padding:6px 8px!important}
+  .shop-rec h3,.shop-plan h3{font-size:11.5px!important;margin-bottom:2px!important}
+  .shop-rec .rec-art{width:52px!important;height:38px!important}
+  .shop-rec .rec-art img{width:50px!important;height:36px!important}
+  .shop-rec b{font-size:12.5px!important}
+  .shop-rec small{font-size:10.5px!important}
+  .shop-rec button{padding:5px!important;margin-top:4px!important;font-size:12.5px!important}
+  .shop-plan .plan-row{margin-top:2px!important;font-size:10.5px!important}
+  .shop-try{padding:5px!important;font-size:14px!important}
+  .shop-rail{gap:5px!important}
+  .dyno-drawer{width:min(348px,42.5cqw)!important;
+    bottom:calc(50px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+  .dyno-drawer-bar{padding:7px 9px calc(6px + var(--dyno-safe,0px))!important;
+    height:calc(48px + var(--dyno-safe,0px))!important}
+  .dyno-drawer-bar .btn,.dyno-drawer-bar .dyno-toggle{height:33px!important;font-size:12.5px!important}
+  .dyno-drawer{transform:translateY(calc(100% - 48px - var(--dyno-safe,0px)))}
+  .dyno-drawer.open{transform:translateY(0)}
+  .dyno-info{bottom:calc(106px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important;
+    width:min(330px,40cqw)!important;max-width:min(330px,40cqw)!important;
+    font-size:11.5px!important;line-height:1.45;padding:6px 10px!important}
+  .dyno-head{top:4px!important}
+  .dyno-head h2{font-size:18px!important}
+  #tab-tune{top:46px!important}
+  #tab-tune .row{padding:2px 0!important}
+  #tab-tune input[type=range]{height:28px!important}
+  /* 商店右欄：縮小 + 可捲，推薦/進度不被裁掉 */
+  .shop-rail{overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin}
+  .shop-rec .rec-main{gap:6px!important}
+  .shop-rec .rec-art{width:44px!important;height:34px!important}
+  .shop-rec .rec-art img{width:42px!important;height:32px!important}
+  .shop-rec small{font-size:10px!important;line-height:1.2!important}
+  .shop-rec button{padding:4px!important;font-size:12px!important}
+  .shop-plan .plan-row{grid-template-columns:44px 1fr 36px!important;gap:5px!important}
+  .shop-plan .plan-row output{font-size:11px!important}
 }
 </style>
 </body>
