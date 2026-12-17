@@ -645,7 +645,7 @@ body[data-tab="tune"][data-screen="app"] #dynoCv{position:absolute;inset:0;width
 body[data-tab="tune"][data-screen="app"] .dyno-drawer,
 body[data-tab="tune"][data-screen="app"] .dyno-head,
 body[data-tab="tune"][data-screen="app"] .dyno-info{display:none!important}
-@media (max-height:540px){.dyno-head{top:10px}.dyno-head h2{font-size:22px}.dyno-head .page-sub{display:none}}
+@container (max-height:540px){.dyno-head{top:10px}.dyno-head h2{font-size:22px}.dyno-head .page-sub{display:none}}
 body[data-tab="dyno"][data-screen="app"] #tab-dyno{
   left:50%;right:auto;transform:translateX(-50%);
   width:min(1120px,calc(100cqw - 24px));top:64px;bottom:12px;
@@ -1298,8 +1298,8 @@ body[data-tab="race"]:not(.race-mode) #msg{font-size:19px;top:12%;max-width:94%;
 body[data-tab="race"]:not(.race-mode) .controls{bottom:60px}
 body[data-tab="race"]:not(.race-mode) .controls .pedal{width:92px;height:100px}
 body[data-tab="race"]:not(.race-mode) .gearbox{width:92px;height:100px}
-/* 直式：比賽頁正向（不旋轉），預覽上賽道下選單、比賽全螢幕 */
-@media (orientation:portrait){
+/* 容器直式（僅方形視窗可能）：比賽頁版面；手機直式時 gameRoot 已旋轉為橫式容器，不套用 */
+@container (max-aspect-ratio:1/1){
   body[data-tab="race"] #gameRoot{inset:0;left:0;top:0;width:100dvw;height:100dvh;transform:none}
   body[data-tab="race"]:not(.race-mode) .topbar{display:none}
   body[data-tab="race"][data-screen="app"]:not(.race-mode) .stage{left:0;top:0;width:100cqw;
@@ -1329,7 +1329,7 @@ body[data-tab="race"]:not(.race-mode) .gearbox{width:92px;height:100px}
   body.race-mode .gauge.boostgauge{width:clamp(72px,20cqw,86px)!important}
 }
 
-@media (orientation:portrait){
+@container (max-aspect-ratio:1/1){
   body[data-tab="race"]:not(.race-mode) .gearbox .btn{min-height:0;padding:6px 2px;font-size:15px}
   body[data-tab="race"]:not(.race-mode) .gearbox .btn small,
   body[data-tab="race"]:not(.race-mode) .pedal small{display:none}
@@ -1339,7 +1339,7 @@ body[data-tab="race"]:not(.race-mode) .gearbox{width:92px;height:100px}
   body.race-mode .pedal-ribs{inset:22px 12px 98px}
 }
 
-@media (orientation:portrait){
+@container (max-aspect-ratio:1/1){
   body[data-tab="race"]:not(.race-mode) .tabs button{height:38px;padding:0 7px;
     display:flex;align-items:center;justify-content:center}
 }
@@ -1537,7 +1537,7 @@ body[data-screen="app"][data-tab="race"]:not(.race-mode) #scene{display:none!imp
   .mu-race{font-size:clamp(19px,5.4cqh,26px)}
   .mu-car{width:min(34cqw,430px)}
 }
-@media (orientation:portrait){
+@container (max-aspect-ratio:1/1){
   .mu-stage{flex:0 0 57cqh}
   .mu-bottom{flex:1 1 auto;align-content:space-evenly}
   .mu-top{flex-wrap:wrap;gap:8px}
@@ -1587,7 +1587,7 @@ body{background:#050506;margin:0;overscroll-behavior:none}
    頂列一排不重疊 / 看板縮小置於看台 / 車名牌在車頂上方 /
    雙車完整露出 / 對決置中 / 下方數據區壓縮讓舞台變高
    ============================================================ */
-@media (orientation:landscape){
+@container (min-aspect-ratio:1/1){
   /* 下方數據區壓縮：舞台拿到更多高度，車才放得下 */
   .mu-bottom{gap:6px 12px;padding:8px max(14px,env(safe-area-inset-right))
     calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 8px)
@@ -6748,7 +6748,7 @@ body.race-mode .gauge.boostgauge{width:clamp(60px,16cqh,92px);margin-left:-12px}
 #spRoam .rc-nitro{border-color:rgba(127,208,255,.65);color:#bfe9ff}
 #spRoam .rc-shift small,#spRoam .rc-nitro small{display:block;margin-top:3px;font-size:10.5px;font-weight:800;opacity:.85}
 #spRoam .rc-shift.down,#spRoam .rc-nitro.down{filter:brightness(1.45);transform:translateY(3px)}
-@media (orientation:portrait){
+@container (max-aspect-ratio:1/1){
   #roamSelect{grid-template-columns:1fr;grid-template-rows:auto 1fr;padding:14px}
   .rs-left h2{font-size:24px}.rs-left p{display:none}
   #roamRouteList{flex-direction:row;overflow-x:auto}
@@ -7460,7 +7460,7 @@ function roamLoop(now){
 #spPlate .sp-stats span{white-space:nowrap}
 .sp-actions .sp-race small{white-space:nowrap;font-size:11.5px}
 body[data-screen="menu"] .sc-garagewall:after{left:28.5%;top:23%}
-@media (orientation:landscape){
+@container (min-aspect-ratio:1/1){
   .mu-board{top:49px;width:min(19cqw,250px);padding:3px 7px 4px}
   .mu-board.mu-pb{left:3cqw}.mu-board.mu-win{right:3cqw}
   .mu-board span{font-size:10.5px;letter-spacing:.26em}
@@ -7494,7 +7494,7 @@ body.race-mode .gauge.boostgauge{width:clamp(56px,15cqh,86px)}
 .sp-roam-ctl .sp-rgas{width:98px;height:104px}
 </style>
 <style>
-@media (orientation:landscape){
+@container (min-aspect-ratio:1/1){
   .mu-board{display:flex;align-items:baseline;justify-content:center;gap:9px;top:46px}
   .mu-board span{display:inline;letter-spacing:.12em}
   .mu-board b{display:inline;font-size:clamp(17px,4.8cqh,25px)}
@@ -7510,7 +7510,7 @@ body[data-screen="menu"] .sp-neon{display:block;position:absolute;left:30.5%;top
   border:2px solid rgba(255,122,26,.75);border-radius:9px;background:rgba(24,10,2,.45);
   text-shadow:0 0 8px #ff7a1a,0 0 22px rgba(255,90,0,.8);
   box-shadow:0 0 16px rgba(255,110,20,.45),inset 0 0 12px rgba(255,110,20,.25);pointer-events:none}
-@media (orientation:landscape){
+@container (min-aspect-ratio:1/1){
   .mu-board{top:clamp(46px,11.5cqh,96px)}
   .mu-tree-lights{top:clamp(46px,11.5cqh,96px)}
 }
@@ -7984,7 +7984,7 @@ body.race-mode .gauge.boostgauge{width:80px;margin-left:-14px;margin-bottom:0}
 body.race-mode #spNitroBar{left:44.5%;width:min(300px,34cqw);
   bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 body.race-mode #msg{top:12.5%;font-size:clamp(19px,3.2cqw,28px)}
-@media (max-aspect-ratio:1/1){
+@container (max-aspect-ratio:1/1){
   body.race-mode .gearbox{width:62px;height:122px}
   body.race-mode #clutchBtn{width:74px;height:132px}
   body.race-mode .sp-nitrostack{width:64px;height:112px}
@@ -8739,7 +8739,7 @@ body[data-screen="menu"] #spPlate{animation:qIn .38s ease both}
 .meta-chip.radio-on .mc-eq i:nth-child(3){animation-delay:.36s}
 @keyframes mcEq{from{height:4px}to{height:13px}}
 body:not([data-screen="menu"]) .meta-chips{display:none}
-@media (max-width:760px){ .meta-chip{padding:4px 8px;font-size:12px} .meta-chip .mc-xp{display:none}
+@container (max-width:760px){ .meta-chip{padding:4px 8px;font-size:12px} .meta-chip .mc-xp{display:none}
   .meta-chip small{display:none} }
 
 /* ---- 主選單右側：通行證/任務/排行榜 + 即時人數 ---- */
@@ -8879,7 +8879,7 @@ body.race-mode .controls .pedal{width:clamp(60px,8.2cqw,86px)!important;
 body.race-mode .sp-nitrostack{width:clamp(58px,8cqw,80px);height:clamp(116px,29cqh,172px)}
 body.race-mode .controls .gearbox .btn{padding:9px 6px}
 body[data-tab="race"]:not(.race-mode) .controls .pedal{width:clamp(58px,7.5cqw,78px)!important;height:118px!important}
-@media (max-height:430px){
+@container (max-height:430px){
   body.race-mode .controls .pedal{height:clamp(104px,34cqh,140px)!important;width:clamp(56px,7.6cqw,76px)!important}
   body.race-mode .sp-nitrostack{height:clamp(104px,34cqh,140px)}
   .pedal-ribs{inset:7px 6px 36px!important}
@@ -8891,7 +8891,7 @@ body[data-tab="race"]:not(.race-mode) .controls .pedal{width:clamp(58px,7.5cqw,7
 body[data-screen="menu"] #spPlate{top:60px}
 .sp-actions .sp-race{height:auto;min-height:80px;padding-top:9px;padding-bottom:9px}
 .sp-actions .sp-roam{height:auto;min-height:68px;padding-top:8px;padding-bottom:8px}
-@media (max-height:500px){
+@container (max-height:500px){
   .sp-actions .sp-race{min-height:72px}
   .sp-actions .sp-roam{min-height:60px}
   .sp-actions .sp-race b{font-size:23px}
@@ -9739,7 +9739,7 @@ body.race-mode #clutchModeBtn{display:block;position:absolute;left:max(12px,env(
   font-size:13px;font-weight:1000;letter-spacing:.08em;box-shadow:0 10px 24px #000a}
 #clutchModeBtn b{color:#7df0b2}
 #clutchModeBtn.manual b{color:#ffd75e}
-@media (max-aspect-ratio:1/1){
+@container (max-aspect-ratio:1/1){
   body.race-mode #coach{top:15.5%;font-size:13px;padding:6px 11px 6px 8px;gap:7px}
   body.race-mode #twoStepBadge{left:50%;bottom:calc(150px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .pedal-pct{font-size:12px;min-width:42px}
@@ -10644,7 +10644,7 @@ body[data-tab="tune"] #sceneCarWrap{bottom:10.5%}
 #uniNav{grid-template-columns:repeat(4,1fr)!important}
 .sp-actions .sp-race{min-height:66px!important}
 .sp-actions .sp-roam{min-height:54px!important}
-@media (max-height:500px){
+@container (max-height:500px){
   .sp-actions .sp-race{min-height:60px!important}
   .sp-actions .sp-roam{min-height:50px!important}
 }
@@ -10672,7 +10672,7 @@ body[data-tab="tune"] #sceneCarWrap{bottom:10.5%}
 .mu-board span,.mu-board b,.mu-board small{white-space:nowrap}
 .mu-board.mu-win{width:min(25cqw,330px)}
 .mu-modes{background:rgba(8,14,24,.92);border-radius:11px;padding:3px}
-@media (orientation:landscape){
+@container (min-aspect-ratio:1/1){
   .mu-board{display:flex;align-items:baseline;justify-content:center;gap:8px;flex-wrap:nowrap}
   .mu-board small{display:block!important}
 }
@@ -10701,7 +10701,7 @@ body[data-tab="tune"] #sceneCarWrap{bottom:10.5%}
   padding:7px 6px;text-align:center}
 .sd-specs b{display:block;font-size:16px;font-weight:1000;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sd-specs span{display:block;font-size:10px;font-weight:900;letter-spacing:.16em;color:#8fa8c8;margin-top:1px}
-@media (max-width:700px){ .sd-specs{grid-template-columns:repeat(3,1fr)} .sd-show-head h3{font-size:21px} }
+@container (max-width:700px){ .sd-specs{grid-template-columns:repeat(3,1fr)} .sd-show-head h3{font-size:21px} }
 /* 馬力機 / 調校 分段切換（同一頁） */
 #dynoSeg{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:36;display:none;
   gap:4px;padding:4px;border-radius:13px;background:rgba(8,14,24,.94);
@@ -10765,7 +10765,7 @@ body[data-tab="custom"] #sceneCarWrap,body[data-tab="custom"] .sc-platform{opaci
 .cu-apply:disabled{opacity:.45;cursor:default;box-shadow:none}
 .cu-reset{border:1px solid rgba(150,195,255,.4);border-radius:12px;padding:12px 16px;cursor:pointer;
   background:linear-gradient(180deg,#22344e,#121e30);color:#eef4fc;font-size:14px;font-weight:1000}
-@media (max-width:760px){
+@container (max-width:760px){
   .cu-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .cu-head{padding-right:150px}.cu-head h2{font-size:22px}
   .cu-opt svg{width:36px;height:27px}
@@ -10970,7 +10970,7 @@ body.race-mode .shift small{display:block!important;font-size:11px;font-weight:9
 .dyno-drawer-bar .btn{font-size:13.5px!important;padding:6px 2px!important;white-space:nowrap;letter-spacing:0!important}
 .dyno-info{left:28%!important;bottom:calc(72px + var(--dyno-safe,0px))!important;max-width:52cqw!important}
 .dyno-head{top:54px!important;left:16px!important}
-@media (max-width:720px){
+@container (max-width:720px){
   .dyno-drawer{left:12px!important;right:12px!important;width:auto!important}
   .dyno-info{left:50%!important;max-width:calc(100cqw - 24px)!important}
 }
@@ -11008,7 +11008,7 @@ body.race-mode .sp-nitrostack #spNitroBtn.down{filter:brightness(1.5);transform:
 body.race-mode #brakeBtn{order:4}
 body.race-mode #gasBtn{order:5}
 body.race-mode .dashcluster{left:41%}
-@media (max-aspect-ratio:1/1){
+@container (max-aspect-ratio:1/1){
   body.race-mode .sp-nitrostack{width:70px;height:132px}
   body.race-mode .dashcluster{left:50%}
 }
@@ -11043,7 +11043,7 @@ body.race-mode .dashcluster{left:41%}
 .shop-item .si-tag.free{background:#e7f7ec!important;color:#0d7a44!important}
 .shop-rec,.shop-plan{background:rgba(8,13,22,.88)!important;border:1px solid rgba(150,195,255,.3)!important;
   border-radius:14px!important;padding:10px 12px!important;margin-bottom:8px}
-@media (max-height:430px){
+@container (max-height:430px){
   .shop-topnav button{padding:6px 14px;font-size:14px}
   .shop-shelfhead b{font-size:19px!important}
   #shopCats button{min-height:38px!important}
@@ -11065,7 +11065,7 @@ body.race-mode .dashcluster{left:41%}
   margin-left:-5.5px;border:3px solid #aebdd2;border-radius:50%;background:transparent;z-index:2}
 .shop-item .si-art img{transform:scale(1.22);transform-origin:50% 0%}
 @media(hover:hover){.shop-item:hover .si-art img{transform:translateY(-3px) scale(1.26)}}
-@media (max-height:430px){
+@container (max-height:430px){
   .shop-item{width:176px!important}
   .shop-item.wide{width:232px!important}
 }
@@ -11084,7 +11084,7 @@ body.race-mode .dashcluster{left:41%}
 .shop-item .si-art img{transform:scale(1.14);transform-origin:50% 100%}
 .shop-item .si-name{margin-top:3px!important}
 @media(hover:hover){.shop-item:hover .si-art img{transform:translateY(-3px) scale(1.19)}}
-@media (max-height:430px){
+@container (max-height:430px){
   .shop-item{width:156px!important}
   .shop-item.wide{width:216px!important}
   .shop-item .si-art img{transform:scale(1.16)}
@@ -11105,7 +11105,7 @@ body.race-mode .dashcluster{left:41%}
 /* 馬力機/調校分段：移到聲音鈕左邊的空位（原置中紅框→右側綠框） */
 #dynoSeg{left:auto!important;right:212px;transform:none;top:8px}
 #dynoSeg button{padding:8px 20px}
-@media (max-width:760px){#dynoSeg{right:196px}#dynoSeg button{padding:8px 14px}}
+@container (max-width:760px){#dynoSeg{right:196px}#dynoSeg button{padding:8px 14px}}
 /* ===== 全站質感升級：光影 / 厚度 / 毛玻璃 / 字體 / 車影 ===== */
 /* 場景光影：頂部光錐 + 四角暗角，壓在牆面、車身之下 */
 #scene:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
@@ -11212,7 +11212,7 @@ body.race-mode .panel,body.race-mode #dynoSeg{backdrop-filter:none;-webkit-backd
 .shop-rail{min-height:0;overflow-y:auto!important;scrollbar-width:none}
 .shop-rail::-webkit-scrollbar{display:none}
 .shop-rec,.shop-plan,.shop-minebox{flex:0 0 auto}
-@media (max-height:430px){
+@container (max-height:430px){
   .shop-rec,.shop-plan,.shop-minebox{padding:8px 10px!important;margin-bottom:6px}
   .shop-rec h3,.shop-plan h3,.shop-minebox h3{margin:0 0 5px;font-size:11px}
   .shop-rec .rec-art{width:52px;height:40px}
@@ -11265,7 +11265,7 @@ body.race-mode .panel,body.race-mode #dynoSeg{backdrop-filter:none;-webkit-backd
 .mine-empty{width:min(520px,56vw);margin:0 auto;padding:16px 18px;box-sizing:border-box;
   text-align:center;line-height:1.65}
 .sp-drawer-panel{max-height:calc(100% - 14px);overflow-y:auto}
-@media (max-height:450px){
+@container (max-height:450px){
   #shop{padding:4px 10px calc(56px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
   .shop-head{min-height:34px!important}
   .shop-title h2{font-size:20px!important}
@@ -11444,6 +11444,64 @@ body.race-mode .panel,body.race-mode #dynoSeg{backdrop-filter:none;-webkit-backd
   .shop-rec button{padding:4px!important;font-size:12px!important}
   .shop-plan .plan-row{grid-template-columns:44px 1fr 36px!important;gap:5px!important}
   .shop-plan .plan-row output{font-size:11px!important}
+}
+</style>
+
+<style>
+/* ===== 比賽橫式統一層 =====
+   問題：比賽頁曾在直式視窗取消 gameRoot 旋轉，變成直式比賽，
+   其他頁卻是旋轉橫式。修法：全遊戲共用同一套旋轉/容器邏輯——
+   直式視窗一律把 gameRoot 旋轉 90 度成橫式容器（844x390），
+   對戰/比賽/成績單/漫遊/教學都在容器內橫式滿版；
+   版面判斷改看 container 尺寸，不再看 viewport orientation，
+   所以直式旋轉與真橫式套用完全相同的版面。 */
+@media (orientation:portrait){
+  body[data-tab] #gameRoot,body.race-mode #gameRoot{
+    inset:auto;left:50%;top:50%;width:100dvh;height:100dvw;
+    transform:translate(-50%,-50%) rotate(90deg)}
+}
+/* 比賽/對戰/成績單/漫遊永遠填滿橫式容器，不用直式尺寸 */
+body.race-mode .stage{width:100cqw;height:100cqh}
+#matchup,#spRoam,#resultCard{width:100cqw;height:100cqh}
+</style>
+
+<style>
+/* ===== 馬力機按鈕列移到馬力圖另一邊 =====
+   馬力圖在左上、車在左下；拉一趟馬力/建議調校/油圖編輯那排
+   原本在右下（下面往上第二行），改放到馬力圖右邊的空區
+   （右上、分段切換下方），不遮車、不壓圖。油圖抽屜改由
+   按鈕列往下展開到導覽上方，資訊列留在右下不重疊。 */
+body[data-tab="dyno"][data-screen="app"] .dyno-drawer{
+  top:62px!important;bottom:auto!important;left:auto!important;right:12px!important;
+  width:min(362px,42.5cqw)!important;height:56px!important;
+  transform:none!important;transition:height .34s cubic-bezier(.32,.72,.24,1)!important}
+body[data-tab="dyno"][data-screen="app"] .dyno-drawer.open{
+  height:calc(100cqh - 62px - 58px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+body[data-tab="dyno"][data-screen="app"] .dyno-drawer-bar{
+  height:56px!important;padding:10px 10px 8px!important}
+body[data-tab="dyno"][data-screen="app"] #tab-dyno:has(.dyno-drawer.open) .dyno-info{display:none!important}
+@container (max-height:360px){
+  body[data-tab="dyno"][data-screen="app"] .dyno-drawer{top:58px!important;height:48px!important}
+  body[data-tab="dyno"][data-screen="app"] .dyno-drawer.open{
+    height:calc(100cqh - 58px - 54px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))!important}
+  body[data-tab="dyno"][data-screen="app"] .dyno-drawer-bar{
+    height:48px!important;padding:7px 9px 6px!important}
+}
+</style>
+
+<style>
+/* ===== 成績單完整露出：按鈕釘在卡底、明細可捲、矮高度壓縮 ===== */
+.result-inner{display:flex!important;flex-direction:column;
+  max-height:calc(100cqh - 14px)!important;overflow:hidden!important}
+#resultSlip{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.result-btns{flex:0 0 auto}
+@container (max-height:450px){
+  .result-inner{padding:10px 16px!important}
+  .result-inner h2{font-size:22px!important;margin:0 0 4px!important}
+  #resultSlip tr{padding:3px 0!important}
+  #resultSlip td{font-size:12px!important;line-height:1.3!important}
+  .result-btns{margin-top:8px!important}
+  .result-btns .btn{padding:9px 8px!important;font-size:15px!important}
 }
 </style>
 </body>
